@@ -69,6 +69,11 @@ def section(x, start, length, fade=0.05):
     return y
 
 
+def cut(x, start, length):
+    """A raw slice (no fades): for loops, where loop() makes the seam."""
+    return x[int(start * SR):int((start + length) * SR)]
+
+
 def pitched(x, factor):
     """Play `x` faster and higher (factor > 1) or slower and lower (< 1)."""
     idx = np.arange(0, len(x) - 1, factor)

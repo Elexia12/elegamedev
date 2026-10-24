@@ -2,8 +2,12 @@
 
 _Last updated 2026-10-22 (see `git log` on `main` for the latest change)._
 
-**Pick up here:** sound tweaking, round 2. The owner picked sounds by ear on the listening page (applied 2026-10-24).
-Still open: `chain_loop` and `deck_groan` (none of the options worked), then an in-game listen. See "Next steps" 1.
+**Pick up here:** sound tweaking, round 2. Round 1's picks are in (2026-10-24). Still open: `chain_loop` (owner wants
+rattling links) and `deck_groan` (owner wants concrete settling). New CC0 Freesound options for both are ready, not yet
+heard: run `python tools/audition_sfx.py C:/Users/XPC/Documents/Godot/UNSTABLE_sound_packs --only=chain_loop,deck_groan`
+and have the owner pick at http://localhost:8765. When applying a Freesound pick, credit it in `audio/sfx/CREDITS.md`
+(sound pages are `https://freesound.org/s/<id>/`; the id starts each file name in `UNSTABLE_sound_packs/freesound/`).
+Then the owner listens in play, especially the ambience volume cuts. See "Next steps" 1.
 
 ## Where things stand
 Two playable greybox missions (the main menu's Mission picker; details in `README.md`):

@@ -2,6 +2,7 @@
 
     python tools/audition_sfx.py <packs-dir>          # render, then serve
     python tools/audition_sfx.py <packs-dir> --serve  # serve what's rendered
+    python tools/audition_sfx.py <packs-dir> --only=chain_loop,deck_groan
 
 For each sound slot it plays the current file from audio/sfx/ next to
 alternatives from the packs, run through the same processing as
@@ -26,11 +27,23 @@ SFX = os.path.join(os.path.dirname(__file__), "..", "audio", "sfx")
 IMP, RPG, SCI = B.KENNEY_IMPACT, B.KENNEY_RPG, B.KENNEY_SCIFI
 BFH, LOOPS, V2, WATER = B.BFH, B.LOOPS, B.V2, B.WATER
 C100 = "oga/100-CC0-SFX_0/"
+FS = "freesound/"
 L = lambda rel: B.load(rel)
 T = lambda rel: B.trim(B.load(rel))
-
-
 pitched = B.pitched
+
+
+def cut(rel, start, length):
+    return lambda: B.cut(L(rel), start, length)
+
+
+def sections(rel, starts, length, extra=None):
+    """Variations cut from one long recording, optionally with a quiet layer under each."""
+    def make():
+        x = L(rel)
+        clips = [B.section(x, s, length, fade=0.03) for s in starts]
+        return [B.mix((c, 0, 0), (extra(), 0.15, -9)) for c in clips] if extra else clips
+    return make
 
 
 def kset(kind, n=5):
@@ -85,12 +98,20 @@ SLOTS = [
         ("rubberduck hits 5-8", files(BFH, ["bfh1_hit_%02d.ogg" % i for i in (5, 6, 7, 8)])),
         ("rubberduck rock breaking 1-3", files(BFH, ["bfh1_rock_breaking_%02d.ogg" % i for i in (1, 2, 3)])),
     ]),
-    ("deck_groan", "var", "Corridor floor settling as weight comes on", -1.0, 0, [
-        ("creaks 1-3, no debris", files(RPG, ["creak1.ogg", "creak2.ogg", "creak3.ogg"])),
-        ("creak3 + debris", lambda: [B.mix((T(RPG + "creak3.ogg"), 0, 0), (T(BFH + "bfh1_rock_falling_07.ogg"), 0.3, -9))]
-         + [B.mix((T(RPG + "creak1.ogg"), 0, 0), (T(BFH + "bfh1_rock_falling_08.ogg"), 0.3, -9))]),
-        ("creaks pitched down", lambda: [pitched(L(RPG + c), 0.75) for c in ("creak1.ogg", "creak2.ogg", "creak3.ogg")]),
-        ("tree creak pieces", lambda: [B.section(L("oga/tree_creak.ogg"), s, 1.2) for s in (0.3, 2.4, 4.6)]),
+    ("deck_groan", "var", "Corridor floor settling as weight comes on (concrete settling)", -1.0, 0, [
+        ("concrete breaks", sections(FS + "843339_concrete-breaks.mp3", (1.35, 3.15, 6.1), 1.5)),
+        ("concrete breaks + dust", sections(FS + "843339_concrete-breaks.mp3", (1.35, 3.15, 6.1), 1.5,
+                                            lambda: T(V2 + "sfx100v2_stones_02.ogg"))),
+        ("rubble shifting", lambda: [B.section(L(FS + "462162_rubble-shifting.mp3"), 0.9, 2.0, 0.05),
+                                     pitched(B.section(L(FS + "462162_rubble-shifting.mp3"), 0.9, 2.0, 0.05), 0.85)]),
+        ("stone slab grinding + dust", sections(FS + "844329_stone-slab-grinding.mp3", (1.5, 4.95, 8.1), 1.5,
+                                                lambda: T(V2 + "sfx100v2_stones_01.ogg"))),
+        ("rock sliding", sections(FS + "799521_rock-sliding.mp3", (1.65, 5.85, 9.2), 1.5)),
+        ("stone crumble", sections(FS + "521956_stone-crumble.mp3", (0.4, 1.5), 1.1)),
+        ("rocks (dull)", sections(FS + "336023_rocks.mp3", (0.25, 4.05), 1.6)),
+        ("crunch + grind, lower", lambda: [pitched(B.mix((B.section(L(FS + "843339_concrete-breaks.mp3"), s, 1.2, 0.03), 0, 0),
+                                                         (B.section(L(FS + "844329_stone-slab-grinding.mp3"), g, 1.4, 0.1), 0.1, -4)), 0.85)
+                                           for s, g in ((1.35, 1.5), (3.15, 4.95), (6.1, 8.1))]),
     ]),
     ("brake_clunk", "one", "Hoist brake engaging", -1.0, 0, [
         ("plate heavy 0 + latch", lambda: B.mix((T(IMP + "impactPlate_heavy_000.ogg"), 0, 0), (T(RPG + "metalLatch.ogg"), 0.04, -8))),
@@ -131,14 +152,18 @@ SLOTS = [
         ("loops machine 11", lambda: L(LOOPS + "machine_11.ogg")),
         ("Kenney engine circular 0", lambda: L(SCI + "engineCircular_000.ogg")),
     ]),
-    ("chain_loop", "loop", "Hoist chain running through the block", -18.0, 0.3, [
-        ("winch #8", lambda: L("oga/winch/winch - Marker #8.wav")),
-        ("winch #9", lambda: L("oga/winch/winch - Marker #9.wav")),
-        ("winch #2", lambda: L("oga/winch/winch - Marker #2.wav")),
-        ("winch #6", lambda: L("oga/winch/winch - Marker #6.wav")),
-        ("winch region 1", lambda: L("oga/winch/winch - Region #1.wav")),
-        ("ratcheting chain (clicks)", lambda: B.scatter([T(RPG + "metalClick.ogg"), T(RPG + "beltHandle1.ogg"),
-                                                         T(RPG + "beltHandle2.ogg")], 2.0, 16, (-10, -2))),
+    ("chain_loop", "loop", "Hoist chain running through the block (rattling links)", -18.0, 0.3, [
+        ("factory chains A", cut(FS + "155859_truss-heavy-chains.mp3", 76.2, 3.0)),
+        ("factory chains B", cut(FS + "155859_truss-heavy-chains.mp3", 36.2, 3.0)),
+        ("big metal chain A", cut(FS + "199282_big-metal-chain.mp3", 41.5, 3.0)),
+        ("big metal chain B", cut(FS + "199282_big-metal-chain.mp3", 30.2, 3.0)),
+        ("chain on ratchet pulley", cut(FS + "832096_chain-ratchet-pulley.mp3", 5.0, 3.0)),
+        ("shop hoist chains", cut(FS + "453383_hoist-chains-rattle.mp3", 2.8, 3.0)),
+        ("heavy chain handling", cut(FS + "455078_heavy-chain-dragging.mp3", 18.2, 3.0)),
+        ("chains rattling", cut(FS + "108265_chains-rattling.mp3", 16.2, 3.0)),
+        ("winch and chain", cut(FS + "669695_winch-metallic-chain.mp3", 9.2, 3.0)),
+        ("chain pulley 750 kg", lambda: np.tile(L(FS + "386174_chain-pulley-750kg.mp3"), 2)),
+        ("heavy links", lambda: np.tile(L(FS + "561756_chain-links-heavy.mp3"), 2)),
     ]),
     ("trolley_roll_loop", "loop", "Trolley wheels rolling (pitch rises with speed)", -15.0, 0.2, [
         ("rolling, pitched down", lambda: pitched(L(LOOPS + "rolling.ogg"), 0.8)),
@@ -248,10 +273,12 @@ def _render(kind, x, level, fade, processed):
     return np.tile(x, max(2, int(np.ceil(9.0 * B.SR / len(x)))))
 
 
-def render(out):
+def render(out, only=None):
     os.makedirs(os.path.join(out, "files"), exist_ok=True)
     manifest = []
     for name, kind, where, level, fade, alts in SLOTS:
+        if only and name not in only:
+            continue
         entry = {"slot": name, "kind": kind, "where": where, "cands": []}
         cands = [("current", lambda n=name, k=kind: _current(n, k), True)] + [(a, f, False) for a, f in alts]
         for i, (label, src, processed) in enumerate(cands):
@@ -313,6 +340,7 @@ def serve(out):
 if __name__ == "__main__":
     B.PACKS = sys.argv[1]
     out = os.path.join(sys.argv[1], "_audition")
+    only = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--only=")), None)
     if "--serve" not in sys.argv:
-        render(out)
+        render(out, only)
     serve(out)
