@@ -69,6 +69,12 @@ def section(x, start, length, fade=0.05):
     return y
 
 
+def pitched(x, factor):
+    """Play `x` faster and higher (factor > 1) or slower and lower (< 1)."""
+    idx = np.arange(0, len(x) - 1, factor)
+    return np.interp(idx, np.arange(len(x)), x)
+
+
 def fade_out(x, seconds=0.03):
     k = min(len(x), int(seconds * SR))
     x = x.copy()
@@ -149,18 +155,18 @@ def scatter(clips, seconds, count, gain_range=(-18, -6)):
 
 
 def build():
+    # Picked by ear with the owner (tools/audition_sfx.py). Quieter impacts are baked in (peak -5 dB); loops are
+    # turned down on their nodes (full_db), since norm_rms caps peaks and would swallow a cut here.
     k = lambda kind: [load(KENNEY_IMPACT + "%s_%03d.ogg" % (kind, i)) for i in range(5)]
     # --- Impacts (5 variations each) ---------------------------------------------
-    variations("impact_heavy_metal", k("impactMetal_heavy"))
-    variations("impact_light_metal", k("impactMetal_light"))
-    variations("impact_crate", k("impactWood_medium"))
+    variations("impact_heavy_metal", k("impactMetal_medium"), -5.0)
+    variations("impact_light_metal", [pitched(c, 1.05) for c in k("impactTin_medium")], -5.0)
+    variations("impact_crate", k("impactPlank_medium"), -5.0)
     variations("impact_concrete", [load(BFH + f) for f in
                                    ["bfh1_rock_falling_01.ogg", "bfh1_rock_falling_03.ogg", "bfh1_rock_falling_05.ogg",
                                     "bfh1_rock_falling_09.ogg", "bfh1_rock_breaking_01.ogg"]])
-    variations("damage_crunch", [load(BFH + f) for f in
-                                 ["bfh1_breaking_02.ogg", "bfh1_breaking_03.ogg", "bfh1_metal_hit_02.ogg"]], -3.0)
-    variations("crack_snap", [load(BFH + f) for f in
-                              ["bfh1_rock_breaking_02.ogg", "bfh1_rock_breaking_03.ogg", "bfh1_rock_falling_04.ogg"]])
+    variations("damage_crunch", [load(BFH + "bfh1_metal_falling_%02d.ogg" % i) for i in (1, 3, 5)], -3.0)
+    variations("crack_snap", [pitched(load(BFH + "bfh1_rock_breaking_%02d.ogg" % i), 0.75) for i in (1, 2, 3)])
     # The deck settling under weight: a strained creak, then a little debris.
     debris = [trim(load(BFH + f)) for f in ["bfh1_rock_falling_07.ogg", "bfh1_rock_falling_08.ogg"]]
     variations("deck_groan", [mix((trim(load(KENNEY_RPG + c)), 0.0, 0.0), (debris[i % 2], 0.32, -9.0))
@@ -169,42 +175,43 @@ def build():
     # --- One-shots ---------------------------------------------------------------
     one_shot("brake_clunk", mix((trim(load(KENNEY_IMPACT + "impactPlate_heavy_001.ogg")), 0.0, 0.0),
                                 (trim(load(KENNEY_RPG + "metalLatch.ogg")), 0.04, -8.0)))
-    one_shot("bolt_free", mix((trim(load(KENNEY_RPG + "metalLatch.ogg")), 0.0, 0.0),
-                              (trim(load(KENNEY_IMPACT + "impactMetal_light_003.ogg")), 0.12, -4.0)))
-    hiss = trim(load("oga/steam_hisses/steam hisses - Marker #4.wav"))
-    one_shot("pipe_burst", mix((trim(load("oga/100-CC0-SFX_0/slam_03.ogg")), 0.0, 0.0), (hiss, 0.03, -2.0)))
-    rocks = [trim(load(BFH + "bfh1_rock_falling_%02d.ogg" % i)) for i in (1, 3, 5, 6, 9)]
-    one_shot("collapse", mix((trim(load(KENNEY_SCIFI + "lowFrequency_explosion_000.ogg")), 0.0, 0.0),
-                             (trim(load(BFH + "bfh1_falling_04.ogg")), 0.05, -2.0),
-                             (trim(load(BFH + "bfh1_rock_breaking_01.ogg")), 0.15, -1.0),
-                             (rocks[0], 0.45, -3.0), (rocks[1], 0.8, -5.0), (rocks[2], 1.1, -6.0),
-                             (rocks[3], 1.45, -8.0), (rocks[4], 1.9, -10.0)))
+    one_shot("bolt_free", pitched(load(V2 + "sfx100v2_lock_open_01.ogg"), 1.15))
+    hiss = trim(load("oga/steam_hisses/steam hisses - Marker #1.wav"))
+    one_shot("pipe_burst", mix((trim(load("oga/100-CC0-SFX_0/slam_01.ogg")), 0.0, 0.0), (hiss, 0.03, -2.0)))
+    # No boom: the floor and its steel coming down. The main fall is repeated, staggered and slowed so it lasts.
+    fall = trim(load(BFH + "bfh1_falling_06.ogg"))
+    rocks = [trim(load(BFH + "bfh1_rock_falling_%02d.ogg" % i)) for i in (2, 6, 9)]
+    one_shot("collapse", pitched(mix((fall, 0.0, 0.0), (trim(load(BFH + "bfh1_metal_falling_02.ogg")), 0.1, -3.0),
+                                     (trim(load(BFH + "bfh1_rock_breaking_03.ogg")), 0.3, -2.0),
+                                     (pitched(fall, 0.9), 0.45, -3.0), (trim(load(BFH + "bfh1_falling_07.ogg")), 0.85, -5.0),
+                                     (rocks[0], 1.0, -6.0), (rocks[1], 1.4, -8.0), (rocks[2], 1.9, -10.0)), 0.75))
     one_shot("tremor_rumble", section(load("oga/rumble.wav"), 6.4, 4.0, fade=0.6))
 
     # --- Loops -------------------------------------------------------------------
-    a_loop("hoist_motor_loop", load(V2 + "sfx100v2_loop_machine_04.ogg"), -10.0, 0.3)
+    a_loop("hoist_motor_loop", pitched(load(LOOPS + "machine_11.ogg"), 1.2), -10.0, 0.3)
     a_loop("chain_loop", load("oga/winch/winch - Marker 2.wav"), -18.0, 0.3)
-    a_loop("trolley_roll_loop", load(LOOPS + "rolling.ogg"), -15.0, 0.2)
-    a_loop("water_gush_loop", load(V2 + "sfx100v2_loop_water_01.ogg"), -15.0, 0.5)
-    a_loop("spray_loop", load(LOOPS + "water_flowing.ogg"), -13.0, 0.3)
-    a_loop("creak_loop", load("oga/tree_creak.ogg"), -16.0, 0.5)
+    a_loop("trolley_roll_loop", pitched(load(LOOPS + "rolling.ogg"), 1.2), -15.0, 0.2)
+    a_loop("water_gush_loop", pitched(load(WATER + "loop_water_03.ogg"), 0.8), -15.0, 0.5)
+    # A hiss over running water: pressure escaping, not a tap.
+    a_loop("spray_loop", mix((load("oga/steam_hisses/steam hisses - Marker #1.wav"), 0.0, -4.0),
+                             (load(LOOPS + "water_flowing.ogg"), 0.0, 0.0)), -13.0, 0.3)
+    a_loop("creak_loop", pitched(load("oga/tree_creak.ogg"), 0.75), -16.0, 0.5)
     a_loop("hum_loop", load(V2 + "sfx100v2_loop_machine_01.ogg"), -10.0, 0.6)
     a_loop("room_tone_loop", load(LOOPS + "ambient_01.ogg"), -10.0, 0.8)
     a_loop("pit_water_loop", load(WATER + "loop_water_02.ogg"), -12.0, 0.6)
     a_loop("drips_loop", load("oga/atmo.mp3"), -14.0, 0.8)
     a_loop("truck_engine_loop", load(KENNEY_SCIFI + "spaceEngineLow_004.ogg"), -10.0, 0.5)
-    # Grit trickling out of the cracks: small real stone falls, scattered.
-    stones = [trim(load(V2 + "sfx100v2_stones_%02d.ogg" % i)) for i in (1, 2, 3)]
-    stones += [trim(load(BFH + "bfh1_rock_falling_%02d.ogg" % i)) for i in (7, 8)]
-    a_loop("grit_loop", scatter(stones, 4.0, 14), -18.0, 0.3)
-    # The wrench: a real metal click, ratcheting four times a second.
-    click = trim(load(KENNEY_RPG + "metalClick.ogg"))
+    # Grit pouring out of the cracks: sparse real rock falls, scattered.
+    rubble = [trim(load(BFH + "bfh1_rock_falling_%02d.ogg" % i)) for i in (6, 7, 8)]
+    a_loop("grit_loop", scatter(rubble, 4.0, 8), -18.0, 0.3)
+    # The wrench: a metal latch, ratcheting four times a second, then slowed and lowered.
+    click = trim(load(KENNEY_RPG + "metalLatch.ogg"))
     ratchet = np.zeros(SR)
     for i in range(4):
         c = click * db(rng.uniform(-3, 0))
         j = int(i * SR / 4)
         ratchet[j:j + len(c)] += c[: SR - j]
-    write("ratchet_loop", norm_rms(ratchet, -20.0))
+    write("ratchet_loop", norm_rms(pitched(ratchet, 0.8), -20.0))
 
 
 if __name__ == "__main__":

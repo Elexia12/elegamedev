@@ -2,7 +2,8 @@
 
 _Last updated 2026-10-22 (see `git log` on `main` for the latest change)._
 
-**Pick up here:** tweaking the sounds with the owner (they listen, we swap). See "Next steps" 1.
+**Pick up here:** sound tweaking, round 2. The owner picked sounds by ear on the listening page (applied 2026-10-24).
+Still open: `chain_loop` and `deck_groan` (none of the options worked), then an in-game listen. See "Next steps" 1.
 
 ## Where things stand
 Two playable greybox missions (the main menu's Mission picker; details in `README.md`):
@@ -43,20 +44,24 @@ Tests, all passing on `main`:
   accepted.
 - The corridor's warnings and `overload_rate` 18 (~3.5 s to back off with a loaded trolley): the owner said "better".
 - Sound: real recordings, not synthesised (the owner found the synth "lo-fi").
+- Sound picks made by ear on the listening page (`tools/audition_sfx.py`, picks in
+  `UNSTABLE_sound_packs/_audition/picks.json`). Kept as they were: concrete impacts, brake clunk, tremor, truck engine
+  (quieter), trolley rolling (higher, much quieter), hum / room tone / pit water (much quieter), drips (quieter).
 
 ## Blockers / risks
 - No hard blockers.
 - Never tested on two real machines or with 3–4 players (localhost only). Remote-player smoothing is untested.
-- Sounds haven't been checked by ear yet (see Next steps 1).
+- Sounds were chosen by ear on the listening page, not yet in play. Volume cuts were judged there, not in the game's mix.
 
 ## Next steps (owner's call on order)
-1. **Sound tweaking (next session).** The recordings were chosen by measurement, not by ear. Ask the owner what to
-   change after listening. Least certain picks: `hoist_motor_loop`, `chain_loop` (a winch recording),
-   `truck_engine_loop` (a low sci-fi engine), `spray_loop`. Offered: a listening page with alternatives per slot so they
-   can pick quickly. How to change one:
+1. **Sound tweaking.** Round 1 is done: picks from the listening page are in. Open: new sources for `chain_loop` and
+   `deck_groan` (the owner rejected every option in the packs), then the owner listens in play. How to change one:
    - edit its source in `tools/build_sfx.py` (or drop a `.wav` with the slot's name into `audio/sfx/`), then rebuild:
-     download the packs from the direct links in `audio/sfx/CREDITS.md` into one folder (unzipped, keeping the folder
-     names listed there), `pip install soundfile numpy`, `python tools/build_sfx.py <that folder>`;
+     the packs are at `C:\Users\XPC\Documents\Godot\UNSTABLE_sound_packs\` (`pip install soundfile numpy`,
+     `python tools/build_sfx.py C:/Users/XPC/Documents/Godot/UNSTABLE_sound_packs`);
+   - to offer choices, add options to `SLOTS` in `tools/audition_sfx.py` and run it (see `audio/sfx/CREDITS.md`);
+   - volume: one-shots via `peak_db` in the build; loops via the node's `full_db` (the build's `norm_rms` caps peaks, so
+     lowering a loop's level there can do nothing);
    - new `.wav` files need `compress/mode=0` (and `edit/loop_mode=2` for `*_loop`) in their `.import`;
    - volume/pitch per node: `full_db`, `pitch_low`/`pitch_high` (LoopSound), `pitch_scale` (one-shots).
    Not covered yet: footsteps (Kenney has concrete footsteps), the swing door, the support jack, the reactor's

@@ -22,7 +22,12 @@ Every recording here is **CC0** (public domain): free to use, modify and ship, n
 To swap a sound: replace its `.wav` (same name), or change the source in `tools/build_sfx.py` and rebuild.
 
 ## Rebuilding: where `tools/build_sfx.py` expects the packs
-Unzip each into one folder (`<packs>`), then `python tools/build_sfx.py <packs>`:
+They are already downloaded and unzipped on the owner's machine at `C:\Users\XPC\Documents\Godot\UNSTABLE_sound_packs\`
+(outside the project, so Godot doesn't import them; the zips are in its `_zips\`). Otherwise unzip each into one folder
+(`<packs>`) as below. Then `python tools/build_sfx.py <packs>`.
+
+To choose sounds by ear: `python tools/audition_sfx.py <packs>` serves a listening page at http://localhost:8765 (the
+current sound next to alternatives, per slot; `--serve` skips re-rendering). Picks save to `<packs>/_audition/picks.json`.
 
 | Put it at | Download |
 |---|---|

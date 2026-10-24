@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNSTABLE Sound Picker</title>
+<style>
+:root {
+  --bg: #f4f3ef; --card: #fff; --ink: #1d1d1b; --muted: #6b6a64; --line: #dddbd3;
+  --accent: #b5541c; --accent-ink: #fff; --pick: #fbe9dd; --flag: #8a6a00; --flag-bg: #fff3c4;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161614; --card: #21211e; --ink: #ecebe6; --muted: #9a998f; --line: #34332e;
+    --accent: #e8793a; --accent-ink: #161614; --pick: #3a2618; --flag: #f1cf5c; --flag-bg: #3a3214;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, sans-serif; }
+header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line);
+  padding: 12px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+h1 { font-size: 18px; margin: 0; }
+#status { color: var(--muted); font-size: 13px; margin-left: auto; }
+main { max-width: 860px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+.help { color: var(--muted); font-size: 13px; margin: 0; }
+.slot { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.slot h2 { font-size: 15px; margin: 0; font-family: ui-monospace, monospace; }
+.slot .where { color: var(--muted); font-size: 13px; margin: 2px 0 10px; }
+.flag { font: 600 11px system-ui; color: var(--flag); background: var(--flag-bg); padding: 1px 6px; border-radius: 4px;
+  margin-left: 6px; vertical-align: 2px; }
+.cands { display: grid; gap: 6px; }
+.cand { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 6px; border: 1px solid transparent; }
+.cand.picked { background: var(--pick); border-color: var(--accent); }
+.cand label { flex: 1; cursor: pointer; display: flex; gap: 8px; align-items: center; min-width: 0; }
+.cand .tag { font-size: 11px; color: var(--muted); }
+button.play { width: 38px; height: 30px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg);
+  color: var(--ink); cursor: pointer; font-size: 13px; flex: none; }
+button.play.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.extra { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.extra input[type=range] { width: 120px; vertical-align: middle; }
+.extra select, .extra input[type=text] { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 5px; padding: 3px 6px; }
+.extra input[type=text] { flex: 1; min-width: 180px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>UNSTABLE sound picker</h1>
+  <span id="status">loading…</span>
+</header>
+<main>
+  <p class="help">Press ▶ to listen (loops repeat so you can hear the seam). Pick the one you want for each slot.
+    Pitch previews how it would sound shifted; volume and notes tell Claude what to change. Everything saves as you go.
+    Slots marked <span class="flag">check first</span> are the least certain picks.</p>
+  <div id="slots"></div>
+</main>
+<script>
+const FIRST = ["hoist_motor_loop", "chain_loop", "truck_engine_loop", "spray_loop"];
+const audio = new Audio();
+audio.preservesPitch = false; audio.mozPreservesPitch = false; audio.webkitPreservesPitch = false;
+let playingBtn = null, picks = {}, saveTimer = null;
+
+function stop() {
+  audio.pause();
+  if (playingBtn) playingBtn.classList.remove("on"), playingBtn.textContent = "▶";
+  playingBtn = null;
+}
+audio.addEventListener("ended", stop);
+
+function play(btn, file, loop, rate) {
+  if (playingBtn === btn) return stop();
+  stop();
+  audio.src = file; audio.loop = loop; audio.playbackRate = rate;
+  audio.play();
+  playingBtn = btn; btn.classList.add("on"); btn.textContent = "■";
+}
+
+function save() {
+  clearTimeout(saveTimer);
+  status("saving…");
+  saveTimer = setTimeout(() => fetch("/picks", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(picks) }).then(() => status(null)).catch(() => status("couldn't save — is the script still running?")), 300);
+}
+
+let total = 0;
+function status(msg) {
+  const done = Object.values(picks).filter(p => p.pick).length;
+  document.getElementById("status").textContent = msg || `${done} / ${total} slots picked · saved`;
+}
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k.startsWith("on") ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v);
+  e.append(...kids);
+  return e;
+}
+
+function build(manifest) {
+  manifest.sort((a, b) => (FIRST.includes(b.slot) - FIRST.includes(a.slot)));
+  total = manifest.length;
+  const root = document.getElementById("slots");
+  for (const s of manifest) {
+    const p = picks[s.slot] = Object.assign({ pick: "", pitch: 1, volume: "ok", note: "" }, picks[s.slot]);
+    const card = el("section", { class: "slot" });
+    const h = el("h2", {}, s.slot);
+    if (FIRST.includes(s.slot)) h.append(el("span", { class: "flag" }, "check first"));
+    card.append(h, el("p", { class: "where" }, s.where));
+    const list = el("div", { class: "cands" });
+    const rows = [];
+    s.cands.forEach((c, i) => {
+      const id = `${s.slot}-${i}`;
+      const radio = el("input", { type: "radio", name: s.slot, id });
+      radio.checked = p.pick === c.label;
+      const row = el("div", { class: "cand" + (radio.checked ? " picked" : "") });
+      radio.addEventListener("change", () => {
+        p.pick = c.label; rows.forEach(r => r.classList.remove("picked")); row.classList.add("picked"); save();
+      });
+      const btn = el("button", { class: "play", title: "Play / stop" }, "▶");
+      btn.addEventListener("click", () => play(btn, c.file, s.kind === "loop", p.pitch));
+      row.append(btn, el("label", { for: id }, radio, c.label, i === 0 ? el("span", { class: "tag" }, "(in the game now)") : ""));
+      rows.push(row); list.append(row);
+    });
+    card.append(list);
+    const pitchOut = el("span", {}, p.pitch.toFixed(2));
+    const pitch = el("input", { type: "range", min: "0.6", max: "1.4", step: "0.05", value: p.pitch });
+    pitch.addEventListener("input", () => {
+      p.pitch = +pitch.value; pitchOut.textContent = p.pitch.toFixed(2); audio.playbackRate = p.pitch; save();
+    });
+    const vol = el("select", {}, ...["much quieter", "quieter", "ok", "louder", "much louder"].map(v => el("option", { value: v }, v)));
+    vol.value = p.volume;
+    vol.addEventListener("change", () => { p.volume = vol.value; save(); });
+    const note = el("input", { type: "text", placeholder: "notes (optional)", value: p.note });
+    note.addEventListener("input", () => { p.note = note.value; save(); });
+    card.append(el("div", { class: "extra" }, el("span", {}, "pitch ", pitch, " ", pitchOut), el("span", {}, "volume ", vol), note));
+    root.append(card);
+  }
+  status();
+}
+
+Promise.all([fetch("manifest.json").then(r => r.json()), fetch("picks.json").then(r => r.json()).catch(() => ({}))])
+  .then(([m, saved]) => { picks = saved || {}; build(m); })
+  .catch(() => document.getElementById("status").textContent = "couldn't load — run tools/audition_sfx.py");
+</script>
+</body>
+</html>

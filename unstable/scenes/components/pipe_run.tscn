@@ -61,7 +61,7 @@ scale_amount_max = 1.8
 [node name="SpraySound" type="AudioStreamPlayer3D" parent="Spray"]
 script = ExtResource("snd_3")
 stream = ExtResource("snd_1")
-full_db = 0.0
+full_db = -4.0
 pitch_low = 0.85
 pitch_high = 1.1
 unit_size = 7.0
