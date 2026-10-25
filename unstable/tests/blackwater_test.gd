@@ -20,6 +20,7 @@ var tick := Callable()
 var mark := Vector3.ZERO
 var mark_f := 0.0
 var mark_g := 0.0
+var mark_steps := 0
 var swing := 0.0
 
 
@@ -277,9 +278,18 @@ func _initialize() -> void:
 			_check(p.pushing() != null, "[E] takes the handle")
 			p.head.rotation.x = 0.0
 			mark = (_n("PumpHall/Trolley") as Prop).global_position
+			mark_steps = (p.get_node("Footsteps") as Footsteps).steps
 			p.bot_input = Vector2(0, -1)],
 		[2.0, func() -> void:
 			var trolley := _n("PumpHall/Trolley") as Trolley
+			var feet := p.get_node("Footsteps") as Footsteps
+			_check(feet.steps - mark_steps >= 2 and feet.stream == feet.dry_steps,
+				"walking makes footsteps on the concrete (%d steps)" % (feet.steps - mark_steps))
+			feet._step(0.2, 0.0)
+			_check(feet.stream == feet.wet_steps, "in ankle-deep water they splash")
+			feet._step(0.8, 0.0)
+			_check(feet.stream == feet.wade_steps, "and wading, they slosh")
+			feet.stop()
 			var moved := mark.x - trolley.global_position.x
 			var drift := absf(trolley.global_position.z - mark.z)
 			_check(moved > 1.8, "walking pushes the loaded trolley (moved %.1f m)" % moved)

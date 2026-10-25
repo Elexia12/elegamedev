@@ -5,7 +5,8 @@ extends SceneTree
 ##   godot --headless --path . -s res://tests/blackwater_net_test.gd -- --role=client
 ## The client unbolts the VFD module with its wrench, takes the hoist pendant
 ## and drives the carriage, then lets go. The host drops the module to damage
-## it. Each side prints what it sees so the two views can be compared.
+## it. Each side prints what it sees so the two views can be compared
+## (footstep counts may differ by one: they come from sampled positions).
 
 const RUN_SECONDS := 20.0
 const HOIST := "PumpHall/OverheadHoist"
@@ -14,6 +15,7 @@ var main: Node
 var role := "host"
 var t := 0.0
 var _done := {}
+var _pusher_steps := 0
 
 
 func _initialize() -> void:
@@ -77,6 +79,12 @@ func _process(delta: float) -> bool:
 		if _once("stop_push", 16.0):
 			me.bot_input = Vector2.ZERO
 			m.send("use", "PumpHall/Trolley")
+	# The client's footsteps (it only walks while pushing the trolley): both
+	# sides should hear them, though the host only sees a replicated position.
+	# Counted until the client leaves (the two clocks don't line up).
+	for c: CrewMember in m.crew.members():
+		if c.get_multiplayer_authority() != 1:
+			_pusher_steps = (c.get_node("Footsteps") as Footsteps).steps
 	if role == "host" and _once("drop", 13.0):
 		var vfd := m.get_node("ControlRoom/VfdModule") as Prop
 		print("[host] VFD loose before the drop: ", not vfd.dormant)
@@ -91,6 +99,7 @@ func _process(delta: float) -> bool:
 		var trolley := m.get_node("PumpHall/Trolley") as Trolley
 		print("[%s] trolley=(%.1f, %.1f) pushers=%s" % [role, trolley.global_position.x, trolley.global_position.z, trolley.pushers])
 		print("[%s] vfd_bumps=%d" % [role, vfd.bumps])
+		print("[%s] client's footsteps=%d" % [role, _pusher_steps])
 		print("[%s] %s" % [role, m.contract.status_text().replace("\n", " | ")])
 		root.get_node("Net").leave()
 		return true

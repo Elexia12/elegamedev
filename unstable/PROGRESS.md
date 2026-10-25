@@ -2,8 +2,8 @@
 
 _Last updated 2026-10-22 (see `git log` on `main` for the latest change)._
 
-**Pick up here:** every sound slot now has a pick chosen by ear (2026-10-24). Next: the owner plays Blackwater
-and listens in the game, especially the ambience volume cuts (judged on the listening page, not in the game's mix). See
+**Pick up here:** every sound slot now has a pick chosen by ear, and crew members have footsteps (2026-10-25).
+Next: the owner plays Blackwater and listens in the game (footsteps too), especially the ambience volume cuts (judged on the listening page, not in the game's mix). See
 "Next steps" 1.
 
 ## Where things stand
@@ -22,13 +22,15 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
     team has a few seconds to back off and save it.
   - Rising water and a rupturable water main, condition-based salvage value, partial extraction, truck departure,
     station failure at 15 min.
-  - Sound everywhere it matters, from CC0 recordings, driven by replicated state (every player hears the same).
+  - Sound everywhere it matters, from CC0 recordings, driven by replicated state (every player hears the same),
+    including everyone's footsteps (concrete / shallow water / wading).
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 120 checks.
+- `tests/blackwater_test.gd`: 123 checks.
 - `tests/smoke_test.gd`: 29 checks.
-- `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet.
+- `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
+  many footsteps each hears from the client).
 
 ## Recently settled (don't reopen without the owner)
 - Blackwater layout: the owner's revision of the spec drawing (motor in the pit, hoist booth over the hall, service tunnel
@@ -52,6 +54,8 @@ Tests, all passing on `main`:
 ## Blockers / risks
 - No hard blockers.
 - Never tested on two real machines or with 3–4 players (localhost only). Remote-player smoothing is untested.
+- A careful hoist can still knock the motor's condition in some runs: the test passes only because the random
+  sequence repeats (cosmetic sounds once shifted it, and the check failed at 49%). Look at it when tuning the hoist.
 - Sounds were chosen by ear on the listening page, not yet in play. Volume cuts were judged there, not in the game's mix.
 
 ## Next steps (owner's call on order)
@@ -65,8 +69,7 @@ Tests, all passing on `main`:
      lowering a loop's level there can do nothing);
    - new `.wav` files need `compress/mode=0` (and `edit/loop_mode=2` for `*_loop`) in their `.import`;
    - volume/pitch per node: `full_db`, `pitch_low`/`pitch_high` (LoopSound), `pitch_scale` (one-shots).
-   Not covered yet: footsteps (Kenney has concrete footsteps), the swing door, the support jack, the reactor's
-   pressure network.
+   Not covered yet: the swing door, the support jack, the reactor's pressure network.
 2. Network readiness: a lag/packet-loss test, and a player disconnecting mid-run.
 3. Playtest Blackwater (ideally online) and tune from feel:
    - the new layout: hoisting from the booth, the tunnel route's difficulty (debris, ramp, flooding)

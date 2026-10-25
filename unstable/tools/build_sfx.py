@@ -173,6 +173,13 @@ def build():
                                     "bfh1_rock_falling_09.ogg", "bfh1_rock_breaking_01.ogg"]])
     variations("damage_crunch", [load(BFH + "bfh1_metal_falling_%02d.ogg" % i) for i in (1, 3, 5)], -3.0)
     variations("crack_snap", [pitched(load(BFH + "bfh1_rock_breaking_%02d.ogg" % i), 0.75) for i in (1, 2, 3)])
+    # --- Footsteps (Footsteps on each crew member picks one by water depth) ------
+    variations("footstep_concrete", k("footstep_concrete"))
+    # Ankle-deep: the same boots on concrete, with a small splash.
+    variations("footstep_wet", [mix((trim(load(KENNEY_IMPACT + "footstep_concrete_%03d.ogg" % i)), 0.0, 0.0),
+                                    (trim(load(WATER + "splash_%02d.ogg" % s)), 0.02, -8.0))
+                                for i, s in ((0, 9), (1, 10), (2, 15))], -5.0)
+    variations("wade_step", [load(WATER + "splash_%02d.ogg" % i) for i in (12, 13, 14)], -5.0)
     # The deck settling under weight: concrete crumbling, two takes from one recording.
     crumble = load(FS + "521956_stone-crumble.mp3")
     variations("deck_groan", [section(crumble, s, 1.1, fade=0.03) for s in (0.4, 1.5)])

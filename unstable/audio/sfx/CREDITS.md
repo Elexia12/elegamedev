@@ -5,14 +5,14 @@ Every recording here is **CC0** (public domain): free to use, modify and ship, n
 
 | Pack | Author | Link | Used for |
 |---|---|---|---|
-| Impact Sounds | Kenney | https://kenney.nl/assets/impact-sounds | metal (medium), tin, plank impacts; the brake's plate clunk |
+| Impact Sounds | Kenney | https://kenney.nl/assets/impact-sounds | metal (medium), tin, plank impacts; the brake's plate clunk; footsteps |
 | RPG Audio | Kenney | https://kenney.nl/assets/rpg-audio | metal latch (the brake, the wrench ratchet) |
 | Sci-fi Sounds | Kenney | https://kenney.nl/assets/sci-fi-sounds | low engine (truck) |
 | 75 CC0 breaking / falling / hit sfx | rubberduck | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx | concrete hits, cracks, damage crunch, collapse, grit |
 | 100 CC0 SFX | rubberduck | https://opengameart.org/content/100-cc0-sfx | the pipe burst's slam |
 | 100 CC0 SFX #2 | rubberduck | https://opengameart.org/content/100-cc0-sfx-2 | hall hum, the bolt coming free |
 | 30 CC0 SFX loops | rubberduck | https://opengameart.org/content/30-cc0-sfx-loops | hoist motor, trolley rolling, spray, control-room tone |
-| 40 CC0 water / splash / slime SFX | rubberduck | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | pit water, inlet water |
+| 40 CC0 water / splash / slime SFX | rubberduck | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | pit water, inlet water; splashing and wading footsteps |
 | Steam release sounds | (OpenGameArt, CC0) | https://opengameart.org/content/steam-release-sounds | the burst pipe's hiss and spray |
 | Tree Creaking | (OpenGameArt, CC0) | https://opengameart.org/content/tree-creaking | the deck creaking under load |
 | Dripping water loop | (OpenGameArt, CC0) | https://opengameart.org/content/dripping-water-loop | tunnel drips |

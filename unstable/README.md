@@ -134,6 +134,8 @@ Everything you do makes the noise it should, and every player hears the same thi
 - The damaged corridor groans when weight comes on, creaks under load, cracks near its limit (grit pours from the
   seams when overloaded), and crashes down when it goes. Tremors rumble. The truck idles,
   then revs as it leaves. The hall and control room hum, the pit laps, the tunnel drips.
+- Footsteps, yours and everyone else's: on concrete, splashing in shallow water, sloshing when wading. Faster steps
+  when you run, short shuffling ones behind the trolley, a thud when you land.
 
 The sounds are CC0 recordings from Kenney and OpenGameArt (`audio/sfx/CREDITS.md`), trimmed, loudness-matched and
 looped by `tools/build_sfx.py`. Impacts pick one of several variations each time. Replace any `.wav` with another

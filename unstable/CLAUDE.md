@@ -25,7 +25,7 @@ Read first, as needed:
 ```
 $g = "C:\Program Files\Godot\Godot.exe"
 & $g --headless --path . --editor --quit-after 150      # build the class cache (needed in a fresh checkout/worktree)
-& $g --headless --path . --fixed-fps 60 -s res://tests/blackwater_test.gd   # Blackwater acceptance run (120 checks)
+& $g --headless --path . --fixed-fps 60 -s res://tests/blackwater_test.gd   # Blackwater acceptance run (123 checks)
 & $g --headless --path . --fixed-fps 60 -s res://tests/smoke_test.gd        # Flooded Reactor (29 checks)
 ```
 Network tests run two processes in real time (no `--fixed-fps`, or the host finishes before the client joins): start `-s res://tests/blackwater_net_test.gd -- --role=host` with `Start-Process`,
@@ -33,7 +33,8 @@ then the same with `--role=client`. Compare the `[host]` / `[client]` lines; the
 reactor. Run all four before committing gameplay changes.
 
 Sounds are CC0 recordings (Kenney, OpenGameArt; `audio/sfx/CREDITS.md`) built into `audio/sfx/` by `tools/build_sfx.py`
-(needs `soundfile`; download the packs listed in CREDITS first). Impacts have variations: `<slot>.tres` is an
+(needs `soundfile`; the packs are in `C:\Users\XPC\Documents\Godot\UNSTABLE_sound_packs\`, and CREDITS says how to get
+them again). `tools/audition_sfx.py` serves a page for picking sounds by ear. Impacts have variations: `<slot>.tres` is an
 `AudioStreamRandomizer` over `<slot>_N.wav`. `tools/make_sfx.py` still makes the old synthesised set (into `audio/synth/`).
 Files named
 `*_loop.wav` need `edit/loop_mode=2` in their `.import`; all of them import uncompressed (`compress/mode=0`: lossy QOA

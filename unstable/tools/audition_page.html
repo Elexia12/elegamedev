@@ -59,6 +59,7 @@ const FIRST = ["hoist_motor_loop", "chain_loop", "truck_engine_loop", "spray_loo
 const audio = new Audio();
 audio.preservesPitch = false; audio.mozPreservesPitch = false; audio.webkitPreservesPitch = false;
 let playingBtn = null, picks = {}, saveTimer = null;
+const LOADED = Date.now();  // re-rendered files keep their names: don't play a cached copy
 
 function stop() {
   audio.pause();
@@ -70,7 +71,7 @@ audio.addEventListener("ended", stop);
 function play(btn, file, loop, rate) {
   if (playingBtn === btn) return stop();
   stop();
-  audio.src = file; audio.loop = loop; audio.playbackRate = rate;
+  audio.src = file + "?v=" + LOADED; audio.loop = loop; audio.playbackRate = rate;
   audio.play();
   playingBtn = btn; btn.classList.add("on"); btn.textContent = "■";
 }
@@ -137,7 +138,9 @@ function build(manifest) {
   status();
 }
 
-Promise.all([fetch("manifest.json").then(r => r.json()), fetch("picks.json").then(r => r.json()).catch(() => ({}))])
+// no-store: each render replaces these, and a cached list shows the last round's slots.
+Promise.all([fetch("manifest.json", { cache: "no-store" }).then(r => r.json()),
+  fetch("picks.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({}))])
   .then(([m, saved]) => { picks = saved || {}; build(m); })
   .catch(() => document.getElementById("status").textContent = "couldn't load — run tools/audition_sfx.py");
 </script>

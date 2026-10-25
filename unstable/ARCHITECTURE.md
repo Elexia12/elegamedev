@@ -93,6 +93,10 @@ How the code is organised, and the decisions behind it that should hold. Level l
   (hoist `vx`/`input`/`tension`, mounting `progress`, valve `opening`, pipe `ruptured`, corridor `stress`, `shake`).
 - `LoopSound` (`scripts/audio/loop_sound.gd`) is a looping 3D player whose loudness and pitch follow a 0..1 `level`
   set by its owner each frame (or `constant_level` for room tone). Sound nodes live in the scenes, tuned in the Inspector.
+- `Footsteps` (`scripts/audio/footsteps.gd`, on each crew member) steps from how far the body moved, not from input:
+  remote players are only a replicated position, and this way every peer hears everyone's feet. The sound follows the
+  water depth at the feet (dry / wet / wading). It rolls its own random pitch: cosmetic randomness must not draw from
+  the global sequence, or it shifts tremors and impacts (and the tests' outcomes).
 - The Master bus has a light reverb (`default_bus_layout.tres`): concrete rooms.
 - Sound files are slots with stable names (`audio/sfx/<slot>.wav`, or `<slot>.tres` = an `AudioStreamRandomizer` of
   variations). Scenes reference slots, so swapping or rebuilding a sound never touches a scene. All import uncompressed.

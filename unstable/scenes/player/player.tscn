@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/crew_member.gd" id="1_cm"]
 [ext_resource type="Script" path="res://scripts/player/winch_tool.gd" id="2_wt"]
@@ -6,6 +6,10 @@
 [ext_resource type="Script" path="res://scripts/player/hands.gd" id="5_ha"]
 [ext_resource type="Script" path="res://scripts/player/vitals.gd" id="6_vi"]
 [ext_resource type="Script" path="res://scripts/player/wrench_tool.gd" id="7_wr"]
+[ext_resource type="Script" path="res://scripts/audio/footsteps.gd" id="8_fs"]
+[ext_resource type="AudioStream" path="res://audio/sfx/footstep_concrete.tres" id="9_dry"]
+[ext_resource type="AudioStream" path="res://audio/sfx/footstep_wet.tres" id="10_wet"]
+[ext_resource type="AudioStream" path="res://audio/sfx/wade_step.tres" id="11_wade"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.35
@@ -144,6 +148,25 @@ script = ExtResource("5_ha")
 [node name="Vitals" type="Node" parent="."]
 editor_description = "Breath and knockouts (drowning, or a hard hit). Signals: knocked_out / recovered -> Player."
 script = ExtResource("6_vi")
+
+[node name="Footsteps" type="AudioStreamPlayer3D" parent="."]
+editor_description = "Steps from how far the body moves (so remote players step too), a stride apart, while FloorRay touches ground. The sound follows the water depth: dry, wet, wading."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+volume_db = -8.0
+unit_size = 3.0
+max_distance = 30.0
+stream = ExtResource("9_dry")
+max_polyphony = 2
+script = ExtResource("8_fs")
+dry_steps = ExtResource("9_dry")
+wet_steps = ExtResource("10_wet")
+wade_steps = ExtResource("11_wade")
+
+[node name="FloorRay" type="RayCast3D" parent="Footsteps"]
+editor_description = "Feet on something? Reaches 0.2 m below the soles. Ignores players (layer 2)."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+target_position = Vector3(0, -0.35, 0)
+collision_mask = 21
 
 [node name="Sync" type="MultiplayerSynchronizer" parent="."]
 editor_description = "Replicates this player's position, rotation, aim, selected tool and knocked state from its owner to everyone."

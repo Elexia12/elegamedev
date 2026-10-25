@@ -226,6 +226,26 @@ SLOTS = [
         ("stones only, denser", scattered([V2 + "sfx100v2_stones_%02d.ogg" % i for i in (1, 2, 3)], 4.0, 22)),
         ("rock falls only, sparse", scattered([BFH + "bfh1_rock_falling_%02d.ogg" % i for i in (6, 7, 8)], 4.0, 8)),
     ]),
+    ("footstep_concrete", "var", "Walking on the station's concrete floors (a step every half second here)", -1.0, 0, [
+        ("Kenney concrete", kset("footstep_concrete")),
+        ("Kenney concrete, heavier boots", lambda: [pitched(c, 0.8) for c in kset("footstep_concrete")()]),
+        ("rubberduck footsteps", files(V2, ["sfx100v2_footstep_01.ogg", "sfx100v2_footstep_02.ogg"])),
+        ("Kenney RPG footsteps 0-4", files(RPG, ["footstep%02d.ogg" % i for i in range(5)])),
+        ("Kenney RPG footsteps 5-9", files(RPG, ["footstep%02d.ogg" % i for i in range(5, 10)])),
+    ]),
+    ("footstep_wet", "var", "Walking where the water is shallow (ankle deep)", -1.0, 0, [
+        ("rubberduck wet footsteps", files(V2, ["sfx100v2_footstep_wet_%02d.ogg" % i for i in (1, 2, 3)])),
+        ("concrete + small splash", lambda: [B.mix((T(IMP + "footstep_concrete_%03d.ogg" % i), 0, 0),
+                                                   (T(WATER + "splash_%02d.ogg" % s), 0.02, -8))
+                                             for i, s in ((0, 9), (1, 10), (2, 15))]),
+        ("small splashes", files(WATER, ["splash_%02d.ogg" % i for i in (6, 9, 10, 15)])),
+    ]),
+    ("wade_step", "var", "Wading through deep water (above the knees)", -1.0, 0, [
+        ("splashes 2, 3, 8", files(WATER, ["splash_%02d.ogg" % i for i in (2, 3, 8)])),
+        ("splashes 12, 13, 14", files(WATER, ["splash_%02d.ogg" % i for i in (12, 13, 14)])),
+        ("rubberduck splash 1-2", files(C100, ["splash_01.ogg", "splash_02.ogg"])),
+        ("wet footsteps, slowed", lambda: [pitched(L(V2 + "sfx100v2_footstep_wet_%02d.ogg" % i), 0.7) for i in (1, 2, 3)]),
+    ]),
     ("ratchet_loop", "loop", "Wrench ratcheting (bolts, valves)", -20.0, 0.0, [
         ("metal latch x4/s", lambda: _ratchet(T(RPG + "metalLatch.ogg"), 4)),
         ("metal click x6/s", lambda: _ratchet(T(RPG + "metalClick.ogg"), 6)),
