@@ -6,6 +6,8 @@ extends Node3D
 ## W raises the hook, S lowers it. Anyone can hook a load ([E] on the hook or
 ## on a prop's LiftingEye when the hook is next to it) and unhook it once it's
 ## resting on something.
+## An empty hook is not a body, but it still stops on whatever is under it
+## (see hook_drop): it never sinks through a floor.
 ##
 ## States: IDLE (nobody on the controls) -> ATTACHED (a load on the hook) ->
 ## OPERATING (someone driving it) -> back to IDLE.
@@ -37,6 +39,11 @@ extends Node3D
 @export var capacity := 800.0
 ## Unhooking needs the load mostly supported: tension below this share of its weight.
 @export var unhook_share := 0.35
+## How far the hook hangs below its point (m). An empty hook comes to rest on
+## whatever is under it (a floor, a prop) instead of sinking through: lowering
+## stops there, so an intact corridor deck keeps the hook up, and only once it
+## has fallen in does the hook reach the void below.
+@export var hook_drop := 0.15
 @export var start_x := 0.0
 @export var start_length := 2.0
 
@@ -52,6 +59,8 @@ var input := Vector3.ZERO
 var load_path := ""
 var eye_local := Vector3.ZERO
 var tension := 0.0
+## The empty hook is sitting on something: S can't pay out more chain.
+var resting := false
 var mission: Mission
 var _hook_visual := Vector3.ZERO
 
@@ -235,7 +244,12 @@ func _simulate(delta: float) -> void:
 
 	var p := load_prop()
 	tension = 0.0
+	resting = false
 	if p == null:
+		var room := _room_below()
+		if length >= room:
+			length = maxf(min_length, room)
+			resting = true
 		return
 	if not is_instance_valid(p) or p.is_locked():
 		load_path = ""
@@ -261,6 +275,14 @@ func _simulate(delta: float) -> void:
 	p.apply_force(-n * tension, at - p.global_position)
 	var sway := rel - n * rel.dot(n)
 	p.apply_central_force(-sway * p.mass * sway_damping)
+
+
+## How much chain an empty hook can hang before it touches something (m).
+func _room_below() -> float:
+	var a := anchor_position()
+	var q := PhysicsRayQueryParameters3D.create(a, a + Vector3.DOWN * (max_length + hook_drop), 0b101)  # world, props
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return INF if hit.is_empty() else a.distance_to(hit.position) - hook_drop
 
 
 # --- Visuals (every peer) ---------------------------------------------------------
@@ -297,7 +319,7 @@ func _process(delta: float) -> void:
 ## runs or the hook moves (deeper under load), the chain rattles while it
 ## pays out or reels in, and a hard stop clunks.
 func _update_sound() -> void:
-	var reeling := absf(input.y) > 0.5 and length > min_length + 0.01 and length < max_length - 0.01
+	var reeling := absf(input.y) > 0.5 and length > min_length + 0.01 and length < max_length - 0.01 			and not (resting and input.y < 0.0)
 	var run := absf(vx) / max_speed
 	var loaded := clampf(tension / (capacity * 9.8), 0.0, 1.0)
 	motor_sound.level = maxf(run, 0.8 if reeling else 0.0) * (1.0 - 0.25 * loaded)
@@ -314,7 +336,7 @@ func _update_sound() -> void:
 
 
 func net_get() -> Array:
-	return [x, vx, length, operator, input, load_path, eye_local, tension]
+	return [x, vx, length, operator, input, load_path, eye_local, tension, resting]
 
 
 func net_set(s: Array) -> void:
@@ -326,3 +348,4 @@ func net_set(s: Array) -> void:
 	load_path = s[5]
 	eye_local = s[6]
 	tension = s[7]
+	resting = s[8]

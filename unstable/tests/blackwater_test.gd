@@ -381,7 +381,14 @@ func _initialize() -> void:
 			var turned := rad_to_deg(absf(angle_difference((_n("ControlRoom/HallDoor") as Prop).rotation.y, mark_f)))
 			var door := _n("ControlRoom/HallDoor") as Prop
 			_check(turned > 15.0, "walking into the control room door swings it open (%.0f°)" % turned)
-			_check(door.global_position.distance_to(Vector3(-3, 0, -12.7)) < 0.05, "it stays on its hinge")],
+			_check(door.global_position.distance_to(Vector3(-3, 0, -12.7)) < 0.05, "it stays on its hinge")
+			# The corridor hoist's empty hook over the intact deck: it stops on it.
+			var ch := _n("CorridorHoist") as OverheadHoist
+			var keep_x := ch.x
+			ch.x = -4.0
+			var room := ch._room_below()
+			ch.x = keep_x
+			_check(room < 3.0, "over the intact corridor, the hoist hook can only come down to the deck (%.1f m of chain)" % room)],
 		[2.5, func() -> void:
 			_place(p, Vector3(-1.6, 0.05, -12.2), PI / 2.0, -0.1)
 			mark_f = (_n("ControlRoom/HallDoor") as Prop).rotation.y],
