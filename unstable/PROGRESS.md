@@ -1,10 +1,13 @@
 # UNSTABLE — progress
 
-_Last updated 2026-10-22 (see `git log` on `main` for the latest change)._
+_Last updated 2026-10-25 (see `git log` on `main` for the latest change)._
 
-**Pick up here:** every sound slot now has a pick chosen by ear, and crew members have footsteps (2026-10-25).
-Next: the owner plays Blackwater and listens in the game (footsteps too), especially the ambience volume cuts (judged on the listening page, not in the game's mix). See
-"Next steps" 1.
+**Pick up here:** the sound pass is nearly complete (2026-10-25): every slot picked by ear, footsteps for every crew
+member, support jack sounds, and an empty hoist hook that rests on floors instead of sinking through. Next:
+- the owner plays Blackwater and listens in the game, especially the ambience volume cuts (judged on the listening
+  page, not in the game's mix), footsteps, the hoist and the jack;
+- still silent: the swing door and the reactor's pressure network (same flow: options in `tools/audition_sfx.py`,
+  `--only=<slots>`, the owner picks at http://localhost:8765, then `tools/build_sfx.py`). See "Next steps" 1.
 
 ## Where things stand
 Two playable greybox missions (the main menu's Mission picker; details in `README.md`):
