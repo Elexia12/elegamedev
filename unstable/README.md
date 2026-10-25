@@ -132,12 +132,13 @@ Everything you do makes the noise it should, and every player hears the same thi
 - The trolley's wheels rumble with speed. The wrench ratchets on bolts and valves; a freed item clanks loose.
 - Water rushes from the inlet (louder the wider the valve is open); a burst pipe bangs, then hisses.
 - The damaged corridor groans when weight comes on, creaks under load, cracks near its limit (grit pours from the
-  seams when overloaded), and crashes down when it goes. Tremors rumble. The truck idles,
+  seams when overloaded), and crashes down when it goes. The support jack ratchets up, clunks home against the deck,
+  and springs loose when retracted or knocked out. Tremors rumble. The truck idles,
   then revs as it leaves. The hall and control room hum, the pit laps, the tunnel drips.
 - Footsteps, yours and everyone else's: on concrete, splashing in shallow water, sloshing when wading. Faster steps
   when you run, short shuffling ones behind the trolley, a thud when you land.
 
-The sounds are CC0 recordings from Kenney and OpenGameArt (`audio/sfx/CREDITS.md`), trimmed, loudness-matched and
+The sounds are CC0 recordings from Kenney, OpenGameArt and Freesound (`audio/sfx/CREDITS.md`), trimmed, loudness-matched and
 looped by `tools/build_sfx.py`. Impacts pick one of several variations each time. Replace any `.wav` with another
 recording of the same name to change it. Loudness and pitch are tuned on each sound node (`full_db`, `pitch_low`/`pitch_high` on
 `LoopSound`s).

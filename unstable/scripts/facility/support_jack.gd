@@ -5,13 +5,23 @@ extends Prop
 ## to the structure. Installed, it's fixed in place and holds the structure
 ## up. [E] again retracts it. A big impact on what it holds can make it slip:
 ## it springs loose and falls over.
+## Sounds, on every peer from the replicated `installed` and the ram it
+## animates: RamSound runs while the ram moves, SeatSound clunks when it meets
+## the structure, ReleaseSound springs when it lets go (retracted or slipped).
 
 ## The jack must stand within this angle of vertical to extend (radians).
 @export var max_tilt := 0.5
+## Ram speed (m/s) at which RamSound is at full level.
+@export var ram_sound_speed := 2.0
 
 var installed := false
+var _seated := false
+var _was_installed := false
 
 @onready var ram: Node3D = $Ram
+@onready var ram_sound: LoopSound = $RamSound
+@onready var seat_sound: AudioStreamPlayer3D = $SeatSound
+@onready var release_sound: AudioStreamPlayer3D = $ReleaseSound
 
 
 func _ready() -> void:
@@ -19,6 +29,8 @@ func _ready() -> void:
 	# Jolt areas don't see static-frozen bodies: freeze kinematic so the
 	# JackPoint (and the corridor) still see an installed jack.
 	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	# Start retracted, so the ram doesn't run (and whir) at mission start.
+	ram.scale.y = 0.05
 
 
 ## The JackPoint this jack is standing in, if any.
@@ -77,15 +89,27 @@ func slip() -> void:
 func _process(delta: float) -> void:
 	super._process(delta)
 	var jp := jack_point_here() if installed else null
-	var reach := jp.ram_height if jp else 0.05
-	ram.scale.y = lerpf(ram.scale.y, maxf(reach, 0.05), 1.0 - exp(-6.0 * delta))
+	var reach := maxf(jp.ram_height if jp else 0.05, 0.05)
+	var was := ram.scale.y
+	ram.scale.y = lerpf(ram.scale.y, reach, 1.0 - exp(-6.0 * delta))
 	ram.position.y = height / 2.0 + ram.scale.y / 2.0
+	_update_sound(absf(ram.scale.y - was) / delta, absf(ram.scale.y - reach) < 0.03)
 	if installed:
 		note = "EXTENDED · holding the corridor"
 	elif jack_point_here():
 		note = "on the jack point · %s" % ("[E] extend" if is_upright() else "stand it upright ([R] while carrying)")
 	else:
 		note = "stand it on a jack point"
+
+
+func _update_sound(ram_speed: float, ram_home: bool) -> void:
+	ram_sound.level = clampf(ram_speed / ram_sound_speed, 0.0, 1.0)
+	if installed and ram_home and not _seated:
+		seat_sound.play()
+	_seated = installed and (_seated or ram_home)
+	if _was_installed and not installed:
+		release_sound.play()
+	_was_installed = installed
 
 
 func net_get() -> Array:

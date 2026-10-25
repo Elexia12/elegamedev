@@ -160,6 +160,16 @@ def scatter(clips, seconds, count, gain_range=(-18, -6)):
     return out
 
 
+def ratchet(click, per_second):
+    """One second of `click` repeating `per_second` times, each a little louder or softer."""
+    out = np.zeros(SR)
+    for i in range(per_second):
+        c = click * db(rng.uniform(-3, 0))
+        j = int(i * SR / per_second)
+        out[j:j + len(c)] += c[: SR - j]
+    return out
+
+
 def build():
     # Picked by ear with the owner (tools/audition_sfx.py). Quieter impacts are baked in (peak -5 dB); loops are
     # turned down on their nodes (full_db), since norm_rms caps peaks and would swallow a cut here.
@@ -218,13 +228,13 @@ def build():
     rubble = [trim(load(BFH + "bfh1_rock_falling_%02d.ogg" % i)) for i in (6, 7, 8)]
     a_loop("grit_loop", scatter(rubble, 4.0, 8), -18.0, 0.3)
     # The wrench: a metal latch, ratcheting four times a second, then slowed and lowered.
-    click = trim(load(KENNEY_RPG + "metalLatch.ogg"))
-    ratchet = np.zeros(SR)
-    for i in range(4):
-        c = click * db(rng.uniform(-3, 0))
-        j = int(i * SR / 4)
-        ratchet[j:j + len(c)] += c[: SR - j]
-    write("ratchet_loop", norm_rms(pitched(ratchet, 0.8), -20.0))
+    latch = trim(load(KENNEY_RPG + "metalLatch.ogg"))
+    write("ratchet_loop", norm_rms(pitched(ratchet(latch, 4), 0.8), -20.0))
+
+    # --- Support jack ------------------------------------------------------------
+    a_loop("jack_ram_loop", ratchet(latch, 8), -16.0, 0.1)
+    one_shot("jack_seat", mix((trim(load(KENNEY_IMPACT + "impactPlate_heavy_002.ogg")), 0.0, 0.0), (latch, 0.05, -6.0)))
+    one_shot("jack_release", mix((latch, 0.0, 0.0), (trim(load("oga/100-CC0-SFX_0/spring_02.ogg")), 0.04, -4.0)))
 
 
 if __name__ == "__main__":

@@ -27,7 +27,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 124 checks.
+- `tests/blackwater_test.gd`: 127 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
@@ -69,7 +69,7 @@ Tests, all passing on `main`:
      lowering a loop's level there can do nothing);
    - new `.wav` files need `compress/mode=0` (and `edit/loop_mode=2` for `*_loop`) in their `.import`;
    - volume/pitch per node: `full_db`, `pitch_low`/`pitch_high` (LoopSound), `pitch_scale` (one-shots).
-   Not covered yet: the swing door, the support jack, the reactor's pressure network.
+   Not covered yet: the swing door, the reactor's pressure network.
 2. Network readiness: a lag/packet-loss test, and a player disconnecting mid-run.
 3. Playtest Blackwater (ideally online) and tune from feel:
    - the new layout: hoisting from the booth, the tunnel route's difficulty (debris, ramp, flooding)

@@ -246,21 +246,34 @@ SLOTS = [
         ("rubberduck splash 1-2", files(C100, ["splash_01.ogg", "splash_02.ogg"])),
         ("wet footsteps, slowed", lambda: [pitched(L(V2 + "sfx100v2_footstep_wet_%02d.ogg" % i), 0.7) for i in (1, 2, 3)]),
     ]),
+    ("jack_ram_loop", "loop", "Support jack: the ram running up to the corridor (or down), under a second", -16.0, 0.1, [
+        ("fast ratchet (latch x8/s)", lambda: B.ratchet(T(RPG + "metalLatch.ogg"), 8)),
+        ("fast ratchet (click x10/s)", lambda: B.ratchet(T(RPG + "metalClick.ogg"), 10)),
+        ("loops pump 1 (hydraulic)", lambda: L(LOOPS + "pump_01.ogg")),
+        ("loops pump 2 (hydraulic)", lambda: L(LOOPS + "pump_02.ogg")),
+        ("rubberduck v2 machine 3, higher", lambda: pitched(L(V2 + "sfx100v2_loop_machine_03.ogg"), 1.3)),
+        ("loops machine 3", lambda: L(LOOPS + "machine_03.ogg")),
+    ]),
+    ("jack_seat", "one", "Support jack: the ram meets the corridor and locks", -1.0, 0, [
+        ("plate heavy 2 + latch", lambda: B.mix((T(IMP + "impactPlate_heavy_002.ogg"), 0, 0), (T(RPG + "metalLatch.ogg"), 0.05, -6))),
+        ("metal heavy 3 + click", lambda: B.mix((T(IMP + "impactMetal_heavy_003.ogg"), 0, 0), (T(RPG + "metalClick.ogg"), 0.06, -4))),
+        ("rubberduck metal hit 2", lambda: L(V2 + "sfx100v2_metal_hit_02.ogg")),
+        ("Kenney metal medium 1, lower", lambda: pitched(L(IMP + "impactMetal_medium_001.ogg"), 0.75)),
+    ]),
+    ("jack_release", "one", "Support jack: retracted, or knocked loose", -1.0, 0, [
+        ("latch + spring", lambda: B.mix((T(RPG + "metalLatch.ogg"), 0, 0), (T(C100 + "spring_02.ogg"), 0.04, -4))),
+        ("spring 5", lambda: L(C100 + "spring_05.ogg")),
+        ("spring 7", lambda: L(C100 + "spring_07.ogg")),
+        ("click + short hiss", lambda: B.mix((T(RPG + "metalClick.ogg"), 0, 0),
+                                             (B.section(L("oga/steam_hisses/steam hisses - Marker #3.wav"), 0.0, 0.6, 0.1), 0.03, -6))),
+        ("rubberduck metal 9", lambda: L(C100 + "metal_09.ogg")),
+    ]),
     ("ratchet_loop", "loop", "Wrench ratcheting (bolts, valves)", -20.0, 0.0, [
-        ("metal latch x4/s", lambda: _ratchet(T(RPG + "metalLatch.ogg"), 4)),
-        ("metal click x6/s", lambda: _ratchet(T(RPG + "metalClick.ogg"), 6)),
-        ("rubberduck switch x4/s", lambda: _ratchet(T(C100 + "switch_01.ogg"), 4)),
+        ("metal latch x4/s", lambda: B.ratchet(T(RPG + "metalLatch.ogg"), 4)),
+        ("metal click x6/s", lambda: B.ratchet(T(RPG + "metalClick.ogg"), 6)),
+        ("rubberduck switch x4/s", lambda: B.ratchet(T(C100 + "switch_01.ogg"), 4)),
     ]),
 ]
-
-
-def _ratchet(click, per_second):
-    out = np.zeros(B.SR)
-    for i in range(per_second):
-        c = click * B.db(B.rng.uniform(-3, 0))
-        j = int(i * B.SR / per_second)
-        out[j:j + len(c)] += c[: B.SR - j]
-    return out
 
 
 def _read(path):

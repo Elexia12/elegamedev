@@ -443,6 +443,7 @@ func _initialize() -> void:
 			var jack := _n("Bay/SupportJack1") as SupportJack
 			var cor := _n("DamagedCorridor") as DamagedCorridor
 			_check(jack.installed and cor.jacked, "[E] extends it: the corridor is jacked (safe load %d kg)" % roundi(cor.safe_load()))
+			_check(jack.ram_sound.playing, "the ram runs up with a sound")
 			_place(p, Vector3(4.0, -2.95, 3.0), 0.0, 0.0)
 			var motor := _n("PumpHall/PumpMotor") as Prop
 			motor.wake()
@@ -452,6 +453,8 @@ func _initialize() -> void:
 		[3.0, func() -> void:
 			var cor := _n("DamagedCorridor") as DamagedCorridor
 			_check(not cor.is_collapsed and cor.stress < mark_f + 5.0, "jacked, it holds the 450 kg motor (stress %d%%, load %d kg)" % [roundi(cor.stress), roundi(cor.load_kg)])
+			var jack := _n("Bay/SupportJack1") as SupportJack
+			_check(jack._seated and not jack.ram_sound.playing, "the ram has seated against the deck (a clunk) and gone quiet")
 			_check(cor.groans > 0 and cor.creak_sound.level > 0.2, "the deck groans as the motor's weight comes on, and creaks under it (%.2f)" % cor.creak_sound.level)
 			cor.slip_chance = 1.0
 			var motor := _n("PumpHall/PumpMotor") as Prop
@@ -459,7 +462,8 @@ func _initialize() -> void:
 			motor.linear_velocity = Vector3(0, -2.0, 0)],
 		[0.6, func() -> void:
 			var jack := _n("Bay/SupportJack1") as SupportJack
-			_check(not jack.installed, "dropping the motor on the deck knocks the jack loose")],
+			_check(not jack.installed, "dropping the motor on the deck knocks the jack loose")
+			_check(jack.release_sound.playing, "it springs loose with a sound")],
 		[2.5, func() -> void:
 			var cor := _n("DamagedCorridor") as DamagedCorridor
 			_check(cor.is_collapsed, "unjacked and overloaded, the corridor gives way")
