@@ -5,19 +5,20 @@ Every recording here is **CC0** (public domain): free to use, modify and ship, n
 
 | Pack | Author | Link | Used for |
 |---|---|---|---|
-| Impact Sounds | Kenney | https://kenney.nl/assets/impact-sounds | metal, wood impacts; the brake's plate clunk |
-| RPG Audio | Kenney | https://kenney.nl/assets/rpg-audio | creaks (the deck settling), metal latch/click (bolts, ratchet) |
-| Sci-fi Sounds | Kenney | https://kenney.nl/assets/sci-fi-sounds | low engine (truck), low-frequency explosion (collapse) |
-| 75 CC0 breaking / falling / hit sfx | rubberduck | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx | concrete hits, cracks, damage crunch, collapse |
+| Impact Sounds | Kenney | https://kenney.nl/assets/impact-sounds | metal (medium), tin, plank impacts; the brake's plate clunk |
+| RPG Audio | Kenney | https://kenney.nl/assets/rpg-audio | metal latch (the brake, the wrench ratchet) |
+| Sci-fi Sounds | Kenney | https://kenney.nl/assets/sci-fi-sounds | low engine (truck) |
+| 75 CC0 breaking / falling / hit sfx | rubberduck | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx | concrete hits, cracks, damage crunch, collapse, grit |
 | 100 CC0 SFX | rubberduck | https://opengameart.org/content/100-cc0-sfx | the pipe burst's slam |
-| 100 CC0 SFX #2 | rubberduck | https://opengameart.org/content/100-cc0-sfx-2 | hoist motor, hall hum, inlet water, grit stones |
-| 30 CC0 SFX loops | rubberduck | https://opengameart.org/content/30-cc0-sfx-loops | trolley rolling, spray, control-room tone |
-| 40 CC0 water / splash / slime SFX | rubberduck | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | pit water |
-| Chain winch sounds | (OpenGameArt, CC0) | https://opengameart.org/content/chain-winch-sounds | hoist chain |
-| Steam release sounds | (OpenGameArt, CC0) | https://opengameart.org/content/steam-release-sounds | the burst pipe's hiss |
+| 100 CC0 SFX #2 | rubberduck | https://opengameart.org/content/100-cc0-sfx-2 | hall hum, the bolt coming free |
+| 30 CC0 SFX loops | rubberduck | https://opengameart.org/content/30-cc0-sfx-loops | hoist motor, trolley rolling, spray, control-room tone |
+| 40 CC0 water / splash / slime SFX | rubberduck | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | pit water, inlet water |
+| Steam release sounds | (OpenGameArt, CC0) | https://opengameart.org/content/steam-release-sounds | the burst pipe's hiss and spray |
 | Tree Creaking | (OpenGameArt, CC0) | https://opengameart.org/content/tree-creaking | the deck creaking under load |
 | Dripping water loop | (OpenGameArt, CC0) | https://opengameart.org/content/dripping-water-loop | tunnel drips |
 | rumble fx | (OpenGameArt, CC0) | https://opengameart.org/content/rumble-fx | tremors |
+| Big Metal Chain | qubodup (Freesound) | https://freesound.org/s/199282/ | hoist chain |
+| Stone Crumble 2 | Kastenfrosch (Freesound) | https://freesound.org/s/521956/ | the deck settling under weight |
 
 To swap a sound: replace its `.wav` (same name), or change the source in `tools/build_sfx.py` and rebuild.
 
@@ -39,10 +40,14 @@ current sound next to alternatives, per slot; `--serve` skips re-rendering). Pic
 | `oga/sfx_100_v2/` | https://opengameart.org/sites/default/files/sfx_100_v2.zip |
 | `oga/sfx_loops/` | https://opengameart.org/sites/default/files/sfx_loops.zip |
 | `oga/water-splash-slime-sfx/` | https://opengameart.org/sites/default/files/water-splash-slime-sfx.zip |
-| `oga/winch/` | https://opengameart.org/sites/default/files/winch.zip |
 | `oga/steam_hisses/` | https://opengameart.org/sites/default/files/steam_hisses.zip |
 | `oga/tree_creak.ogg` | https://opengameart.org/sites/default/files/tree_creak.ogg |
 | `oga/atmo.mp3` | https://opengameart.org/sites/default/files/atmo.mp3 |
 | `oga/rumble.wav` | https://opengameart.org/sites/default/files/rumble.wav |
+| `freesound/199282_big-metal-chain.mp3` | https://cdn.freesound.org/previews/199/199282_71257-hq.mp3 |
+| `freesound/521956_stone-crumble.mp3` | https://cdn.freesound.org/previews/521/521956_311243-hq.mp3 |
+
+`freesound/` also holds other CC0 chain and stone recordings that were offered but not picked (the id in each name
+is its page: `https://freesound.org/s/<id>/`).
 
 The packs hold many more sounds than are used (e.g. 11 machine loops, footsteps, splashes): good alternatives.

@@ -33,6 +33,7 @@ BFH = "oga/sfx_breaking_and_falling/"
 LOOPS = "oga/sfx_loops/"
 V2 = "oga/sfx_100_v2/"
 WATER = "oga/water-splash-slime-sfx/"
+FS = "freesound/"
 
 
 def load(rel):
@@ -172,10 +173,9 @@ def build():
                                     "bfh1_rock_falling_09.ogg", "bfh1_rock_breaking_01.ogg"]])
     variations("damage_crunch", [load(BFH + "bfh1_metal_falling_%02d.ogg" % i) for i in (1, 3, 5)], -3.0)
     variations("crack_snap", [pitched(load(BFH + "bfh1_rock_breaking_%02d.ogg" % i), 0.75) for i in (1, 2, 3)])
-    # The deck settling under weight: a strained creak, then a little debris.
-    debris = [trim(load(BFH + f)) for f in ["bfh1_rock_falling_07.ogg", "bfh1_rock_falling_08.ogg"]]
-    variations("deck_groan", [mix((trim(load(KENNEY_RPG + c)), 0.0, 0.0), (debris[i % 2], 0.32, -9.0))
-                              for i, c in enumerate(["creak1.ogg", "creak2.ogg"])])
+    # The deck settling under weight: concrete crumbling, two takes from one recording.
+    crumble = load(FS + "521956_stone-crumble.mp3")
+    variations("deck_groan", [section(crumble, s, 1.1, fade=0.03) for s in (0.4, 1.5)])
 
     # --- One-shots ---------------------------------------------------------------
     one_shot("brake_clunk", mix((trim(load(KENNEY_IMPACT + "impactPlate_heavy_001.ogg")), 0.0, 0.0),
@@ -194,7 +194,8 @@ def build():
 
     # --- Loops -------------------------------------------------------------------
     a_loop("hoist_motor_loop", pitched(load(LOOPS + "machine_11.ogg"), 1.2), -10.0, 0.3)
-    a_loop("chain_loop", load("oga/winch/winch - Marker 2.wav"), -18.0, 0.3)
+    # Heavy links rattling: the steadiest 3 s of a long recording.
+    a_loop("chain_loop", cut(load(FS + "199282_big-metal-chain.mp3"), 41.5, 3.0), -18.0, 0.3)
     a_loop("trolley_roll_loop", pitched(load(LOOPS + "rolling.ogg"), 1.2), -15.0, 0.2)
     a_loop("water_gush_loop", pitched(load(WATER + "loop_water_03.ogg"), 0.8), -15.0, 0.5)
     # A hiss over running water: pressure escaping, not a tap.

@@ -177,7 +177,7 @@ max_distance = 45.0
 [node name="ChainSound" type="AudioStreamPlayer3D" parent="Carriage"]
 script = ExtResource("snd_3")
 stream = ExtResource("snd_7")
-full_db = -4.0
+full_db = -8.0
 pitch_low = 0.9
 pitch_high = 1.15
 unit_size = 6.0

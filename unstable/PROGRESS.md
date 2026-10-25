@@ -2,12 +2,9 @@
 
 _Last updated 2026-10-22 (see `git log` on `main` for the latest change)._
 
-**Pick up here:** sound tweaking, round 2. Round 1's picks are in (2026-10-24). Still open: `chain_loop` (owner wants
-rattling links) and `deck_groan` (owner wants concrete settling). New CC0 Freesound options for both are ready, not yet
-heard: run `python tools/audition_sfx.py C:/Users/XPC/Documents/Godot/UNSTABLE_sound_packs --only=chain_loop,deck_groan`
-and have the owner pick at http://localhost:8765. When applying a Freesound pick, credit it in `audio/sfx/CREDITS.md`
-(sound pages are `https://freesound.org/s/<id>/`; the id starts each file name in `UNSTABLE_sound_packs/freesound/`).
-Then the owner listens in play, especially the ambience volume cuts. See "Next steps" 1.
+**Pick up here:** every sound slot now has a pick chosen by ear (2026-10-24). Next: the owner plays Blackwater
+and listens in the game, especially the ambience volume cuts (judged on the listening page, not in the game's mix). See
+"Next steps" 1.
 
 ## Where things stand
 Two playable greybox missions (the main menu's Mission picker; details in `README.md`):
@@ -58,8 +55,8 @@ Tests, all passing on `main`:
 - Sounds were chosen by ear on the listening page, not yet in play. Volume cuts were judged there, not in the game's mix.
 
 ## Next steps (owner's call on order)
-1. **Sound tweaking.** Round 1 is done: picks from the listening page are in. Open: new sources for `chain_loop` and
-   `deck_groan` (the owner rejected every option in the packs), then the owner listens in play. How to change one:
+1. **Sound tweaking.** Every slot picked by ear on the listening page; `chain_loop` and `deck_groan` came from
+   Freesound (CC0). Left: the owner listens in play and asks for changes. How to change one:
    - edit its source in `tools/build_sfx.py` (or drop a `.wav` with the slot's name into `audio/sfx/`), then rebuild:
      the packs are at `C:\Users\XPC\Documents\Godot\UNSTABLE_sound_packs\` (`pip install soundfile numpy`,
      `python tools/build_sfx.py C:/Users/XPC/Documents/Godot/UNSTABLE_sound_packs`);
