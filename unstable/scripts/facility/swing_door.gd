@@ -5,17 +5,44 @@ extends Prop
 ## and it swings away from you; it keeps swinging, so it can clip whoever is
 ## coming through the other way (and whatever fragile thing they're carrying).
 ## [E] on it shoves it open, away from you.
+## The hinge sits in the middle of a thick wall, so the panel would jam its
+## back corner on the wall's end after ~27°. It doesn't collide with the
+## world (only crew and props); a door stop at max_swing_deg each way does the
+## wall's job instead, and bounces it back a little like a real stop.
 
 ## Width of the panel from the hinge (local +X), and how close counts as pushing.
 @export var width := 1.4
 @export var push_depth := 0.65
 @export var push_strength := 14.0
+## How far it swings either way from closed before the stop (degrees).
+@export var max_swing_deg := 100.0
+## Share of its swing speed it bounces back off the stop with.
+@export var stop_bounce := 0.3
+
+var _closed_yaw := 0.0
+
+
+func _ready() -> void:
+	super._ready()
+	_closed_yaw = global_rotation.y
+
+
+## Signed angle from closed (radians).
+func swing() -> float:
+	return angle_difference(_closed_yaw, global_rotation.y)
 
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if mission == null or not multiplayer.is_server() or freeze:
 		return
+	var a := swing()
+	var limit := deg_to_rad(max_swing_deg)
+	if absf(a) > limit and signf(angular_velocity.y) == signf(a):
+		# The stop: a clang, and it bounces back.
+		bumps += 1
+		bump_strength = clampf(absf(angular_velocity.y) / 4.0, 0.0, 1.0)
+		angular_velocity.y = -angular_velocity.y * stop_bounce
 	for c in mission.crew.members():
 		var l := to_local(c.global_position + Vector3.UP)
 		if l.x < 0.1 or l.x > width or absf(l.z) > push_depth:

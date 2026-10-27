@@ -33,9 +33,9 @@ material = SubResource("Mat_glass")
 size = Vector3(0.4, 0.4, 0.09)
 
 [node name="SwingDoor" type="RigidBody3D"]
-editor_description = "Heavy swing door (SwingDoor). Origin = hinge. It rotates only about its hinge (custom centre of mass on the hinge line + axis locks). Walk into it and it swings away from you, into whoever is on the other side."
+editor_description = "Heavy swing door (SwingDoor). Origin = hinge. It rotates only about its hinge (custom centre of mass on the hinge line + axis locks). Walk into it and it swings away from you, into whoever is on the other side. Collides with crew and props only (mask), not the walls it is set in: a door stop (max_swing_deg) limits the swing."
 collision_layer = 4
-collision_mask = 7
+collision_mask = 6
 mass = 35
 center_of_mass_mode = 1
 center_of_mass = Vector3(0, 1.15, 0)

@@ -375,12 +375,14 @@ func _initialize() -> void:
 			_check(m != null and m.running(), "restart spawns a fresh mission (%s)" % m.name)
 			_place(p, Vector3(-4.6, 0.05, -12.2), -PI / 2.0, 0.0)
 			mark_f = (_n("ControlRoom/HallDoor") as Prop).rotation.y
-			walkers[p] = Vector3(1.0, 0, 0)],
+			# Really walk (move_and_slide, colliding with the panel), not a ghost slide.
+			p.bot_input = Vector2(0, -1)],
 		[1.6, func() -> void:
-			walkers.erase(p)
+			p.bot_input = null
 			var turned := rad_to_deg(absf(angle_difference((_n("ControlRoom/HallDoor") as Prop).rotation.y, mark_f)))
 			var door := _n("ControlRoom/HallDoor") as Prop
-			_check(turned > 15.0, "walking into the control room door swings it open (%.0f°)" % turned)
+			_check(turned > 60.0, "walking into the control room door swings it wide open (%.0f°)" % turned)
+			_check(p.global_position.x > -2.4, "and you walk through it into the hall (x=%.2f)" % p.global_position.x)
 			_check(door.global_position.distance_to(Vector3(-3, 0, -12.7)) < 0.05, "it stays on its hinge")
 			# The corridor hoist's empty hook over the intact deck: it stops on it.
 			var ch := _n("CorridorHoist") as OverheadHoist
@@ -391,7 +393,11 @@ func _initialize() -> void:
 			_check(room < 3.0, "over the intact corridor, the hoist hook can only come down to the deck (%.1f m of chain)" % room)],
 		[2.5, func() -> void:
 			_place(p, Vector3(-1.6, 0.05, -12.2), PI / 2.0, -0.1)
-			mark_f = (_n("ControlRoom/HallDoor") as Prop).rotation.y],
+			# Walking through left it wide open: swing it shut to try [E] from the hall.
+			var door := _n("ControlRoom/HallDoor") as SwingDoor
+			door.global_rotation = Vector3(0, door._closed_yaw, 0)
+			door.angular_velocity = Vector3.ZERO
+			mark_f = door.rotation.y],
 		[0.1, func() -> void:
 			_check(p.prompt().contains("push the door"), "from the hall, the door says how to open it (\"%s\")" % p.prompt())
 			_req("use", "ControlRoom/HallDoor")],
