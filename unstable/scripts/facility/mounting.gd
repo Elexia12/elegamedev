@@ -16,6 +16,11 @@ extends Node3D
 ## Half-size of the bolt pattern (the 4 Bolts sit at the corners, in this
 ## node's XY plane, heads facing +Z).
 @export var bolt_spread := Vector2(0.3, 0.2)
+## How far out of the mounting's plane (its +Z) the bolt heads sit (m): put
+## them on the surface they're screwed into, not inside it.
+@export var bolt_depth := 0.02
+## Size of the bolts (1 = the VFD cabinet's). Heavy hold-downs are bigger.
+@export var bolt_scale := 1.0
 ## Aim radius around each bolt head (m). Keep it under half the gap between
 ## bolts, so the crosshair picks one.
 @export var bolt_aim_radius := 0.1
@@ -39,7 +44,8 @@ func _ready() -> void:
 		var b := c as Bolt
 		var i := bolts.size()
 		if i < corners.size():
-			b.position = Vector3(corners[i].x * bolt_spread.x, corners[i].y * bolt_spread.y, b.position.z)
+			b.position = Vector3(corners[i].x * bolt_spread.x, corners[i].y * bolt_spread.y, bolt_depth)
+		b.scale = Vector3.ONE * bolt_scale
 		var shape := b.get_node("Point/Shape") as CollisionShape3D
 		shape.shape = shape.shape.duplicate()
 		(shape.shape as SphereShape3D).radius = bolt_aim_radius

@@ -26,6 +26,12 @@ const ALIGN_NAMES := ["free", "upright", "flat"]
 @export var throw_impulse := 380.0
 ## Torque strength used to turn held objects upright or flat.
 @export var align_strength := 40.0
+## After a throw, the thing you threw keeps ignoring your body for up to this
+## long (s), or until it's `throw_clear` m away. Thrown while looking down, it
+## leaves from your feet: colliding again at once, you'd be standing on it as
+## it flies off, and it carried you along (up to 11 m/s).
+@export var throw_grace := 0.6
+@export var throw_clear := 1.2
 
 ## Owner: what we asked the host to hold, and how we want it turned.
 var holding: Prop = null
@@ -38,6 +44,9 @@ var _distance := 2.0
 var _align: int = Align.FREE
 ## The prop currently excluded from colliding with this crew member.
 var _ignored: Prop = null
+## What we just threw, and how much longer it ignores us (host and owner).
+var _thrown: Prop = null
+var _thrown_time := 0.0
 
 
 func _ready() -> void:
@@ -71,6 +80,7 @@ func throw() -> void:
 	if not can_lift(holding):
 		crew.toast("Too heavy to throw")
 		return
+	_just_threw(holding)
 	holding = null
 	crew.mission.send("throw")
 
@@ -119,16 +129,25 @@ func host_throw() -> void:
 		return
 	var p := _prop
 	host_stop()
+	_just_threw(p)
 	var dir := -crew.head.global_basis.z
 	var speed := minf(throw_speed, throw_impulse / p.mass)
 	p.sleeping = false
 	p.linear_velocity = crew.velocity * 0.5 + (dir + Vector3.UP * 0.15).normalized() * speed
 
 
+func _just_threw(p: Prop) -> void:
+	_thrown = p
+	_thrown_time = throw_grace
+
+
 ## Whatever you hold doesn't collide with your own body (no jitter against
-## yourself). Kept in sync every frame, on the host and on your own machine.
+## yourself), nor does what you just threw until it's clear of you. Kept in
+## sync every frame, on the host and on your own machine.
 func _sync_collision_exception() -> void:
 	var want: Prop = _prop if is_instance_valid(_prop) else (holding if is_instance_valid(holding) else null)
+	if want == null and _thrown_time > 0.0 and is_instance_valid(_thrown):
+		want = _thrown
 	if want == _ignored:
 		return
 	if is_instance_valid(_ignored):
@@ -140,7 +159,11 @@ func _sync_collision_exception() -> void:
 		want.add_collision_exception_with(crew)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	if _thrown_time > 0.0:
+		_thrown_time -= delta
+		if not is_instance_valid(_thrown) or _thrown.global_position.distance_to(crew.global_position + Vector3.UP * 0.9) > throw_clear:
+			_thrown_time = 0.0
 	_sync_collision_exception()
 	if _prop == null:
 		return

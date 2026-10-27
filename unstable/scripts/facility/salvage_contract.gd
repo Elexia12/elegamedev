@@ -75,16 +75,11 @@ func secured_value() -> float:
 	return v
 
 
+## Nothing. No countdown: the station coming apart is the clock (tremors come
+## harder and more often, the water rises faster, the lights fail), and the
+## water and the corridor are read from the world, not from numbers.
 func status_text() -> String:
-	var clock := mission.clock
-	var lines := ["%s · %s left" % [station_name, MissionClock.format(clock.time_left())]]
-	# Only what matters right now: rooms that aren't dry, a floor in danger.
-	for g in get_tree().get_nodes_in_group("flood_gauges"):
-		if g is FloodGauge and mission.is_ancestor_of(g) and g.state() > 0:
-			lines.append("%s water: %s" % [g.room_name, g.state_name()])
-	if corridor and (corridor.stress >= 50.0 or corridor.is_collapsed):
-		lines.append("Weak floor: %s" % ("COLLAPSED" if corridor.is_collapsed else "%d%%" % roundi(corridor.stress)))
-	return "\n".join(lines)
+	return ""
 
 
 func objective_lines(expanded: bool) -> Array[String]:

@@ -603,6 +603,26 @@ func _initialize() -> void:
 			_check(motor in trolley.cargo() and motor.condition >= mark_f - 0.01, "with the motor still on it, no worse for the climb (%d%%)" % roundi(motor.condition))
 			_req("use", "PumpHall/Trolley")],
 
+		# --- Throwing while walking and looking down ----------------------------------------
+		[0.2, func() -> void:
+			_place(p, Vector3(-8.0, 0.05, -26.0), 0.0, -1.0)
+			var jack := _n("Bay/SupportJack2") as Prop
+			jack.global_transform = Transform3D(Basis(), p.global_position + Vector3(0, 0.6, -0.9))
+			jack.linear_velocity = Vector3.ZERO
+			jack.angular_velocity = Vector3.ZERO
+			_req("hold", "grab", "Bay/SupportJack2", Vector3.ZERO, 1.4)],
+		[0.8, func() -> void:
+			p.bot_input = Vector2(0, -1)],
+		[0.4, func() -> void:
+			mark_f = 0.0
+			tick = func() -> void:
+				mark_f = maxf(mark_f, (p.velocity * Vector3(1, 0, 1)).length())
+			_req("throw")],
+		[0.8, func() -> void:
+			tick = Callable()
+			p.bot_input = null
+			_check(mark_f < 6.0 and not p.knocked(), "throwing while walking and looking down doesn't fling you after it (peak %.1f m/s)" % mark_f)],
+
 		# --- Station failure ---------------------------------------------------------------
 		[0.2, func() -> void:
 			mark_f = (_n("Water/StationFlood") as FloodZone).level
@@ -674,6 +694,7 @@ func _check_spawn() -> void:
 	p = m.crew.local_member()
 	_check(p != null and p.tools.size() == 1 and p.tools[0] is WrenchTool, "the crew gets one tool: the WRENCH")
 	_check(m.contract.briefing().begins_with("THE JOB"), "a short briefing shows at the start, in the bay")
+	_check(m.contract.status_text() == "", "no countdown on screen: the station coming apart is the clock")
 	var silent := []
 	for n in m.find_children("*", "AudioStreamPlayer3D", true, false):
 		if (n as AudioStreamPlayer3D).stream == null:

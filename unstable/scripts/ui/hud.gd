@@ -18,6 +18,7 @@ var _toast_time := 0.0
 var _manifest_open := false
 
 @onready var status: Label = %Status
+@onready var status_panel: Control = $Root/StatusPanel
 @onready var pressure_label: Label = %PressureLabel
 @onready var pressure_bar: ProgressBar = %PressureBar
 @onready var objectives: Label = %Objectives
@@ -48,7 +49,10 @@ func _process(delta: float) -> void:
 	var contract := mission.contract
 	status.text = contract.status_text()
 	status.modulate = Color(1, 0.5, 0.4) if mission.clock.phase() >= 3 else Color.WHITE
+	status.visible = status.text != ""
 	_update_pressure()
+	# The top-left box only shows when it has something to say (Blackwater: never).
+	status_panel.visible = status.visible or pressure_label.get_parent().visible
 	objectives.text = "\n".join(contract.objective_lines(_manifest_open))
 	var b := contract.banner()
 	banner.text = b[0]

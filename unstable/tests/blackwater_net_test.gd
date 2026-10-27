@@ -103,7 +103,6 @@ func _process(delta: float) -> bool:
 		print("[%s] trolley=(%.1f, %.1f) pushers=%s" % [role, trolley.global_position.x, trolley.global_position.z, trolley.pushers])
 		print("[%s] vfd_bumps=%d" % [role, vfd.bumps])
 		print("[%s] client's footsteps=%d" % [role, _pusher_steps])
-		print("[%s] %s" % [role, m.contract.status_text().replace("\n", " | ")])
 		root.get_node("Net").leave()
 		return true
 	return false

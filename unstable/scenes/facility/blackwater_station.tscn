@@ -869,6 +869,8 @@ item = NodePath("../PumpMotor")
 display_name = "Motor hold-down bolts"
 bolt_time = 1.5
 bolt_spread = Vector2(0.6, 0.42)
+bolt_depth = 0.1
+bolt_scale = 1.6
 bolt_aim_radius = 0.15
 
 [node name="Trolley" parent="PumpHall" instance=ExtResource("24_trolle")]
@@ -978,6 +980,8 @@ item = NodePath("../Transmitter1")
 display_name = "Sensor clamp"
 bolt_time = 0.4
 bolt_spread = Vector2(0.08, 0.12)
+bolt_depth = 0.1
+bolt_scale = 0.6
 bolt_aim_radius = 0.07
 
 [node name="Transmitter2" parent="Pit" instance=ExtResource("23_pressu")]
@@ -989,6 +993,8 @@ item = NodePath("../Transmitter2")
 display_name = "Sensor clamp"
 bolt_time = 0.4
 bolt_spread = Vector2(0.08, 0.12)
+bolt_depth = 0.1
+bolt_scale = 0.6
 bolt_aim_radius = 0.07
 
 [node name="Transmitter3" parent="Pit" instance=ExtResource("23_pressu")]
@@ -1000,6 +1006,8 @@ item = NodePath("../Transmitter3")
 display_name = "Sensor clamp"
 bolt_time = 0.4
 bolt_spread = Vector2(0.08, 0.12)
+bolt_depth = 0.1
+bolt_scale = 0.6
 bolt_aim_radius = 0.07
 
 [node name="Transmitter4" parent="Pit" instance=ExtResource("23_pressu")]
@@ -1011,6 +1019,8 @@ item = NodePath("../Transmitter4")
 display_name = "Sensor clamp"
 bolt_time = 0.4
 bolt_spread = Vector2(0.08, 0.12)
+bolt_depth = 0.1
+bolt_scale = 0.6
 bolt_aim_radius = 0.07
 
 [node name="Tunnel" type="Node3D" parent="."]

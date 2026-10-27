@@ -123,7 +123,8 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
   once. It's loaded onto the truck and can't be damaged any more. [E] on the truck's ignition starts a 10 s departure (and
   [E] cancels it). Everyone in the bay leaves; anyone left inside costs a 250 cr rescue fee.
 - **Station failure.** After 15 minutes the station fails: the corridor drops, water surges, the ceiling comes down, and
-  the run ends with whatever you secured, minus rescue fees for everyone still inside.
+  the run ends with whatever you secured, minus rescue fees for everyone still inside. There's no countdown on screen:
+  the station coming apart is the clock (harder, more frequent tremors, faster water, failing lights).
 - **Results:** CONTRACT COMPLETE + JACKPOT / CONTRACT COMPLETE / PARTIAL SALVAGE / NOTHING RECOVERED, with the payout, each
   item's condition and value lost to damage, what was left behind, and the incident log.
 
