@@ -17,9 +17,9 @@ behaves first, then build:
 
 Done today (2026-10-26), from the owner's playtest: the motor's and sensors' bolts sit on their surfaces like the
 VFD's; throwing while looking down no longer flings you after the item; no countdown on screen (the station coming
-apart is the clock). Still to check by hand in play: sweeping onto the next bolt with LMB held, and whether the
-sensors' small bolts (aim radius 0.07 m) are too fiddly. Later: a per-bolt unscrew animation in `Bolt` (keep it
-visual, no loose physics bolts).
+apart is the clock). The owner checked in play: sweeping onto the next bolt with LMB held works, and the sensors'
+small bolts are easy enough to hit. Later: a per-bolt unscrew animation in `Bolt` (keep it visual, no loose physics
+bolts).
 
 ## Where things stand
 Two playable greybox missions (the main menu's Mission picker; details in `README.md`):
