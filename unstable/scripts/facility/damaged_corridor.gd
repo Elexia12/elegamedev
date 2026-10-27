@@ -36,8 +36,6 @@ signal collapsed
 @export_range(0.0, 1.0) var slip_chance := 0.5
 ## Crew count as this heavy on the deck.
 @export var crew_mass := 80.0
-## The stress signs only show within this distance (m).
-@export var label_range := 12.0
 ## How much shorter each slab gets when it breaks (m): its ends crumble, so
 ## the slabs can't wedge against each other and the floor edges like an arch.
 @export var crumble := 0.2
@@ -72,7 +70,6 @@ var _crack_scale := {}
 @onready var slabs: Node3D = $Slabs
 @onready var load_area: Area3D = $LoadArea
 @onready var jack_point: JackPoint = $JackPoint
-@onready var labels: Array[Node] = $Labels.get_children()
 @onready var creak_sound: LoopSound = get_node_or_null("CreakSound")
 @onready var collapse_sound: AudioStreamPlayer3D = get_node_or_null("CollapseSound")
 @onready var groan_sound: AudioStreamPlayer3D = get_node_or_null("GroanSound")
@@ -279,11 +276,6 @@ func _update_visuals() -> void:
 	if is_collapsed and not _heard_collapse and collapse_sound:
 		collapse_sound.play()
 	_heard_collapse = is_collapsed
-	var c := Color(0.5, 1.0, 0.6).lerp(Color(1.0, 0.3, 0.15), clampf((stress - 30.0) / 60.0, 0.0, 1.0))
-	for l in labels:
-		l.visible = not is_collapsed and mission.local_distance(l.global_position) <= label_range
-		l.modulate = c
-		l.text = "WEAK FLOOR %d%%\n%d / %d kg%s" % [roundi(stress), roundi(load_kg), roundi(safe_load()), " · JACKED" if jacked else ""]
 	if is_collapsed:
 		_crumble()
 		return

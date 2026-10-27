@@ -94,8 +94,8 @@ mesh = SubResource("Mesh_handle")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 billboard = 1
 modulate = Color(0.6, 1, 0.75, 1)
-font_size = 40
-outline_size = 10
+font_size = 26
+outline_size = 8
 text = "VFD POWER MODULE"
 
 [node name="Sparks" type="CPUParticles3D" parent="."]

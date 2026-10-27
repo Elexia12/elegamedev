@@ -55,8 +55,8 @@ mesh = SubResource("Mesh_trim")
 [node name="Label" type="Label3D" parent="."]
 billboard = 1
 modulate = Color(0.95, 0.8, 1, 1)
-font_size = 40
-outline_size = 12
+font_size = 26
+outline_size = 8
 text = "BONUS CONTAINER"
 
 [node name="ImpactSound" type="AudioStreamPlayer3D" parent="."]

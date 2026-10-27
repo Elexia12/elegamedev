@@ -26,7 +26,8 @@ and the collapse happens *to* you: the floor shakes, water rises, and the floor 
 
 A short briefing on screen explains the job; it disappears once you walk into the station ([Tab] shows the manifest any
 time). Recover what you can, then leave in the truck. Anything you secure gets paid, at whatever condition it's in when you
-secure it. Labels on things only appear when you're close, and the aim prompt tells you what [E] or the wrench will do.
+secure it. There are almost no labels: salvage shows its name and value when you're close, a few rooms have their name
+painted on the wall, and the aim prompt tells you what [E] or the wrench will do.
 
 **The layout** (north at the top). It started from the spec's blockout; the owner then moved the motor down into the
 pit, put the hoist controls in a booth, and added the service tunnel:
@@ -79,7 +80,7 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
 - **Unbolting.** Salvage starts bolted in place (a `Mounting`). Hold the wrench on the bolts: 4 s for the VFD, 6 s for the
   motor, 1.5 s for a sensor. Two wrenches work twice as fast. A tremor knocks the wrench off and undoes some progress.
 - **Condition.** Every piece of salvage has a condition, and its value is base × condition. A hard impact costs
-  (impact speed − threshold) × fragility percent. You see sparks, a floating `−120 cr` and the new value on its label.
+  (impact speed − threshold) × fragility percent. You see sparks, a floating `−120 cr`, and the lower value when you're next to it.
   Gentle handling costs nothing. The VFD also loses value fast underwater. When you carry something fragile, look down
   before letting go: then it's set down instead of dropped.
 - **The hoist.** A fixed overhead hoist runs on a rail from over the motor in the pit to over the trolley in the hall. One
@@ -96,7 +97,7 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
   deck is grippy (`deck_friction` 0.85). Cargo resting on it *sticks* (static friction: it's locked to the trolley and
   they move and turn as one, with no jitter); a ram, a dead stop or a corner harder than the grip can hold breaks it
   loose and it slides on, then sticks again once it settles. Lifting it (hoist, hands) unsticks it.
-- **The damaged corridor.** Its cracked deck spans a void over the pit. Its signs show stress and load. It holds about
+- **The damaged corridor.** Its cracked deck spans a void over the pit. It warns by sound, dust and trembling, not text. It holds about
   280 kg: two crew are fine; the trolley with the motor is not. Extend a **support jack** (two in the bay) at the **jack
   point** in the void under it (walk in from the pit), and it holds 800 kg. A big impact on the deck can make the jack slip.
   **It warns you, without words, louder the closer you are to its limit:** weight coming on makes it settle under you
@@ -112,8 +113,8 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
   so the hoist can lift it out too. Set the trolley down in the hall, then the motor on it, and take the service tunnel.
 - **Flooding.** One water level for the whole station, measured from the pit floor. It rises with seepage (faster as the
   station destabilises), through the **inlet valve** in the pit (crank it shut with the wrench), and much faster through a
-  burst pipe (the inlet valve shuts that off too). The gauges show DRY / SHALLOW / DEEP / CRITICAL for the pit and the hall:
-  shallow water slows you, deep water wrecks electronics, critical water is over your head.
+  burst pipe (the inlet valve shuts that off too). There are no gauges: you see it rise. Shallow water slows you, deep
+  water wrecks electronics, critical water is over your head.
 - **Doors.** The control room opens straight onto the bay. Its door to the pump hall is a heavy swing door: walk into it
   or [E] to push it open, and it swings back into whoever is on the other side.
 - **Securing and leaving.** Leave salvage in the green **deposit zone** for a second, nearly still, and it's secured exactly
@@ -153,11 +154,10 @@ BlackwaterStation (Mission)
 ├─ Tremors                shakes cameras, shoves props, knocks wrenches off bolts, drops Rubble
 ├─ IncidentLog, Crew (loadout = Wrench), StateSync, HUD, Environment
 ├─ Geometry               CSG greybox: bay, control room, hall + hoist booth and stair, corridor, pit + hall ramp,
-│                         service tunnel (annex, passage, ramp); signs (ProximityLabel)
+│                         service tunnel (annex, passage, ramp); painted signs (CONTROL ROOM, PUMP HALL, HOIST CONTROL)
 ├─ Water
 │  ├─ StationFlood        one FloodZone (base = pit floor) with Pit / Corridor / Hall / Control / Tunnel / Annex volumes
-│  ├─ WaterMain           inlet_flow through InletValve + leak_flow per burst PipeRun
-│  └─ PitGauge, HallGauge FloodGauge signs (DRY → CRITICAL)
+│  └─ WaterMain           inlet_flow through InletValve + leak_flow per burst PipeRun
 ├─ PumpHall
 │  ├─ OverheadHoist       rail (north-south, pit -> hall), Carriage, Chain, Hook (+ Point), Pendant (+ Point) = the
 │  │                      console in the booth (move it anywhere)
@@ -166,7 +166,7 @@ BlackwaterStation (Mission)
 │  │                      LiftingEye (flat lug mid-deck: a hoist can lift the trolley)
 │  └─ WaterMainPipe       PipeRun: ruptures on a heavy hit
 ├─ ControlRoom            VfdModule + VfdMounting, HallDoor (SwingDoor: 1 m, turns about its hinge)
-├─ DamagedCorridor        Slabs (BridgeSlab ×3, they crumble `crumble` m shorter when they fall), LoadArea, JackPoint, Labels
+├─ DamagedCorridor        Slabs (BridgeSlab ×3, they crumble `crumble` m shorter when they fall), LoadArea, JackPoint
 ├─ CorridorHoist          OverheadHoist along the corridor (void -> hall), Pendant at the corridor mouth: the second chance
 ├─ Pit                    InletValve, InletGush, Transmitter1-4 + their Mountings
 ├─ Tunnel                 Debris1-3 (60 kg crates in the passage: drag them aside)
@@ -181,7 +181,7 @@ Tune it in the Inspector:
 - Salvage: `fragility` / `damage_threshold` on each prop.
 - Water main: `inlet_flow`; the zone's `inflow`.
 - Mountings: `unbolt_time`.
-- Text: `label_range` on props, `show_within` on ProximityLabel signs, valves and gauges.
+- Text: `label_range` on props (salvage only); `show_label` on valves (off here).
 
 ---
 

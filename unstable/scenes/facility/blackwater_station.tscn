@@ -8,8 +8,6 @@
 [ext_resource type="Script" path="res://scripts/facility/crew_roster.gd" id="6_crew_r"]
 [ext_resource type="Script" path="res://scripts/facility/flood_zone.gd" id="7_flood_"]
 [ext_resource type="Script" path="res://scripts/facility/water_main.gd" id="8_water_"]
-[ext_resource type="Script" path="res://scripts/facility/flood_gauge.gd" id="9_flood_"]
-[ext_resource type="Script" path="res://scripts/facility/proximity_label.gd" id="10_proxim"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="11_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="12_hud"]
 [ext_resource type="PackedScene" path="res://scenes/components/flood_volume.tscn" id="13_flood_"]
@@ -542,49 +540,22 @@ size = Vector3(2.4, 0.3, 1.2)
 material = SubResource("Mat_rack")
 
 [node name="SignControlRoom" type="Label3D" parent="Geometry"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10, 3.7, -18.6)
+editor_description = "A sign painted on the wall: the facility would have had it. Not a floating label."
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10, 3.7, -18.51)
 modulate = Color(0.6, 0.9, 1, 1)
 font_size = 56
-outline_size = 12
+outline_size = 0
+shaded = true
 text = "CONTROL ROOM"
-script = ExtResource("10_proxim")
-show_within = 18
 
 [node name="SignHallDoor" type="Label3D" parent="Geometry"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12.5, 2.9, -18.6)
+editor_description = "A sign painted on the wall: the facility would have had it. Not a floating label."
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12.5, 2.9, -18.51)
 modulate = Color(1, 0.85, 0.5, 1)
 font_size = 48
-outline_size = 12
+outline_size = 0
+shaded = true
 text = "PUMP HALL"
-script = ExtResource("10_proxim")
-show_within = 18
-
-[node name="SignCorridor" type="Label3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 3.3, -5.45)
-modulate = Color(1, 0.6, 0.4, 1)
-font_size = 36
-outline_size = 12
-text = "DAMAGED CORRIDOR"
-script = ExtResource("10_proxim")
-show_within = 9
-
-[node name="SignPit" type="Label3D" parent="Geometry"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.5, 2.6, -2.75)
-modulate = Color(0.6, 0.85, 1, 1)
-font_size = 44
-outline_size = 12
-text = "MAINTENANCE PIT"
-script = ExtResource("10_proxim")
-show_within = 12
-
-[node name="SignJacks" type="Label3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.2, 1.2, -19.9)
-modulate = Color(1, 0.6, 0.5, 1)
-font_size = 36
-outline_size = 12
-text = "SUPPORT JACKS"
-script = ExtResource("10_proxim")
-show_within = 9
 
 [node name="PumpBase" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, -2.7, 4)
@@ -759,40 +730,13 @@ size = Vector3(4.8, 0.3, 6.5)
 material = SubResource("Mat_ceiling")
 
 [node name="SignHoistBooth" type="Label3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.15, 6.65, -13.85)
+editor_description = "A sign painted on the wall: the facility would have had it. Not a floating label."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.15, 6.65, -13.89)
 modulate = Color(1, 0.85, 0.3, 1)
 font_size = 40
-outline_size = 12
+outline_size = 0
+shaded = true
 text = "HOIST CONTROL"
-script = ExtResource("10_proxim")
-show_within = 16
-
-[node name="SignTunnelPit" type="Label3D" parent="Geometry"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.95, -0.2, 4.75)
-modulate = Color(0.6, 0.85, 1, 1)
-font_size = 36
-outline_size = 12
-text = "SERVICE TUNNEL"
-script = ExtResource("10_proxim")
-show_within = 10
-
-[node name="SignTunnelBay" type="Label3D" parent="Geometry"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 19.75, 2.9, -18.4)
-modulate = Color(0.6, 0.85, 1, 1)
-font_size = 36
-outline_size = 12
-text = "SERVICE TUNNEL"
-script = ExtResource("10_proxim")
-show_within = 14
-
-[node name="SignCorridorHoist" type="Label3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2.3, -8)
-modulate = Color(1, 0.85, 0.3, 1)
-font_size = 32
-outline_size = 12
-text = "CORRIDOR HOIST"
-script = ExtResource("10_proxim")
-show_within = 8
 
 [node name="Water" type="Node3D" parent="."]
 editor_description = "One flood zone for the whole station, measured from the pit floor (y = -3). The pit fills first (including the void under the damaged corridor); past 3 m it spreads over every floor.
@@ -840,32 +784,6 @@ valve = NodePath("../../Pit/InletValve")
 inlet_gush = NodePath("../../Pit/InletGush")
 inlet_sound = NodePath("../../Pit/InletSound")
 inlet_flow = 0.0045
-
-[node name="PitGauge" type="Label3D" parent="Water" node_paths=PackedStringArray("zone")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.6, 9.6)
-billboard = 1
-font_size = 36
-outline_size = 10
-script = ExtResource("9_flood_")
-zone = NodePath("../StationFlood")
-room_name = "Pit"
-floor_y = -3
-thresholds = PackedFloat32Array(0.15, 0.8, 1.6)
-show_within = 18
-text = "PIT"
-
-[node name="HallGauge" type="Label3D" parent="Water" node_paths=PackedStringArray("zone")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3.4, -17.9)
-billboard = 1
-font_size = 36
-outline_size = 10
-script = ExtResource("9_flood_")
-zone = NodePath("../StationFlood")
-room_name = "Hall"
-floor_y = 0
-thresholds = PackedFloat32Array(0.05, 0.4, 1)
-show_within = 18
-text = "HALL"
 
 [node name="Ambience" type="Node3D" parent="."]
 editor_description = "Room tone (LoopSound, constant_level 1): machinery hum in the hall and control room, water lapping in the pit, drips in the tunnel."
@@ -1021,7 +939,7 @@ opening = 0.65
 feeds = "water inlet"
 crank_time = 9
 turns = 4
-show_within = 7
+show_label = false
 
 [node name="InletPipe" type="MeshInstance3D" parent="Pit"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 1, -1.6, 9.5)

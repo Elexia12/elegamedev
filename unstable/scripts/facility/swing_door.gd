@@ -65,7 +65,3 @@ func use(player: CrewMember, _target: Node) -> String:
 	sleeping = false
 	apply_impulse(away * mass * 3.0, to_global(Vector3(width * 0.8, 1.1, 0.0)) - global_position)
 	return ""
-
-
-func _label_text() -> String:
-	return ""

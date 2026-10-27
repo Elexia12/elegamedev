@@ -27,8 +27,9 @@ extends RigidBody3D
 @export var water_damage := 0.0
 ## Speed above which hitting a crew member knocks them back.
 @export var hit_speed := 3.5
-## The floating label only shows within this distance (m) of your crew member.
-@export var label_range := 7.0
+## Salvage worth something shows its name and value when your crew member is
+## within this distance (m): a tooltip, not a sign. Nothing else gets a label.
+@export var label_range := 5.0
 @export_group("Impact damage")
 ## Condition lost (%) per m/s of impact speed above damage_threshold. 0 = sturdy.
 @export var fragility := 0.0
@@ -43,7 +44,7 @@ var condition := 100.0
 var current_value := 0.0
 var submerged := 0.0
 var secured := false
-## Shown on the label under the name (set every frame by e.g. a Mounting).
+## Shown in the aim prompt after the name (set every frame by e.g. a Mounting).
 var note := ""
 var mission: Mission
 ## Replicated impact counter + the value the last one cost (drives the
@@ -225,24 +226,16 @@ func _process(delta: float) -> void:
 			impact_sound.pitch_scale = _impact_pitch * randf_range(0.94, 1.06) * (1.08 - 0.16 * bump_strength)
 			impact_sound.play()
 	if label:
-		label.visible = mission.local_distance(global_position) <= label_range
+		label.visible = value > 0 and mission.local_distance(global_position) <= label_range
 		if label.visible:
 			label.global_position = global_position + Vector3.UP * (height / 2.0 + 0.6)
 			label.text = _label_text()
 
 
 func _label_text() -> String:
-	var lines := display_name.to_upper()
-	if value > 0:
-		lines += "\n%s" % mission.money(current_value)
-		if fragility > 0.0 or condition < 99.5:
-			lines += " · %d%%" % ceili(condition)
+	var lines := "%s\n%s" % [display_name, mission.money(current_value)]
 	if secured:
-		lines += "  ✔ %s" % mission.contract.secured_tag()
-	elif submerged > 0.5 and water_damage > 0.0:
-		lines += "  ⚠ WATER DAMAGE"
-	elif dormant and note != "":
-		lines += "\nBOLTED"
+		lines += "  ✔"
 	return lines
 
 

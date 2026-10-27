@@ -21,7 +21,6 @@ var timer := -1.0
 var mission: Mission
 
 @onready var ignition: InteractPoint = $Ignition
-@onready var label: Label3D = $Label
 @onready var engine_sound: LoopSound = get_node_or_null("EngineSound")
 
 
@@ -66,15 +65,6 @@ func _physics_process(delta: float) -> void:
 	if engine_sound:
 		# Idling once started; revving as it pulls away.
 		engine_sound.level = 0.0 if phase == Phase.PARKED else (1.0 if phase == Phase.GONE or timer < 2.0 else 0.6)
-	match phase:
-		Phase.COUNTING:
-			label.text = "LEAVING IN %d" % ceili(timer)
-			label.modulate = Color(1.0, 0.85, 0.2)
-		Phase.GONE:
-			label.text = "TRUCK GONE"
-		_:
-			label.text = "TRUCK"
-			label.modulate = Color(0.5, 1.0, 0.6)
 
 
 func net_get() -> Array:

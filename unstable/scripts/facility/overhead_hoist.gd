@@ -35,7 +35,7 @@ extends Node3D
 @export var sway_damping := 0.45
 ## How close (m) the hook must be to a LiftingEye to hook on.
 @export var hook_reach := 1.3
-## Rated load (kg). The chain tension readout turns red above it.
+## Rated load (kg). The chain's pull is capped at four times it.
 @export var capacity := 800.0
 ## Unhooking needs the load mostly supported: tension below this share of its weight.
 @export var unhook_share := 0.35
@@ -65,13 +65,11 @@ var mission: Mission
 var _hook_visual := Vector3.ZERO
 
 @onready var carriage: Node3D = $Carriage
-@onready var carriage_label: Label3D = $Carriage/Label
 @onready var chain: MeshInstance3D = $Chain
 @onready var hook: Node3D = $Hook
 @onready var hook_point: InteractPoint = $Hook/Point
 @onready var pendant: Node3D = $Pendant
 @onready var pendant_point: InteractPoint = $Pendant/Point
-@onready var pendant_label: Label3D = $Pendant/Label
 @onready var motor_sound: LoopSound = $Carriage/MotorSound
 @onready var chain_sound: LoopSound = $Carriage/ChainSound
 @onready var brake_sound: AudioStreamPlayer3D = $Carriage/BrakeSound
@@ -210,8 +208,8 @@ func prompt_for(crew: CrewMember, target: Node) -> String:
 
 func operator_prompt() -> String:
 	var p := load_prop()
-	var what := "hook empty" if p == null else "%s %d kg · %.1f kN" % [p.display_name, roundi(p.mass), tension / 1000.0]
-	return "HOIST CONTROLS · A/D run along the rail · W raise · S lower · [E] let go\nhook %.1f m below the rail · %s" % [length, what]
+	var what := "hook empty" if p == null else "carrying the %s" % p.display_name
+	return "HOIST CONTROLS · A/D run along the rail · W raise · S lower · [E] let go\n%s" % what
 
 
 # --- Simulation (host) -------------------------------------------------------------
@@ -306,13 +304,6 @@ func _process(delta: float) -> void:
 		var y := axis / len
 		var bx := y.cross(Vector3.FORWARD if absf(y.dot(Vector3.FORWARD)) < 0.95 else Vector3.RIGHT).normalized()
 		chain.global_transform = Transform3D(Basis(bx, y * len, bx.cross(y)), (a + target) / 2.0)
-	var p := load_prop()
-	var over := p != null and tension > capacity * 9.8
-	carriage_label.visible = p != null and mission.local_distance(carriage.global_position) < 16.0
-	carriage_label.text = "%.1f kN" % (tension / 1000.0)
-	carriage_label.modulate = Color(1.0, 0.35, 0.25) if over else Color(1.0, 0.85, 0.3)
-	pendant_label.visible = mission.local_distance(pendant.global_position) < 8.0
-	pendant_label.text = "HOIST CONTROLS" if operator == 0 else "HOIST · %s" % _member_name(operator)
 
 
 ## Every peer, from replicated state: the motor whines while the carriage

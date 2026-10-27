@@ -24,8 +24,6 @@ var loading_name := ""
 var loading := 0.0
 var mission: Mission
 
-@onready var label: Label3D = $Label
-
 
 func _ready() -> void:
 	add_to_group("net")
@@ -40,10 +38,6 @@ func contains(p: Vector3) -> bool:
 func _physics_process(delta: float) -> void:
 	if mission and multiplayer.is_server() and mission.running():
 		_simulate(delta)
-	if loading_name != "":
-		label.text = "LOADING %s %d%%" % [loading_name.to_upper(), roundi(loading * 100.0)]
-	else:
-		label.text = "DROP SALVAGE HERE"
 
 
 func _simulate(delta: float) -> void:

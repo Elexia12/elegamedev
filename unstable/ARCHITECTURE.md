@@ -102,6 +102,10 @@ How the code is organised, and the decisions behind it that should hold. Level l
   variations). Scenes reference slots, so swapping or rebuilding a sound never touches a scene. All import uncompressed.
 
 ## Presentation
-- Text is minimal by design: `ProximityLabel`, the `label_range` / `show_within` exports, a briefing that hides once you
-  enter the station (`SalvageContract.briefing()`), and instructions in aim prompts.
+- Text is minimal by design, so it feels like a game, not a diagram. In Blackwater: salvage with a value shows its
+  name and value within `label_range` (a tooltip, no condition %); a few rooms a real facility would have named have it
+  painted on the wall (shaded Label3D, no outline, always there); everything else is read from the world (water
+  rising, the wheel turning, the corridor's warnings) or the aim prompt. No gauges, no stress or kN readouts. The
+  briefing hides once you enter the station (`SalvageContract.briefing()`). Teammates' name tags and the `−120 cr`
+  damage pop stay. The Reactor (older prototype) still has its labels (`ProximityLabel`, valve `show_label`).
 - Each level's HUD controls line comes from `Contract.controls_hint()`.

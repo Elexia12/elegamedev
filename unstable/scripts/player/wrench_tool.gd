@@ -38,8 +38,7 @@ func prompt(target: InteractPoint) -> String:
 	var v := target.get_parent() as Valve
 	if v:
 		var drives := " (drives %s)" % v.feeds if v.feeds != "" else ""
-		return "%s%s %d%% open · hold LMB crank shut · hold RMB crank open" % [
-			v.display_name, drives, roundi(v.opening * 100.0)]
+		return "%s%s · hold LMB crank shut · hold RMB crank open" % [v.display_name, drives]
 	return ""
 
 

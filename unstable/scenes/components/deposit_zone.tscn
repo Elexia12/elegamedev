@@ -1,7 +1,6 @@
 [gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/facility/deposit_zone.gd" id="1_deposi"]
-[ext_resource type="Script" path="res://scripts/facility/proximity_label.gd" id="2_proxim"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_pad"]
 transparency = 1
@@ -51,13 +50,3 @@ mesh = SubResource("Mesh_edge_z")
 [node name="EdgeE" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0.02, 0)
 mesh = SubResource("Mesh_edge_z")
-
-[node name="Label" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
-billboard = 1
-modulate = Color(0.5, 1, 0.6, 1)
-font_size = 48
-outline_size = 12
-text = "DROP SALVAGE HERE"
-script = ExtResource("2_proxim")
-show_within = 16

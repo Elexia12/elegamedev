@@ -39,8 +39,8 @@ mesh = SubResource("Mesh_crate")
 
 [node name="Label" type="Label3D" parent="."]
 billboard = 1
-font_size = 32
-outline_size = 10
+font_size = 26
+outline_size = 8
 text = "SALVAGE"
 
 [node name="ImpactSound" type="AudioStreamPlayer3D" parent="."]

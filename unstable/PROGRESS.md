@@ -2,12 +2,10 @@
 
 _Last updated 2026-10-25 (see `git log` on `main` for the latest change)._
 
-**Pick up here:** the sound pass is nearly complete (2026-10-25): every slot picked by ear, footsteps for every crew
-member, support jack sounds, and an empty hoist hook that rests on floors instead of sinking through. Next:
-- the owner plays Blackwater and listens in the game, especially the ambience volume cuts (judged on the listening
-  page, not in the game's mix), footsteps, the hoist and the jack;
-- still silent: the swing door and the reactor's pressure network (same flow: options in `tools/audition_sfx.py`,
-  `--only=<slots>`, the owner picks at http://localhost:8765, then `tools/build_sfx.py`). See "Next steps" 1.
+**Pick up here:** labels trimmed so it plays like a game (2026-10-26). Next, agreed with the owner: rework the bolts.
+Each bolt becomes its own object you unscrew and that then disappears (later: an unscrew animation per bolt), instead
+of one 0-100% progress per Mounting. Performance was checked with the owner first: ~24 bolts, negligible; avoid bolts
+that stay loose physics bodies forever. Then the owner playtests (sound, footsteps, door, labels).
 
 ## Where things stand
 Two playable greybox missions (the main menu's Mission picker; details in `README.md`):
@@ -39,7 +37,11 @@ Tests, all passing on `main`:
 - Blackwater layout: the owner's revision of the spec drawing (motor in the pit, hoist booth over the hall, service tunnel
   as the fallback route). Both doors into the pump hall stay 1 m, so the loaded trolley must take the corridor or the
   tunnel. The old pit-to-corridor west ramp is gone.
-- Minimal text: briefing hides on entering the station, labels only up close, instructions in aim prompts.
+- Minimal text: briefing hides on entering the station, instructions in aim prompts. Labels (2026-10-26, the owner's
+  calls): salvage shows name + value within 5 m (no condition %); CONTROL ROOM, PUMP HALL and HOIST CONTROL are painted
+  on walls; every other sign, the water gauges, valve readouts, the hoist's kN (world and HUD), the corridor's stress
+  signs and the truck / deposit zone labels are gone. Name tags and the damage pop stay. Players should discover the
+  layout (idea for later: a station map you can buy before a run).
 - The trolley's feel is final:
   - held rigidly like a shopping cart, steered with the mouse or A/D (A/D turns, it doesn't side-step)
   - cargo sticks to the deck

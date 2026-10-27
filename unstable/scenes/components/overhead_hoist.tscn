@@ -110,15 +110,6 @@ mesh = SubResource("Mesh_car")
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, -0.32, 0)
 mesh = SubResource("Mesh_drum")
 
-[node name="Label" type="Label3D" parent="Carriage"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.95, 0)
-billboard = 1
-modulate = Color(1, 0.85, 0.3, 1)
-font_size = 36
-outline_size = 10
-no_depth_test = true
-text = ""
-
 [node name="Chain" type="MeshInstance3D" parent="."]
 editor_description = "Stretched between the carriage and the hook every frame."
 mesh = SubResource("Mesh_chain")
@@ -156,14 +147,6 @@ mesh = SubResource("Mesh_btn")
 [node name="Point" parent="Pendant" instance=ExtResource("2_intera")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.1)
 kind = "pendant"
-
-[node name="Label" type="Label3D" parent="Pendant"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, 0)
-billboard = 1
-modulate = Color(1, 0.85, 0.3, 1)
-font_size = 34
-outline_size = 10
-text = "HOIST CONTROLS"
 
 [node name="MotorSound" type="AudioStreamPlayer3D" parent="Carriage"]
 script = ExtResource("snd_3")

@@ -413,14 +413,6 @@ func _process(delta: float) -> void:
 		c.get_child(0).rotation.z = -_spin
 
 
-func _label_text() -> String:
-	var names: Array[String] = []
-	for b in cargo_area.get_overlapping_bodies():
-		if b is Prop and b != self and b.is_salvage():
-			names.append(b.display_name)
-	return "TROLLEY" + ("\n" + ", ".join(names) if not names.is_empty() else "")
-
-
 func net_get() -> Array:
 	return super.net_get() + [pushers]
 
