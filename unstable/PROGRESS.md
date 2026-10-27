@@ -2,11 +2,24 @@
 
 _Last updated 2026-10-26 (see `git log` on `main` for the latest change)._
 
-**Pick up here:** the owner playtested (2026-10-26) and asked for three fixes, now done: the motor's and sensors'
-bolts sit on their surfaces like the VFD's (they were buried); throwing while looking down no longer flings you after
-the item; no countdown on screen (the station coming apart is the clock). Next: the owner plays again. Still to check
-by hand: sweeping onto the next bolt with LMB held, and whether the sensors' small bolts (aim radius 0.07 m) are too
-fiddly. Later: a per-bolt unscrew animation in `Bolt` (keep it visual, no loose physics bolts).
+**Pick up here (next session):** two debris rules the owner asked for (2026-10-26), see "Next steps" 1. Check how it
+behaves first, then build:
+1. **Debris interrupts what you're doing.** Rubble (or any loose prop) hitting a crew member hard enough should knock
+   them off the hoist controls and off a bolt. Today it doesn't: `Prop._on_body_entered` calls `CrewMember.knock()`,
+   which only shoves and stuns; holds and the hoist are only dropped on a full knockout (`knocked()`, from `Vitals`),
+   see `crew_member.gd` (~line 350) and `overhead_hoist.gd` `_simulate`. Likely fix: a hit above a threshold ends the
+   victim's hold (wrench, grab) and releases the hoist pendant, through the existing host-side paths.
+2. **Debris damages valuables.** Rubble landing on salvage with enough force should cost it value. Today a loose
+   valuable loses condition from its own change of velocity on contact (`Prop._check_impact`: dv over
+   `damage_threshold`, times `fragility`), so a hard hit may already count. A bolted (dormant, frozen) item can't, and a
+   light knock may not register. Verify with a test (drop the 60 kg rubble onto the VFD module, loose and still bolted),
+   then decide: probably damage from the impact the debris delivers (its momentum), not only the victim's dv.
+
+Done today (2026-10-26), from the owner's playtest: the motor's and sensors' bolts sit on their surfaces like the
+VFD's; throwing while looking down no longer flings you after the item; no countdown on screen (the station coming
+apart is the clock). Still to check by hand in play: sweeping onto the next bolt with LMB held, and whether the
+sensors' small bolts (aim radius 0.07 m) are too fiddly. Later: a per-bolt unscrew animation in `Bolt` (keep it
+visual, no loose physics bolts).
 
 ## Where things stand
 Two playable greybox missions (the main menu's Mission picker; details in `README.md`):
@@ -65,7 +78,10 @@ Tests, all passing on `main`:
 - Sounds were chosen by ear on the listening page, not yet in play. Volume cuts were judged there, not in the game's mix.
 
 ## Next steps (owner's call on order)
-1. **Sound tweaking.** Every slot picked by ear on the listening page; `chain_loop` and `deck_groan` came from
+1. **Debris (asked for 2026-10-26, next session).** Falling debris should interrupt interactions (the hoist controls,
+   unscrewing a bolt) when it hits you, and hitting a valuable with enough force should reduce its value. Details and
+   what exists today: "Pick up here" above.
+2. **Sound tweaking.** Every slot picked by ear on the listening page; `chain_loop` and `deck_groan` came from
    Freesound (CC0). Left: the owner listens in play and asks for changes. How to change one:
    - edit its source in `tools/build_sfx.py` (or drop a `.wav` with the slot's name into `audio/sfx/`), then rebuild:
      the packs are at `C:\Users\XPC\Documents\Godot\UNSTABLE_sound_packs\` (`pip install soundfile numpy`,
@@ -76,15 +92,15 @@ Tests, all passing on `main`:
    - new `.wav` files need `compress/mode=0` (and `edit/loop_mode=2` for `*_loop`) in their `.import`;
    - volume/pitch per node: `full_db`, `pitch_low`/`pitch_high` (LoopSound), `pitch_scale` (one-shots).
    Not covered yet: the swing door, the reactor's pressure network.
-2. Network readiness: a lag/packet-loss test, and a player disconnecting mid-run.
-3. Playtest Blackwater (ideally online) and tune from feel:
+3. Network readiness: a lag/packet-loss test, and a player disconnecting mid-run.
+4. Playtest Blackwater (ideally online) and tune from feel:
    - the new layout: hoisting from the booth, the tunnel route's difficulty (debris, ramp, flooding)
    - hoist braking and swing
    - corridor tolerance
    - fragility and damage thresholds
    - flood rates
-4. The spec's deferred tool: ratchet straps for the trolley. Also an emergency drain pump.
-5. Low-poly art and a lighting pass.
+5. The spec's deferred tool: ratchet straps for the trolley. Also an emergency drain pump.
+6. Low-poly art and a lighting pass.
 
 ## Sources
 - GDD v0.1: `C:\Users\XPC\Downloads\UNSTABLE_Game_Design_Document.pdf`.
