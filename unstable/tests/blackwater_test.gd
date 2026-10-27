@@ -16,6 +16,8 @@ var fails := 0
 var steps: Array = []
 ## Per-frame controllers set by steps (a player walking, the operator steering).
 var walkers := {}
+## Crew -> Mounting path: each frame, put an idle wrench on the next free bolt.
+var wrenchers := {}
 var tick := Callable()
 var mark := Vector3.ZERO
 var mark_f := 0.0
@@ -34,22 +36,29 @@ func _initialize() -> void:
 		# --- Wrench: unbolting the VFD module -------------------------------------
 		[0.05, func() -> void:
 			_place(p, Vector3(-13.5, 0.05, -14.0), PI / 2.0, -0.42)
-			_req("hold", "wrench", "ControlRoom/VfdMounting/Point", Vector3(-1, 0, 0))],
+			_aim_at(p, _n("ControlRoom/VfdMounting/Bolts/Bolt1").global_position)
+			_req("hold", "wrench", "ControlRoom/VfdMounting/Bolts/Bolt1/Point", Vector3(-1, 0, 0))],
 		[0.1, func() -> void:
 			_check(m.contract.briefing() == "", "the briefing disappears once you walk into the station")
-			_check(p.prompt().contains("unbolt"), "aiming at the cabinet bolts says what the wrench does (\"%s\")" % p.prompt().get_slice("·", 1).strip_edges())],
-		[1.9, func() -> void:
+			_check(p.prompt().contains("unscrew"), "aiming at a cabinet bolt says what the wrench does (\"%s\")" % p.prompt().get_slice("·", 1).strip_edges())],
+		[0.95, func() -> void:
 			var mt := _n("ControlRoom/VfdMounting") as Mounting
-			_check(mt.progress > 0.4 and mt.progress < 0.6, "one wrench: half done after 2 of 4 s (%d%%)" % roundi(mt.progress * 100.0))
-			_check((_n("ControlRoom/VfdModule") as Prop).dormant, "the module stays bolted in until it's done")
+			_check(mt.bolts_out() == 1 and not mt.bolts[0].visible, "one wrench undoes one bolt in about a second, and it's gone (%d of 4 out)" % mt.bolts_out())
+			_check((_n("ControlRoom/VfdModule") as Prop).dormant, "the module stays bolted in until the last one is out")
 			m.crew.add_member(99)
 			p2 = m.crew.member(99)
 			_place(p2, Vector3(-13.5, 0.05, -13.4), PI / 2.0, -0.39)
-			p2.set_hold("wrench", "ControlRoom/VfdMounting/Point", Vector3(-1, 0, 0), 0.0)],
-		[1.1, func() -> void:
+			wrenchers[p] = "ControlRoom/VfdMounting"
+			wrenchers[p2] = "ControlRoom/VfdMounting"],
+		[1.05, func() -> void:
 			var mt := _n("ControlRoom/VfdMounting") as Mounting
-			_check(mt.released, "a second wrench finishes the job early (done at ~3 s instead of 4)")
+			_check(mt.bolts_out() == 3, "two wrenches on two bolts work at once: two more out in the next second (%d of 4)" % mt.bolts_out())],
+		[1.0, func() -> void:
+			var mt := _n("ControlRoom/VfdMounting") as Mounting
+			wrenchers.clear()
+			_check(mt.released, "the last bolt out frees it (~3 s with two, instead of 4)")
 			_check(not (_n("ControlRoom/VfdModule") as Prop).dormant, "the VFD module is loose")
+			_place(p, Vector3(-13.5, 0.05, -14.0), PI / 2.0, -0.42)  # back to facing the module
 			_req("hold", "")
 			p2.set_hold("", "", Vector3.ZERO, 0.0)
 			_place(p2, Vector3(-3.0, 0.05, -27.0), 0.0, 0.0)],
@@ -108,20 +117,22 @@ func _initialize() -> void:
 
 		# --- A tremor knocks the wrench off; bonus sensors ------------------------------
 		[0.1, func() -> void:
-			_place(p, Vector3(-6.0, -2.95, 8.6), PI, -0.3)
-			_req("hold", "wrench", "Pit/Transmitter1Mounting/Point", Vector3(-1, 0, 0))],
-		[0.6, func() -> void:
-			mark_f = (_n("Pit/Transmitter1Mounting") as Mounting).progress
+			_place(p, Vector3(-6.0, -2.95, 8.6), PI, -0.3)],
+		[0.4, func() -> void:
+			_req("hold", "wrench", "Pit/Transmitter1Mounting/Bolts/Bolt1/Point", Vector3(-1, 0, 0))],
+		[0.2, func() -> void:
+			mark_f = (_n("Pit/Transmitter1Mounting") as Mounting).bolts[0].progress
 			m.tremors.shake = 0.7],
 		[0.1, func() -> void:
-			var mt := _n("Pit/Transmitter1Mounting") as Mounting
-			_check(mt.progress < mark_f and not p.is_holding_button(), "a tremor knocks the wrench off the bolts (%d%% → %d%%)" % [roundi(mark_f * 100.0), roundi(mt.progress * 100.0)])
+			var b := (_n("Pit/Transmitter1Mounting") as Mounting).bolts[0]
+			_check(b.progress < mark_f and (p.tools[0] as WrenchTool)._point == null, "a tremor knocks the wrench off the bolt and undoes some of it (%d%% → %d%%)" % [roundi(mark_f * 100.0), roundi(b.progress * 100.0)])
 			m.tremors.shake = 0.0],
 		[0.5, func() -> void:
 			m.tremors.shake = 0.0
-			_req("hold", "wrench", "Pit/Transmitter1Mounting/Point", Vector3(-1, 0, 0))],
+			wrenchers[p] = "Pit/Transmitter1Mounting"],
 		[1.7, func() -> void:
-			_check((_n("Pit/Transmitter1Mounting") as Mounting).released, "sensor clamps come off quickly (1.5 s)")
+			wrenchers.erase(p)
+			_check((_n("Pit/Transmitter1Mounting") as Mounting).released, "sensor clamps come off quickly (4 small bolts, 0.4 s each)")
 			_req("hold", "")],
 
 		# --- Inlet valve: crank it with the wrench -------------------------------------
@@ -178,9 +189,10 @@ func _initialize() -> void:
 		[0.1, func() -> void:
 			_check(_hoist().load_path == "PumpHall/PumpMotor", "[E] on the hook hooks the motor")
 			_place(p2, Vector3(14.0, -2.95, 5.6), 0.0, -0.6)
-			p2.set_hold("wrench", "PumpHall/MotorMounting/Point", Vector3(-1, 0, 0), 0.0)],
+			wrenchers[p2] = "PumpHall/MotorMounting"],
 		[6.1, func() -> void:
-			_check(not (_n("PumpHall/PumpMotor") as Prop).dormant, "a teammate unbolts the motor while the operator holds it on the hook")
+			wrenchers.erase(p2)
+			_check(not (_n("PumpHall/PumpMotor") as Prop).dormant, "a teammate unbolts the motor, bolt by bolt, while the operator holds it on the hook")
 			p2.set_hold("", "", Vector3.ZERO, 0.0)
 			_place(p2, Vector3(12.8, -2.95, 6.0), 0.0, 0.0)
 			_drive(Vector3(0, 1, 0))],
@@ -679,11 +691,41 @@ func _place(c: CrewMember, at: Vector3, yaw: float, pitch: float) -> void:
 	c.head.rotation = Vector3(pitch, 0, 0)
 
 
+## Turn a crew member to look at `at`.
+func _aim_at(c: CrewMember, at: Vector3) -> void:
+	var d := at - c.head.global_position
+	c.rotation.y = atan2(-d.x, -d.z)
+	c.head.rotation.x = atan2(d.y, Vector2(d.x, d.z).length())
+
+
+## If this crew member's wrench is idle, put it on the next bolt nobody has.
+func _unscrew_next(c: CrewMember, path: String) -> void:
+	var mt := _n(path) as Mounting
+	if mt.released or (c.tools[0] as WrenchTool)._point != null:
+		return
+	for b in mt.bolts:
+		if b.is_out():
+			continue
+		var taken := false
+		for other in m.crew.members():
+			taken = taken or (other.tools[0] as WrenchTool)._point == b.point
+		if taken:
+			continue
+		var at := "%s/Bolts/%s/Point" % [path, b.name]
+		if c == p:
+			_req("hold", "wrench", at, Vector3(-1, 0, 0))
+		else:
+			c.set_hold("wrench", at, Vector3(-1, 0, 0), 0.0)
+		return
+
+
 func _physics_process(delta: float) -> bool:
 	frame += 1
 	for c in walkers:
 		if is_instance_valid(c):
 			c.global_position += walkers[c] * delta
+	for c in wrenchers:
+		_unscrew_next(c, wrenchers[c])
 	if tick.is_valid():
 		tick.call()
 	for s in steps:

@@ -69,7 +69,7 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
 | E | Grab / let go (light things are carried, heavy things dragged). Use things: the hoist controls, the hook, a support jack, a door, the truck |
 | LMB while holding | Throw it |
 | R while holding | Turn it: free → upright → flat (stand a support jack up) |
-| **Wrench [1]** | Hold LMB on bolts to unbolt (stay on them). On a valve wheel: hold LMB to crank it shut, RMB to crank it open |
+| **Wrench [1]** | Hold LMB on a bolt to unscrew it (stay on it; keep LMB held and move to the next). On a valve wheel: hold LMB to crank it shut, RMB to crank it open |
 | Hoist controls (booth) | [E] takes the controls. Then A/D run the carriage along the rail, W raises, S lowers, [E] lets go. Look around freely while you drive |
 | Trolley | [E] takes the handle. Walk to push; turn with the mouse or A/D to steer; [E] lets go |
 | Tab | Salvage manifest (condition, value, where each item is) |
@@ -77,8 +77,10 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
 
 ### How the run works
 
-- **Unbolting.** Salvage starts bolted in place (a `Mounting`). Hold the wrench on the bolts: 4 s for the VFD, 6 s for the
-  motor, 1.5 s for a sensor. Two wrenches work twice as fast. A tremor knocks the wrench off and undoes some progress.
+- **Unbolting.** Salvage starts bolted in place (a `Mounting`) by four bolts. Aim the wrench at one bolt and hold LMB: it
+  turns, backs out and is gone (1 s each on the VFD, 1.5 s on the motor, 0.4 s on a sensor). The item comes free when
+  the last bolt is out. One wrench per bolt, so two people on two bolts work in parallel. Keep LMB held and slide onto
+  the next bolt to carry on. A tremor knocks the wrench off and undoes part of that bolt.
 - **Condition.** Every piece of salvage has a condition, and its value is base × condition. A hard impact costs
   (impact speed − threshold) × fragility percent. You see sparks, a floating `−120 cr`, and the lower value when you're next to it.
   Gentle handling costs nothing. The VFD also loses value fast underwater. When you carry something fragile, look down
@@ -130,7 +132,7 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
 Everything you do makes the noise it should, and every player hears the same thing:
 - Things that hit something clang, thud or crunch (louder the harder they hit); salvage that loses value crunches.
 - The hoist motor whines (deeper under load), its chain rattles as it pays out, and the brake clunks when it stops.
-- The trolley's wheels rumble with speed. The wrench ratchets on bolts and valves; a freed item clanks loose.
+- The trolley's wheels rumble with speed. The wrench ratchets on bolts and valves; each bolt clinks as it comes out.
 - Water rushes from the inlet (louder the wider the valve is open); a burst pipe bangs, then hisses.
 - The damaged corridor groans when weight comes on, creaks under load, cracks near its limit (grit pours from the
   seams when overloaded), and crashes down when it goes. The support jack ratchets up, clunks home against the deck,
@@ -180,7 +182,7 @@ Tune it in the Inspector:
 - Hoist: `braking` vs `acceleration` (the swing), `sway_damping`.
 - Salvage: `fragility` / `damage_threshold` on each prop.
 - Water main: `inlet_flow`; the zone's `inflow`.
-- Mountings: `unbolt_time`.
+- Mountings: `bolt_time` (per bolt), `bolt_aim_radius`, `slip_loss`. Each `Bolt`: `backout`, `turns`.
 - Text: `label_range` on props (salvage only); `show_label` on valves (off here).
 
 ---

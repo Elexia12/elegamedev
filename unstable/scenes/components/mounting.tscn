@@ -1,48 +1,29 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/facility/mounting.gd" id="1_mounti"]
-[ext_resource type="PackedScene" path="res://scenes/components/interact_point.tscn" id="2_intera"]
+[ext_resource type="PackedScene" path="res://scenes/components/bolt.tscn" id="2_bolt"]
 [ext_resource type="AudioStream" uid="uid://c0n07oxm4odih" path="res://audio/sfx/ratchet_loop.wav" id="snd_1"]
 [ext_resource type="Script" path="res://scripts/audio/loop_sound.gd" id="snd_3"]
 [ext_resource type="AudioStream" uid="uid://cnsw11bxyolgv" path="res://audio/sfx/bolt_free.wav" id="snd_7"]
 
-[sub_resource type="StandardMaterial3D" id="Mat_bolt"]
-albedo_color = Color(0.75, 0.7, 0.6, 1)
-metallic = 0.9
-roughness = 0.3
-
-[sub_resource type="CylinderMesh" id="Mesh_bolt"]
-material = SubResource("Mat_bolt")
-top_radius = 0.035
-bottom_radius = 0.035
-height = 0.07
-radial_segments = 6
-
 [node name="Mounting" type="Node3D"]
-editor_description = "BOLTED MOUNTING (Mounting). Keeps `item` frozen in place until someone holds the WRENCH (LMB) on the bolts for unbolt_time seconds (two wrenches = twice as fast; a tremor makes it slip).
-Place it on the item, local +Z facing out. bolt_spread sets the bolt pattern."
+editor_description = "BOLTED MOUNTING (Mounting). Keeps `item` frozen in place until every Bolt is out. Each bolt is undone on its own: hold the WRENCH (LMB) on it for bolt_time seconds. One wrench per bolt, so two crew on two bolts are twice as fast; a tremor knocks the wrench off.
+Place it on the item, local +Z facing out. bolt_spread sets the bolt pattern, bolt_aim_radius how close you must aim."
 script = ExtResource("1_mounti")
-
-[node name="Point" parent="." instance=ExtResource("2_intera")]
-kind = "bolts"
 
 [node name="Bolts" type="Node3D" parent="."]
 
-[node name="Bolt1" type="MeshInstance3D" parent="Bolts"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.02)
-mesh = SubResource("Mesh_bolt")
+[node name="Bolt1" parent="Bolts" instance=ExtResource("2_bolt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
 
-[node name="Bolt2" type="MeshInstance3D" parent="Bolts"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.02)
-mesh = SubResource("Mesh_bolt")
+[node name="Bolt2" parent="Bolts" instance=ExtResource("2_bolt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
 
-[node name="Bolt3" type="MeshInstance3D" parent="Bolts"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.02)
-mesh = SubResource("Mesh_bolt")
+[node name="Bolt3" parent="Bolts" instance=ExtResource("2_bolt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
 
-[node name="Bolt4" type="MeshInstance3D" parent="Bolts"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.02)
-mesh = SubResource("Mesh_bolt")
+[node name="Bolt4" parent="Bolts" instance=ExtResource("2_bolt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
 
 [node name="RatchetSound" type="AudioStreamPlayer3D" parent="."]
 script = ExtResource("snd_3")
@@ -55,6 +36,7 @@ unit_size = 4.0
 max_distance = 45.0
 
 [node name="BoltSound" type="AudioStreamPlayer3D" parent="."]
+editor_description = "Each bolt clinks as it comes out."
 stream = ExtResource("snd_7")
 unit_size = 5.0
 max_distance = 45.0

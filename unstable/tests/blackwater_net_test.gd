@@ -3,7 +3,7 @@ extends SceneTree
 ## Run the host first:
 ##   godot --headless --path . -s res://tests/blackwater_net_test.gd -- --role=host
 ##   godot --headless --path . -s res://tests/blackwater_net_test.gd -- --role=client
-## The client unbolts the VFD module with its wrench, takes the hoist pendant
+## The client unbolts the VFD module with its wrench, bolt by bolt, takes the hoist pendant
 ## and drives the carriage, then lets go. The host drops the module to damage
 ## it. Each side prints what it sees so the two views can be compared
 ## (footstep counts may differ by one: they come from sampled positions).
@@ -50,9 +50,12 @@ func _process(delta: float) -> bool:
 		if _once("go_vfd", 4.0):
 			me.global_position = Vector3(-13.5, 0.05, -14.0)
 			me.rotation = Vector3(0, PI / 2.0, 0)
-		if _once("wrench", 4.5):
-			m.send("hold", "wrench", "ControlRoom/VfdMounting/Point", Vector3(-1, 0, 0))
-			print("[client] wrenching the VFD bolts")
+		# One bolt at a time (1 s each), like a player moving the wrench along.
+		for i in 4:
+			if _once("wrench%d" % i, 4.5 + i * 1.1):
+				m.send("hold", "wrench", "ControlRoom/VfdMounting/Bolts/Bolt%d/Point" % (i + 1), Vector3(-1, 0, 0))
+				if i == 0:
+					print("[client] wrenching the VFD bolts")
 		if _once("go_pendant", 9.0):
 			m.send("hold", "")
 			# Up in the hoist booth, at the console.

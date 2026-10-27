@@ -2,10 +2,11 @@
 
 _Last updated 2026-10-25 (see `git log` on `main` for the latest change)._
 
-**Pick up here:** labels trimmed so it plays like a game (2026-10-26). Next, agreed with the owner: rework the bolts.
-Each bolt becomes its own object you unscrew and that then disappears (later: an unscrew animation per bolt), instead
-of one 0-100% progress per Mounting. Performance was checked with the owner first: ~24 bolts, negligible; avoid bolts
-that stay loose physics bodies forever. Then the owner playtests (sound, footsteps, door, labels).
+**Pick up here:** bolts are individual (2026-10-26): each one is aimed at and unscrewed on its own (bolt_time each),
+then disappears; one wrench per bolt, so two crew work two bolts in parallel; keep LMB held and slide onto the next
+bolt. Next: the owner playtests (sound, footsteps, door, labels, bolts). Check by hand what tests can't: sweeping onto
+the next bolt with LMB held (reads the real mouse), and whether the sensors' small bolts (aim radius 0.07 m) are too
+fiddly. Later: a per-bolt unscrew animation in `Bolt` (keep it visual, no loose physics bolts).
 
 ## Where things stand
 Two playable greybox missions (the main menu's Mission picker; details in `README.md`):
@@ -28,7 +29,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 128 checks.
+- `tests/blackwater_test.gd`: 129 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).

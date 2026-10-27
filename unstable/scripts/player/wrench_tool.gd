@@ -1,9 +1,10 @@
 class_name WrenchTool
 extends CrewTool
-## Adjustable wrench. Hold LMB on a Mounting's bolts to undo them (stay on
-## them: look away and you stop). Hold LMB on a valve wheel to crank it shut,
-## RMB to crank it open. Two wrenches on the same bolts work twice as fast.
-## A tremor knocks the wrench off the bolts.
+## Adjustable wrench. Hold LMB on a bolt to undo it (stay on it: look away
+## and you stop). Keep LMB held and move onto the next bolt: it picks up
+## without a fresh click. One wrench per bolt, so two crew on two bolts work
+## in parallel. Hold LMB on a valve wheel to crank it shut, RMB to crank it
+## open. A tremor knocks the wrench off.
 
 ## Owner: the point we're working on while the button is held.
 var _target: InteractPoint = null
@@ -15,8 +16,8 @@ var _dir := 0.0
 func primary(target: InteractPoint) -> void:
 	if not handles_point(target):
 		return
-	var m := target.get_parent() as Mounting
-	if m and m.released:
+	var b := target.get_parent() as Bolt
+	if b and (b.is_out() or b.mounting.released):
 		return
 	_target = target
 	crew.start_hold("primary", "wrench", target, -1.0)
@@ -30,11 +31,10 @@ func secondary(target: InteractPoint) -> void:
 
 
 func prompt(target: InteractPoint) -> String:
-	var m := target.get_parent() as Mounting
-	if m:
-		var item := m.item.display_name if m.item else "it"
-		return "%s · hold LMB to unbolt %s (%d%%) · two wrenches = twice as fast" % [
-			m.display_name, item, roundi(m.progress * 100.0)]
+	var b := target.get_parent() as Bolt
+	if b:
+		return "%s · hold LMB to unscrew this one (%d of %d left)" % [
+			b.mounting.display_name, b.mounting.bolts_left(), b.mounting.bolts.size()]
 	var v := target.get_parent() as Valve
 	if v:
 		var drives := " (drives %s)" % v.feeds if v.feeds != "" else ""
@@ -51,13 +51,18 @@ func hold_kinds() -> PackedStringArray:
 
 
 func _process(_delta: float) -> void:
-	# Owner: the wrench only works while you keep it on the bolts.
-	if _target and crew.is_multiplayer_authority():
+	if not crew.is_multiplayer_authority():
+		return
+	# Owner: the wrench only works while you keep it on the bolt.
+	if _target:
 		if not crew.is_holding_button():
 			_target = null
 		elif crew.aim_target != _target:
 			_target = null
 			crew.cancel_hold()
+	# LMB still down and the crosshair on another bolt: carry on with it.
+	if _target == null and crew.current_tool() == self and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED 			and Input.is_action_pressed("tool_primary") and crew.aim_target is InteractPoint 			and crew.aim_target.get_parent() is Bolt:
+		primary(crew.aim_target)
 
 
 func host_start(path: String, v: Vector3, _f: float) -> void:
@@ -76,9 +81,9 @@ func _physics_process(delta: float) -> void:
 		_end("Too far away")
 		return
 	var owner_node := _point.get_parent()
-	if owner_node is Mounting:
-		if not owner_node.work(delta):
-			_end("" if owner_node.released else "The wrench slipped off the bolts!")
+	if owner_node is Bolt:
+		if not owner_node.mounting.work(owner_node, delta):
+			_end("" if owner_node.is_out() or owner_node.mounting.released else "The wrench slipped off the bolt!")
 	elif owner_node is Valve:
 		owner_node.crank(_dir, delta)
 

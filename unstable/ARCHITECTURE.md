@@ -84,13 +84,17 @@ How the code is organised, and the decisions behind it that should hold. Level l
     acceleration exceeds `deck_friction × g`, or when the hoist or hands lift it. Loose cargo slides with kinetic
     friction and re-sticks once settled. Only bodies touching the deck's top, centred over it, count as cargo
     (`Trolley._resting_on_deck`): cargo that fell off and got rolled onto is never glued back on.
-- **Wrench** (`wrench_tool.gd`) works `Mounting`s (unbolting, faster with two people, slips in tremors) and cranks valves.
+- **Wrench** (`wrench_tool.gd`) unscrews a `Mounting`'s bolts one at a time and cranks valves. Each `Bolt`
+  (`bolt.tscn`, under Mounting/Bolts) is its own aim target with its own progress; one wrench per bolt, so two people
+  on two bolts work in parallel; a tremor knocks the wrench off and undoes part of that bolt. The Mounting replicates
+  every bolt's progress and frees its item when the last one is out. A bolt only turns and backs out, then hides: the
+  stand-in for a per-bolt unscrew animation, which should stay visual (no loose physics bolts left lying around).
 
 ## Sound
 - **Decision:** every sound is driven by replicated state, on every peer, the same way the visuals are. Nothing is sent
   as an RPC. Impacts use a replicated counter (`Prop.bumps` + `bump_strength`; the `ImpactSound` / `DamageSound`
   children play when it changes). Machines and hazards derive their sound from state they already replicate
-  (hoist `vx`/`input`/`tension`, mounting `progress`, valve `opening`, pipe `ruptured`, corridor `stress`, `shake`).
+  (hoist `vx`/`input`/`tension`, each bolt's `progress`, valve `opening`, pipe `ruptured`, corridor `stress`, `shake`).
 - `LoopSound` (`scripts/audio/loop_sound.gd`) is a looping 3D player whose loudness and pitch follow a 0..1 `level`
   set by its owner each frame (or `constant_level` for room tone). Sound nodes live in the scenes, tuned in the Inspector.
 - `Footsteps` (`scripts/audio/footsteps.gd`, on each crew member) steps from how far the body moved, not from input:

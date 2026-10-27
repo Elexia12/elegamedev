@@ -7,11 +7,11 @@ extends Area3D
 ## (a point can override both itself, like LiftingEye). Physical objects need
 ## no InteractPoint: you grab them, winch them or blast them directly.
 
-## Kinds that get a coloured ring so you can spot them.
+## Kinds that get a coloured ring so you can spot them. Bolts don't: the bolt
+## heads themselves are what you aim at.
 const MARKER_COLORS := {
 	"cable": Color(1.0, 0.8, 0.1),
 	"eye": Color(1.0, 0.55, 0.1),
-	"bolts": Color(1.0, 0.4, 0.15),
 }
 
 @export_enum("cable", "valve", "lever", "pendant", "hook", "eye", "bolts", "ignition", "handle") var kind := "valve"

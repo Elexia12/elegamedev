@@ -867,9 +867,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, -1.9, 4)
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 14, -2.38, 4)
 item = NodePath("../PumpMotor")
 display_name = "Motor hold-down bolts"
-unbolt_time = 6
+bolt_time = 1.5
 bolt_spread = Vector2(0.6, 0.42)
-point_radius = 0.75
+bolt_aim_radius = 0.15
 
 [node name="Trolley" parent="PumpHall" instance=ExtResource("24_trolle")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14, 0.45, -8.5)
@@ -891,9 +891,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 1.1, -14)
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.75, 1.1, -14)
 item = NodePath("../VfdModule")
 display_name = "Cabinet bolts"
-unbolt_time = 4
+bolt_time = 1
 bolt_spread = Vector2(0.33, 0.24)
-point_radius = 0.5
+bolt_aim_radius = 0.12
 
 [node name="HallDoor" parent="ControlRoom" instance=ExtResource("26_swing_")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3, 0, -12.7)
@@ -976,9 +976,9 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, -2, 9.85)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, -2, 9.85)
 item = NodePath("../Transmitter1")
 display_name = "Sensor clamp"
-unbolt_time = 1.5
+bolt_time = 0.4
 bolt_spread = Vector2(0.08, 0.12)
-point_radius = 0.35
+bolt_aim_radius = 0.07
 
 [node name="Transmitter2" parent="Pit" instance=ExtResource("23_pressu")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.85, -2, 2)
@@ -987,9 +987,9 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.85, -2, 2)
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.85, -2, 2)
 item = NodePath("../Transmitter2")
 display_name = "Sensor clamp"
-unbolt_time = 1.5
+bolt_time = 0.4
 bolt_spread = Vector2(0.08, 0.12)
-point_radius = 0.35
+bolt_aim_radius = 0.07
 
 [node name="Transmitter3" parent="Pit" instance=ExtResource("23_pressu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -2, -5.35)
@@ -998,9 +998,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -2, -5.35)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -2, -5.35)
 item = NodePath("../Transmitter3")
 display_name = "Sensor clamp"
-unbolt_time = 1.5
+bolt_time = 0.4
 bolt_spread = Vector2(0.08, 0.12)
-point_radius = 0.35
+bolt_aim_radius = 0.07
 
 [node name="Transmitter4" parent="Pit" instance=ExtResource("23_pressu")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13, -2.2, 9.85)
@@ -1009,9 +1009,9 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13, -2.2, 9.85)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13, -2.2, 9.85)
 item = NodePath("../Transmitter4")
 display_name = "Sensor clamp"
-unbolt_time = 1.5
+bolt_time = 0.4
 bolt_spread = Vector2(0.08, 0.12)
-point_radius = 0.35
+bolt_aim_radius = 0.07
 
 [node name="Tunnel" type="Node3D" parent="."]
 editor_description = "F: the service tunnel, the hard way out once the corridor is gone. From the pit's east doorway: a tight annex, a narrow passage that floods with the pit, then a 17° ramp up to the bay (one pusher can't get the loaded trolley up it). Debris crates block the passage: drag them aside."
