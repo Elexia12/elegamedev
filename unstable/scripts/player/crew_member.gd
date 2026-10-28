@@ -16,7 +16,8 @@ extends CharacterBody3D
 ## you hold a machine's controls (group "machines"), your movement keys drive
 ## the machine instead of your legs. You also take hits: knock() shoves and
 ## stuns you (falling rubble, a snapped cable, a swinging motor), and tremors
-## and water jets push you around.
+## and water jets push you around. A hard enough hit makes you let go of
+## everything (lose_grip_momentum).
 ##
 ## The owning peer moves this body (client-authoritative movement). Anything
 ## that changes the facility goes to the host through Mission.send().
@@ -31,6 +32,11 @@ const AIM_REACH := 6.0
 @export var water_slow := 0.55
 ## Camera shake (radians) at full tremor strength.
 @export var max_shake := 0.05
+## A hit carrying this much momentum (kg·m/s, mass × speed) knocks everything
+## out of your hands: what you carry, the wrench off its bolt, the hoist
+## controls. 60 kg of rubble falling from 1.3 m or more does it; a crate a
+## teammate throws at you (~200) only shoves you.
+@export var lose_grip_momentum := 300.0
 
 ## Index of the selected tool (replicated).
 var tool := 0
@@ -130,9 +136,26 @@ func helpless() -> bool:
 	return vitals.knocked or _stun > 0.0
 
 
-## Host: something hit this crew member. Their own machine applies it.
-func knock(impulse: Vector3, stun: float) -> void:
+## Host: something hit this crew member. Their own machine applies it. A hit
+## carrying `momentum` (kg·m/s) of lose_grip_momentum or more also knocks
+## everything out of their hands.
+func knock(impulse: Vector3, stun: float, momentum := 0.0) -> void:
 	_receive_knock.rpc_id(get_multiplayer_authority(), impulse, stun)
+	if momentum >= lose_grip_momentum:
+		_lose_grip()
+
+
+## Host: a hard hit. What you carry drops, the wrench comes off the bolt, your
+## hands come off the hoist controls. Your machine hears about it like any
+## other dropped hold, and you start again once you're back on your feet.
+func _lose_grip() -> void:
+	var id := get_multiplayer_authority()
+	set_hold("", "", Vector3.ZERO, 0.0)
+	mission.incident_log.release_grab(id, "")
+	mission.incident_log.end_hold(id, "")
+	for m in mission.machines():
+		if m.operator_id() == id:
+			m.release(self)
 
 
 @rpc("any_peer", "call_local", "reliable")

@@ -1,25 +1,23 @@
 # UNSTABLE — progress
 
-_Last updated 2026-10-26 (see `git log` on `main` for the latest change)._
+_Last updated 2026-10-27 (see `git log` on `main` for the latest change)._
 
-**Pick up here (next session):** two debris rules the owner asked for (2026-10-26), see "Next steps" 1. Check how it
-behaves first, then build:
-1. **Debris interrupts what you're doing.** Rubble (or any loose prop) hitting a crew member hard enough should knock
-   them off the hoist controls and off a bolt. Today it doesn't: `Prop._on_body_entered` calls `CrewMember.knock()`,
-   which only shoves and stuns; holds and the hoist are only dropped on a full knockout (`knocked()`, from `Vitals`),
-   see `crew_member.gd` (~line 350) and `overhead_hoist.gd` `_simulate`. Likely fix: a hit above a threshold ends the
-   victim's hold (wrench, grab) and releases the hoist pendant, through the existing host-side paths.
-2. **Debris damages valuables.** Rubble landing on salvage with enough force should cost it value. Today a loose
-   valuable loses condition from its own change of velocity on contact (`Prop._check_impact`: dv over
-   `damage_threshold`, times `fragility`), so a hard hit may already count. A bolted (dormant, frozen) item can't, and a
-   light knock may not register. Verify with a test (drop the 60 kg rubble onto the VFD module, loose and still bolted),
-   then decide: probably damage from the impact the debris delivers (its momentum), not only the victim's dv.
+**Pick up here (next session):** the owner plays the debris rules (below) and says how they feel. Then "Next steps".
 
-Done today (2026-10-26), from the owner's playtest: the motor's and sensors' bolts sit on their surfaces like the
-VFD's; throwing while looking down no longer flings you after the item; no countdown on screen (the station coming
-apart is the clock). The owner checked in play: sweeping onto the next bolt with LMB held works, and the sensors'
-small bolts are easy enough to hit. Later: a per-bolt unscrew animation in `Bolt` (keep it visual, no loose physics
-bolts).
+Done 2026-10-27, the owner's debris rules:
+- **A hard hit makes you let go.** Rubble (any prop) hitting a crew member with 300 kg·m/s or more
+  (`CrewMember.lose_grip_momentum`: 60 kg falling from more than ~1.3 m; a thrown crate is ~200) drops what they carry,
+  knocks the wrench off the bolt (the bolt keeps its progress) and takes them off the hoist controls. A lighter knock
+  still only shoves and stuns. A dazed player's wrench doesn't pick the next bolt back up while LMB stays held.
+- **Debris crushes loose salvage.** `Prop.take_hit`: a "debris" prop striking salvage costs condition from its closing
+  speed (scaled down when the debris is lighter). Before this, rubble on a 3 kg sensor cost ~2% (the sensor's own jolt
+  is small); now ~26%. Owner's call: **bolted salvage takes no debris damage**, but water still damages it.
+- Not changed: a hard hit doesn't knock you off the trolley handle (the owner didn't ask; ask if wanted).
+
+Earlier (2026-10-26), from the owner's playtest: the motor's and sensors' bolts sit on their surfaces like the VFD's;
+throwing while looking down no longer flings you after the item; no countdown on screen. The owner checked in play:
+sweeping onto the next bolt with LMB held works, and the sensors' small bolts are easy enough to hit. Later: a per-bolt
+unscrew animation in `Bolt` (keep it visual, no loose physics bolts).
 
 ## Where things stand
 Two playable greybox missions (the main menu's Mission picker; details in `README.md`):
@@ -42,7 +40,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 131 checks.
+- `tests/blackwater_test.gd`: 140 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
@@ -78,9 +76,9 @@ Tests, all passing on `main`:
 - Sounds were chosen by ear on the listening page, not yet in play. Volume cuts were judged there, not in the game's mix.
 
 ## Next steps (owner's call on order)
-1. **Debris (asked for 2026-10-26, next session).** Falling debris should interrupt interactions (the hoist controls,
-   unscrewing a bolt) when it hits you, and hitting a valuable with enough force should reduce its value. Details and
-   what exists today: "Pick up here" above.
+1. **Debris feel (built 2026-10-27).** The owner plays it: is 300 kg·m/s the right hit to make you let go, and is the
+   crush damage on salvage too much or too little? Tuning: `lose_grip_momentum` on the crew, `fragility` /
+   `damage_threshold` on each salvage.
 2. **Sound tweaking.** Every slot picked by ear on the listening page; `chain_loop` and `deck_groan` came from
    Freesound (CC0). Left: the owner listens in play and asks for changes. How to change one:
    - edit its source in `tools/build_sfx.py` (or drop a `.wav` with the slot's name into `audio/sfx/`), then rebuild:

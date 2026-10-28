@@ -60,8 +60,9 @@ func _process(_delta: float) -> void:
 		elif crew.aim_target != _target:
 			_target = null
 			crew.cancel_hold()
-	# LMB still down and the crosshair on another bolt: carry on with it.
-	if _target == null and crew.current_tool() == self and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED 			and Input.is_action_pressed("tool_primary") and crew.aim_target is InteractPoint 			and crew.aim_target.get_parent() is Bolt:
+	# LMB still down and the crosshair on another bolt: carry on with it
+	# (not while dazed: a hit knocked it off, so you have to find it again).
+	if _target == null and not crew.helpless() and crew.current_tool() == self and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED 			and Input.is_action_pressed("tool_primary") and crew.aim_target is InteractPoint 			and crew.aim_target.get_parent() is Bolt:
 		primary(crew.aim_target)
 
 

@@ -46,6 +46,13 @@ How the code is organised, and the decisions behind it that should hold. Level l
   It costs `(impact − damage_threshold) × fragility` percent.
 - Every impact is passed to whatever was hit (`take_hit`): that's how the motor ruptures a `PipeRun` or stresses a
   `BridgeSlab`/`DamagedCorridor`.
+- Debris (`role` "debris") crushes loose salvage it strikes: `Prop.take_hit` charges the debris's closing speed, scaled
+  by debris mass / salvage mass when the debris is lighter. The salvage's own jolt can't see a crush (the floor stops it,
+  and 60 kg barely slows on a 3 kg sensor). Both reports of one blow count once (`_damage` charges only what's harder
+  than the last 0.25 s). Bolted (dormant) salvage is skipped; water still damages it.
+- A prop hitting a crew member passes its momentum to `CrewMember.knock()`. At `lose_grip_momentum` (300 kg·m/s) or
+  more, the host ends their grab and tool hold and releases any machine they operate, through the usual "release" /
+  "hold_ended" events.
 - A `DepositZone` secures salvage exactly once (`lock_secured`: frozen, moved onto the truck, value locked).
 
 ## Physics rules learned the hard way

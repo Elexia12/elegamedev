@@ -135,6 +135,32 @@ func _initialize() -> void:
 			_check((_n("Pit/Transmitter1Mounting") as Mounting).released, "sensor clamps come off quickly (4 small bolts, 0.4 s each)")
 			_req("hold", "")],
 
+		# --- Debris: a hard hit knocks the wrench off; it crushes loose salvage ------------
+		[0.1, func() -> void:
+			_place(p, Vector3(16.7, -2.95, 2.0), -PI / 2.0, 0.0)
+			_aim_at(p, _n("Pit/Transmitter2Mounting/Bolts/Bolt1").global_position)
+			_req("hold", "wrench", "Pit/Transmitter2Mounting/Bolts/Bolt1/Point", Vector3(-1, 0, 0))],
+		[0.15, func() -> void:
+			_check((p.tools[0] as WrenchTool)._point != null, "(the wrench is on a sensor bolt)")
+			_drop_rubble(p.global_position + Vector3.UP * 2.07, 7.0)],
+		[0.5, func() -> void:
+			var b := (_n("Pit/Transmitter2Mounting") as Mounting).bolts[0]
+			_check((p.tools[0] as WrenchTool)._point == null and not b.is_out(), "rubble falling on you knocks the wrench off the bolt (%d%% undone)" % roundi(b.progress * 100.0))
+			_check(not p.knocked(), "without knocking you out")
+			var t2 := _n("Pit/Transmitter2") as Prop
+			mark_steps = t2.hits
+			t2.take_hit(_n("Rubble/Rubble1") as Prop, 60.0 * 8.0)
+			_check(t2.hits == mark_steps, "debris striking salvage that's still bolted in does no damage")
+			var t1 := _n("Pit/Transmitter1") as Prop
+			mark_steps = t1.hits
+			mark_f = t1.condition
+			# (It lies at the foot of the pit wall: drop the rubble clear of the wall.)
+			_drop_rubble(t1.global_position + Vector3(0, 0.55, -0.35), 6.0)],
+		[0.6, func() -> void:
+			var t1 := _n("Pit/Transmitter1") as Prop
+			_check(t1.hits > mark_steps and t1.condition < mark_f - 10.0, "rubble landing on a loose sensor crushes it (%d%% → %d%%)" % [roundi(mark_f), roundi(t1.condition)])
+			_stow_rubble()],
+
 		# --- Inlet valve: crank it with the wrench -------------------------------------
 		[0.1, func() -> void:
 			_place(p, Vector3(4.0, -2.95, 8.6), PI, -0.4)
@@ -623,6 +649,33 @@ func _initialize() -> void:
 			p.bot_input = null
 			_check(mark_f < 6.0 and not p.knocked(), "throwing while walking and looking down doesn't fling you after it (peak %.1f m/s)" % mark_f)],
 
+		# --- Debris: a hard hit knocks things out of your hands ------------------------------
+		[0.2, func() -> void:
+			_place(p, Vector3(-8.0, 0.05, -26.0), 0.0, -1.0)
+			var jack := _n("Bay/SupportJack2") as Prop
+			jack.global_transform = Transform3D(Basis(), p.global_position + Vector3(0, 0.6, -0.9))
+			jack.linear_velocity = Vector3.ZERO
+			jack.angular_velocity = Vector3.ZERO
+			_req("hold", "grab", "Bay/SupportJack2", Vector3.ZERO, 1.4)
+			p.hands.holding = jack],
+		[0.8, func() -> void:
+			_drop_rubble(p.global_position + Vector3.UP * 2.07, 3.2)],
+		[0.6, func() -> void:
+			var jack := _n("Bay/SupportJack2") as Prop
+			_check(p.hands._prop == jack and p.hands.holding == jack, "a light knock from debris shoves you, but you keep hold of what you carry")
+			_drop_rubble(p.global_position + Vector3.UP * 2.07, 7.0)],
+		[0.6, func() -> void:
+			_check(p.hands._prop == null and p.hands.holding == null, "a heavy one knocks it out of your hands")
+			_stow_rubble()
+			_place(p, Vector3(14.6, 3.65, -15.0), PI / 2.0, -0.35)
+			_req("use", HOIST + "/Pendant/Point")],
+		[0.2, func() -> void:
+			_check(_hoist().operator == 1, "(on the hoist controls again)")
+			_drop_rubble(p.global_position + Vector3.UP * 2.07, 7.0)],
+		[0.6, func() -> void:
+			_check(_hoist().operator == 0 and p.operated_machine() == null, "and off the hoist controls")
+			_stow_rubble()],
+
 		# --- Station failure ---------------------------------------------------------------
 		[0.2, func() -> void:
 			mark_f = (_n("Water/StationFlood") as FloodZone).level
@@ -717,6 +770,29 @@ func _aim_at(c: CrewMember, at: Vector3) -> void:
 	var d := at - c.head.global_position
 	c.rotation.y = atan2(-d.x, -d.z)
 	c.head.rotation.x = atan2(d.y, Vector2(d.x, d.z).length())
+
+
+## Loose a chunk of ceiling rubble just above `at`, falling at `speed` m/s.
+func _drop_rubble(at: Vector3, speed: float) -> void:
+	var r := _n("Rubble/Rubble1") as Prop
+	r.wake()
+	r.global_transform = Transform3D(Basis(), at)
+	r.linear_velocity = Vector3.DOWN * speed
+	r.angular_velocity = Vector3.ZERO
+	r._hit_cooldown = 0.0
+	# Already falling: the jump from rest isn't an impact.
+	r._last_velocity = r.linear_velocity
+	r._velocity_history.fill(r.linear_velocity)
+
+
+## Put the test's rubble back up in the ceiling, dormant.
+func _stow_rubble() -> void:
+	var r := _n("Rubble/Rubble1") as Prop
+	r.linear_velocity = Vector3.ZERO
+	r.angular_velocity = Vector3.ZERO
+	r.transform = r._home
+	r.dormant = true
+	r.freeze = true
 
 
 ## If this crew member's wrench is idle, put it on the next bolt nobody has.

@@ -10,7 +10,8 @@ extends RigidBody3D
 ## Hard impacts cost condition: (impact speed − damage_threshold) × fragility
 ## percent, so a gently lowered motor keeps its value and a slammed one
 ## doesn't. Every impact is also passed on to whatever it hit (take_hit), so a
-## swinging motor can rupture a pipe or crack a damaged floor.
+## swinging motor can rupture a pipe or crack a damaged floor, and falling
+## debris crushes the loose salvage it lands on.
 
 @export var display_name := "Crate"
 @export var value := 0
@@ -61,6 +62,10 @@ var _net_rot := Quaternion.IDENTITY
 var _has_net := false
 var _hit_cooldown := 0.0
 var _impact_cooldown := 0.0
+## The hardest impact (m/s) charged to condition in the last moment, and how
+## much longer that moment lasts (see _damage).
+var _charged_dv := 0.0
+var _damage_window := 0.0
 ## Secured for good (handed over at a deposit zone): never moves again.
 var _locked := false
 var _shown_hits := 0
@@ -150,7 +155,7 @@ func _on_body_entered(body: Node) -> void:
 		var away: Vector3 = (body.global_position - global_position) * Vector3(1, 0, 1)
 		var push := (_last_velocity.normalized() + away.normalized()).normalized()
 		var energy := mass * speed
-		body.knock(push * minf(energy / 60.0, 10.0) + Vector3.UP * 2.5, clampf(energy / 450.0, 0.3, 3.0))
+		body.knock(push * minf(energy / 60.0, 10.0) + Vector3.UP * 2.5, clampf(energy / 450.0, 0.3, 3.0), energy)
 
 
 func _physics_process(delta: float) -> void:
@@ -158,6 +163,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_hit_cooldown -= delta
 	_impact_cooldown -= delta
+	_damage_window -= delta
 	if global_position.y < -20.0:
 		transform = _home
 		linear_velocity = Vector3.ZERO
@@ -198,9 +204,36 @@ func _check_impact() -> void:
 	for b in get_colliding_bodies():
 		if b.has_method("take_hit"):
 			b.take_hit(self, dv * mass)
+	_damage(dv)
+
+
+## Host: debris struck this. Salvage takes the blow the debris delivered: how
+## fast it came in, scaled down when the debris is lighter than this. So rubble
+## landing on a sensor that lies on the floor crushes it, though the floor stops
+## the sensor moving (its own jolt is small) and 60 kg barely slows on 3 kg; a
+## crate dropped on the 450 kg motor hardly marks it. Bolted salvage (still
+## dormant) is safe in its mounting.
+func take_hit(by: Prop, _impulse: float) -> void:
+	if by.role != "debris" or dormant or freeze:
+		return
+	var closing := (by._velocity_history[0] - _velocity_history[0]).length()
+	_damage(closing * minf(1.0, by.mass / mass))
+
+
+## Host: cost condition for an impact as hard as `dv` (m/s). One blow can be
+## reported twice (this item's own jolt, and the debris that struck it): within
+## a short window, only the part harder than what was already charged counts.
+func _damage(dv: float) -> void:
 	if fragility <= 0.0 or _locked or value <= 0:
 		return
-	var loss := minf(condition, maxf(0.0, dv - damage_threshold) * fragility)
+	var charged := damage_threshold
+	if _damage_window > 0.0:
+		charged = maxf(charged, _charged_dv)
+	if dv <= charged:
+		return
+	_charged_dv = dv
+	_damage_window = 0.25
+	var loss := minf(condition, (dv - charged) * fragility)
 	if loss < 0.5:
 		return
 	condition -= loss
