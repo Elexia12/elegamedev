@@ -2,7 +2,24 @@
 
 _Last updated 2026-10-27 (see `git log` on `main` for the latest change)._
 
-**Pick up here (next session):** the owner plays the debris rules (below) and says how they feel. Then "Next steps".
+**Pick up here (next session):** a hard hit should also knock you off the trolley handle (the owner asked, 2026-10-27).
+Work on a branch, then fast-forward `main`.
+- Where: `CrewMember._lose_grip()` (`scripts/player/crew_member.gd`, host side, called from `knock()` when the hit's
+  momentum ≥ `lose_grip_momentum`). It already drops grab and tool holds and releases machines. Add: remove this crew
+  member from any trolley they push. Pushers are a host-side list of peer ids, `Trolley.pushers`
+  (`scripts/facility/trolley.gd`; replicated in `net_get`). `Trolley.use()` toggles your id in or out, and
+  `_push()` drops knocked-out pushers the same way. Find the trolley with `CrewMember.pushing()` (group "pushables").
+  Probably add a small host method on `Trolley` (e.g. `release_pusher(crew)`) rather than calling `use()`, which toggles.
+- Watch: while pushing, `CrewMember._tether_to()` holds you behind the handle and cancels sideways velocity. Once you're
+  off the list the shove should apply normally on your machine. Check the knock still moves you.
+- Test: add to the "Debris: a hard hit knocks things out of your hands" section of `tests/blackwater_test.gd`. Take the
+  handle (`_req("use", "PumpHall/Trolley")`, as in the tunnel section), then `_drop_rubble(p.global_position +
+  Vector3.UP * 2.07, 7.0)`, check `p.pushing() == null`, then `_stow_rubble()`. A light hit (speed 3.2) should keep you
+  on it. Helpers `_drop_rubble` / `_stow_rubble` are at the bottom of the test. `_drop_rubble` presets the rubble's
+  velocity history, because a teleported prop otherwise registers a fake impact and its real hit is lost to the cooldown.
+- Then run all four tests (CLAUDE.md), update README (the "Debris" bullet in "How the run works", and the Tests list),
+  ARCHITECTURE (the `lose_grip_momentum` bullet), this file and the check count in CLAUDE.md.
+- After that, the owner plays the debris rules and says how they feel ("Next steps" 1).
 
 Done 2026-10-27, the owner's debris rules:
 - **A hard hit makes you let go.** Rubble (any prop) hitting a crew member with 300 kg·m/s or more
@@ -12,7 +29,7 @@ Done 2026-10-27, the owner's debris rules:
 - **Debris crushes loose salvage.** `Prop.take_hit`: a "debris" prop striking salvage costs condition from its closing
   speed (scaled down when the debris is lighter). Before this, rubble on a 3 kg sensor cost ~2% (the sensor's own jolt
   is small); now ~26%. Owner's call: **bolted salvage takes no debris damage**, but water still damages it.
-- Not changed: a hard hit doesn't knock you off the trolley handle (the owner didn't ask; ask if wanted).
+- Not yet: a hard hit doesn't knock you off the trolley handle. The owner wants it: "Pick up here".
 
 Earlier (2026-10-26), from the owner's playtest: the motor's and sensors' bolts sit on their surfaces like the VFD's;
 throwing while looking down no longer flings you after the item; no countdown on screen. The owner checked in play:
@@ -76,7 +93,7 @@ Tests, all passing on `main`:
 - Sounds were chosen by ear on the listening page, not yet in play. Volume cuts were judged there, not in the game's mix.
 
 ## Next steps (owner's call on order)
-1. **Debris feel (built 2026-10-27).** The owner plays it: is 300 kg·m/s the right hit to make you let go, and is the
+1. **Debris feel (built 2026-10-27; the trolley handle part is next, see "Pick up here").** The owner plays it: is 300 kg·m/s the right hit to make you let go, and is the
    crush damage on salvage too much or too little? Tuning: `lose_grip_momentum` on the crew, `fragility` /
    `damage_threshold` on each salvage.
 2. **Sound tweaking.** Every slot picked by ear on the listening page; `chain_loop` and `deck_groan` came from
