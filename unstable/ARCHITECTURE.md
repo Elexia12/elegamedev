@@ -105,6 +105,19 @@ How the code is organised, and the decisions behind it that should hold. Level l
     Measured needs with the motor on: idle 0.06, walking 0.15, spin on the spot 0.14, dead stop 0.27, abrupt spin
     reversal 0.33, two pushers up the tunnel ramp up to 0.43. `grip_need` exposes the current value for tests and tuning. Only bodies touching the deck's top, centred over it, count as cargo
     (`Trolley._resting_on_deck`): cargo that fell off and got rolled onto is never glued back on.
+  - **Straps** (`Trolley.strapped`, replicated as mission paths): strapped cargo keeps its joint whatever
+    `_grip_needed`, `_lifted` or `is_upright` say, so a hoist lifting it lifts the trolley too. Only unstrapping,
+    `release_cargo` (a deposit's `lock_secured`) or the body going away frees it. `work_straps` is the ratcheting:
+    `strap_time` of work, added by every StrapTool on it each step, reset when nobody worked it last step.
+    `_fit_straps` (every peer, when `strapped` changes) lays each band over the load: rays around the cross-section at
+    the band's x hit the load's collision shapes, and the upper convex hull from deck edge to deck edge becomes a
+    ribbon `ArrayMesh` on the scene's `Straps/BandA|B` MeshInstance3Ds.
+  - Clients' props are frozen copies, which `cargo()` (overlapping non-frozen bodies) can't see, so the host replicates
+    the load mass (`cargo_mass()` on clients) and `carries()` tests the geometry. This also fixed remote pushers walking
+    at the empty-trolley speed with the motor on.
+- **Straps** (`strap_tool.gd`): hold kind "strap" on a Trolley (aimed at it, its handle's Grip, or anything it
+  `carries()`). Tools can add to a Prop's aim prompt with `CrewTool.prop_prompt` (the trolley's `prompt_for` appends
+  it too, for its Grip zone).
 - **Wrench** (`wrench_tool.gd`) unscrews a `Mounting`'s bolts one at a time and cranks valves. Each `Bolt`
   (`bolt.tscn`, under Mounting/Bolts) is its own aim target with its own progress; one wrench per bolt, so two people
   on two bolts work in parallel; a tremor knocks the wrench off and undoes part of that bolt. The Mounting replicates

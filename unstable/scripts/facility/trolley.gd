@@ -21,8 +21,11 @@ extends Prop
 ## joint, so the two move as one with no contact jitter). Ram it, stop it dead
 ## with two pushers or shove it up a steep ramp, and friction can't hold it
 ## (`deck_friction`): it comes unstuck and slides (`slide_friction`), and
-## sticks again once it settles, unless the slope keeps it going. The hoist or a crew member lifting it unsticks it. The wheels spin and
-## the casters swivel to match (visual, every peer).
+## sticks again once it settles, unless the slope keeps it going. The hoist or
+## a crew member lifting it unsticks it. Strapped down (the STRAPS tool), it
+## never slides: it stays on through rams, ramps and tips, and lifting it
+## lifts the trolley too, until the straps come off. The wheels spin and the
+## casters swivel to match (visual, every peer).
 
 ## A one-step change in the deck's speed this sharp (m/s²) is a crash: it counts
 ## at once instead of smoothed (3 × 0.85 g, what a door ram gives).
@@ -64,7 +67,6 @@ const JOLT := 25.0
 @export var drag := 0.1
 @export var wheel_radius := 0.12
 @export_group("Cargo")
-## Friction coefficient between the deck and cargo.
 ## Static friction between the deck and cargo at rest on it. Above what
 ## normal handling needs (walking, stopping, spinning it on the spot: up to
 ## ~0.33 with the motor on), below a push up the tunnel's 17° ramp (~0.43).
@@ -73,6 +75,12 @@ const JOLT := 25.0
 ## tunnel ramp's slope (tan 17° = 0.31): cargo that breaks loose there slides
 ## down and off. Unstrapped, the motor doesn't survive the tunnel.
 @export var slide_friction := 0.25
+@export_group("Straps")
+## Seconds of ratcheting (STRAPS tool, LMB held) to strap the load down, or to
+## undo the straps. Two crew ratcheting at once take half as long.
+@export var strap_time := 1.0
+## Width of the strap bands (m).
+@export var strap_width := 0.05
 
 ## Peer ids holding the handle (replicated).
 var pushers: Array = []
@@ -96,6 +104,16 @@ var _cargo_point_v := {}
 ## Host: the most grip (friction coefficient) any stuck cargo needed this step,
 ## to compare with deck_friction (tests and tuning).
 var grip_need := 0.0
+## Cargo strapped to the deck: it never slides, and leaves the deck only with
+## the trolley (hoisted, dragged, tipped) until the straps come off (replicated).
+var strapped: Array[Prop] = []
+## Ratcheting toward strapping (or unstrapping) so far (s; replicated: sound).
+var strap_work := 0.0
+## Host: total mass on the deck; clients get it replicated (their props are
+## frozen copies, which cargo() can't see).
+var _load_mass := 0.0
+var _worked_frame := -1
+var _shown_strapped: Array[Prop] = []
 
 @onready var cargo_area: Area3D = $CargoArea
 @onready var deck: CollisionShape3D = $Deck
@@ -104,6 +122,8 @@ var grip_need := 0.0
 @onready var fixed_wheels: Array[Node3D] = [$Wheels/FixedLeft, $Wheels/FixedRight]
 @onready var casters: Array[Node3D] = [$Wheels/CasterLeft, $Wheels/CasterRight]
 @onready var roll_sound: LoopSound = $RollSound
+@onready var straps: Node3D = $Straps
+@onready var strap_sound: LoopSound = $StrapSound
 
 
 func _ready() -> void:
@@ -122,11 +142,45 @@ func cargo() -> Array[RigidBody3D]:
 	return out
 
 
+## Mass on the deck (kg), on every peer.
 func cargo_mass() -> float:
+	if not multiplayer.is_server():
+		return _load_mass
 	var m := 0.0
 	for b in cargo():
 		m += b.mass
 	return m
+
+
+## Is `n` sitting on this deck? (Geometry, so it works on every peer.)
+func carries(n: Node3D) -> bool:
+	var at := to_local(n.global_position)
+	var half := (deck.shape as BoxShape3D).size / 2.0
+	return n != self and absf(at.x) < half.x and absf(at.z) < half.z and at.y > deck.position.y and at.y < 1.6
+
+
+func has_load() -> bool:
+	return cargo_mass() > 0.0
+
+
+## Host: one step of ratcheting (StrapTool). True when it's done: the load is
+## strapped down, or (if it was) the straps came off.
+func work_straps(delta: float) -> bool:
+	_worked_frame = Engine.get_physics_frames()
+	strap_work += delta
+	if strap_work < strap_time:
+		return false
+	strap_work = 0.0
+	if strapped.is_empty():
+		var resting := _resting_on_deck()
+		for b in cargo():
+			if b is Prop and (_joints.has(b) or b in resting) and not _lifted(b):
+				if not _joints.has(b):
+					_stick(b)
+				strapped.append(b)
+	else:
+		strapped.clear()
+	return true
 
 
 ## You push it by the handle, you don't pick it up. On its side, though, you
@@ -175,8 +229,13 @@ func use_prompt(crew: CrewMember) -> String:
 
 
 ## Aiming at the Grip point (the generous aim zone around the thin handle).
+## The tool in hand (the STRAPS) can work on the trolley from here too.
 func prompt_for(crew: CrewMember, _target: Node) -> String:
-	return use_prompt(crew)
+	var use := use_prompt(crew)
+	var tool_line := crew.current_tool().prop_prompt(self)
+	if tool_line == "":
+		return use
+	return tool_line if use == "" else use + "   ·   " + tool_line
 
 
 ## [E]: take the handle, or let go of it.
@@ -201,8 +260,11 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if mission == null or not multiplayer.is_server() or freeze:
 		return
+	if _worked_frame < Engine.get_physics_frames() - 1:
+		strap_work = 0.0
 	_cargo(delta)
-	var total := mass + cargo_mass()
+	_load_mass = cargo_mass()
+	var total := mass + _load_mass
 	_push(delta)
 	_wheels(total)
 
@@ -227,9 +289,13 @@ func _cargo(delta: float) -> void:
 	var bodies := cargo()
 	var upright := is_upright()
 	for b in _joints.keys():
-		if not upright or not is_instance_valid(b) or b.freeze or not b in bodies or _lifted(b):
+		if not is_instance_valid(b) or b.freeze:
 			release_cargo(b)
-	# On its side: nothing rides on the deck, it all falls off.
+		elif b in strapped:
+			continue  # strapped: it goes wherever the trolley goes
+		elif not upright or not b in bodies or _lifted(b):
+			release_cargo(b)
+	# On its side: nothing rides on the deck, it all falls off (but what's strapped).
 	if not upright:
 		return
 	var n := global_basis.y
@@ -238,6 +304,8 @@ func _cargo(delta: float) -> void:
 	var slope_need := Vector3.UP.slide(n).length() / maxf(Vector3.UP.dot(n), 0.01)
 	var resting := _resting_on_deck()
 	for b in bodies:
+		if b in strapped:
+			continue
 		# Held or hoisted: it's in someone's hands, not resting on the deck.
 		if _lifted(b):
 			continue
@@ -343,6 +411,7 @@ func release_cargo(b: Node) -> void:
 	_joints.erase(b)
 	_cargo_last_v.erase(b)
 	_cargo_accel.erase(b)
+	strapped.erase(b)
 	_cargo_point_v.erase(b)
 	if is_instance_valid(j):
 		j.free()
@@ -487,6 +556,10 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	# On its side, the aim prompt says how to right it (after "[E] drag Trolley").
 	note = "" if is_upright() else "then [R] to stand it up"
+	strap_sound.level = 1.0 if strap_work > 0.0 else 0.0
+	if strapped != _shown_strapped:
+		_shown_strapped = strapped.duplicate()
+		_fit_straps()
 	# Wheels spin with the rolling speed; the casters swing to trail the motion.
 	var v := linear_velocity if multiplayer.is_server() else (global_position - _last_pos) / maxf(delta, 0.0001)
 	_last_pos = global_position
@@ -507,10 +580,99 @@ func _process(delta: float) -> void:
 
 
 func net_get() -> Array:
-	return super.net_get() + [pushers, pulls]
+	var paths := PackedStringArray()
+	for b in strapped:
+		if is_instance_valid(b):
+			paths.append(str(mission.get_path_to(b)))
+	return super.net_get() + [pushers, pulls, paths, strap_work, _load_mass]
 
 
 func net_set(s: Array) -> void:
 	super.net_set(s)
-	pushers = s[s.size() - 2]
-	pulls = s[s.size() - 1]
+	var n := s.size()
+	pushers = s[n - 5]
+	pulls = s[n - 4]
+	strapped.clear()
+	for path: String in s[n - 3]:
+		var b := mission.get_node_or_null(path) as Prop
+		if b:
+			strapped.append(b)
+	strap_work = s[n - 2]
+	_load_mass = s[n - 1]
+
+
+## Every peer: lay the two strap bands across the deck over what's strapped
+## down (or hide them). Each runs from one deck edge, tight over the load,
+## to the other: the outline of the load's collision shapes in the band's
+## cross-section (rays all around it), pulled taut (its convex hull).
+func _fit_straps() -> void:
+	straps.visible = not strapped.is_empty()
+	if strapped.is_empty():
+		return
+	# Where the load is, from its meshes (in trolley space).
+	var box := AABB()
+	var first := true
+	var to_here := global_transform.affine_inverse()
+	for b in strapped:
+		if not is_instance_valid(b):
+			continue
+		for mi: MeshInstance3D in b.find_children("*", "MeshInstance3D", true, false):
+			if mi.is_visible_in_tree():
+				var bb := (to_here * mi.global_transform) * mi.get_aabb()
+				box = bb if first else box.merge(bb)
+				first = false
+	var bands := straps.get_children()
+	for i in bands.size():
+		var x := box.get_center().x + box.size.x * (0.3 if i == 0 else -0.3)
+		var band := bands[i] as MeshInstance3D
+		band.position = Vector3(x, 0.0, 0.0)
+		band.mesh = _ribbon(_strap_path(x, box))
+
+
+## The strap's path across the deck at trolley-space `x`, as (z, y) points
+## from one deck edge to the other.
+func _strap_path(x: float, box: AABB) -> PackedVector2Array:
+	var deck_top := deck.position.y + (deck.shape as BoxShape3D).size.y / 2.0 + 0.005
+	var edge := (deck.shape as BoxShape3D).size.z / 2.0
+	var centre := Vector2(box.get_center().z, maxf(box.get_center().y, deck_top + 0.05))
+	var reach := box.size.length() + 0.5
+	var space := get_world_3d().direct_space_state
+	var points: Array[Vector2] = [Vector2(-edge, deck_top), Vector2(edge, deck_top)]
+	for k in 25:
+		# All the way round, from below one side to below the other.
+		var angle := lerpf(-0.6, PI + 0.6, k / 24.0)
+		var out := Vector2(cos(angle), sin(angle))
+		var from := centre + out * reach
+		var q := PhysicsRayQueryParameters3D.create(to_global(Vector3(x, from.y, from.x)), to_global(Vector3(x, centre.y, centre.x)), collision_layer)
+		q.exclude = [get_rid()]
+		var hit := space.intersect_ray(q)
+		if hit.is_empty() or not hit.collider in strapped:
+			continue
+		var at := to_local(hit.position)
+		if at.y > deck_top:
+			points.append(Vector2(at.z, at.y) + out * 0.012)
+	# Pulled taut: the upper convex hull, left edge to right edge.
+	points.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	var hull := PackedVector2Array()
+	for pt in points:
+		while hull.size() >= 2 and (hull[-1] - hull[-2]).cross(pt - hull[-2]) >= 0.0:
+			hull.remove_at(hull.size() - 1)
+		hull.append(pt)
+	return hull
+
+
+## A flat band strap_width wide along `path` (z, y), in the plane x = 0.
+func _ribbon(path: PackedVector2Array) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var w := strap_width / 2.0
+	for i in path.size() - 1:
+		var a := path[i]
+		var b := path[i + 1]
+		var d := (b - a).normalized()
+		var normal := Vector3(0, d.x, -d.y)  # away from the load
+		var corners := [Vector3(-w, a.y, a.x), Vector3(w, a.y, a.x), Vector3(w, b.y, b.x), Vector3(-w, b.y, b.x)]
+		for idx in [0, 1, 2, 0, 2, 3]:
+			st.set_normal(normal)
+			st.add_vertex(corners[idx])
+	return st.commit()

@@ -45,6 +45,12 @@ func surface_prompt() -> String:
 	return ""
 
 
+## Owner: HUD text for what this tool does to the aimed Prop ("" = nothing).
+## Shown after the Prop's own [E] prompt.
+func prop_prompt(_p: Prop) -> String:
+	return ""
+
+
 ## Owner: the player switched to another tool.
 func deselected() -> void:
 	pass

@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://scripts/facility/trolley.gd" id="1_trolle"]
 [ext_resource type="PackedScene" path="res://scenes/components/interact_point.tscn" id="2_intera"]
@@ -6,9 +6,15 @@
 [ext_resource type="AudioStream" path="res://audio/sfx/impact_heavy_metal.tres" id="snd_1"]
 [ext_resource type="AudioStream" uid="uid://lo1hch7n5wcb" path="res://audio/sfx/trolley_roll_loop.wav" id="snd_3"]
 [ext_resource type="Script" path="res://scripts/audio/loop_sound.gd" id="snd_5"]
+[ext_resource type="AudioStream" uid="uid://c0n07oxm4odih" path="res://audio/sfx/ratchet_loop.wav" id="snd_6"]
 
 [sub_resource type="PhysicsMaterial" id="Phys_trolley"]
 friction = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat_strap"]
+cull_mode = 2
+albedo_color = Color(0.12, 0.38, 0.95, 1)
+roughness = 0.8
 
 [sub_resource type="BoxShape3D" id="Shape_deck"]
 size = Vector3(1.8, 0.1, 1.1)
@@ -71,7 +77,7 @@ size = Vector3(0.06, 0.6, 0.06)
 
 [node name="Trolley" type="RigidBody3D"]
 editor_description = "PLATFORM TROLLEY (Trolley), handles like a shopping cart. [E] takes the handle (two crew can push), [E] again lets go. While held it stays rigidly in front of you: walk to push, turn to steer. Fixed wheels at the handle end (FixedAxle), swivel casters at the far end.
-Cargo on the deck is held by friction only (no straps yet): deck_friction holds it through normal handling; a ram or a push up the tunnel ramp breaks it loose, and slide_friction (below the ramp's slope) lets it slide off.
+Cargo on the deck is held by friction unless strapped down (STRAPS tool, strap_time): deck_friction holds it through normal handling; a ram or a push up the tunnel ramp breaks it loose, and slide_friction (below the ramp's slope) lets it slide. Strapped cargo never slides.
 Tuning: push_force / push_torque (what your hands can do), hold_stiffness / turn_stiffness (how rigid the grip is), axle_grip / skid_friction (cornering), rolling_resistance / drag (how far it coasts)."
 collision_layer = 4
 collision_mask = 23
@@ -235,6 +241,29 @@ pitch_low = 0.7
 pitch_high = 1.15
 response = 8.0
 unit_size = 5.0
+max_distance = 45.0
+
+[node name="Straps" type="Node3D" parent="."]
+editor_description = "Ratchet straps (StrapTool): two bands across the deck, each a ribbon pulled tight over whatever is strapped down (Trolley._fit_straps lays it over the load's collision shapes, deck edge to deck edge). Hidden while nothing is strapped."
+visible = false
+
+[node name="BandA" type="MeshInstance3D" parent="Straps"]
+cast_shadow = 0
+material_override = SubResource("Mat_strap")
+
+[node name="BandB" type="MeshInstance3D" parent="Straps"]
+cast_shadow = 0
+material_override = SubResource("Mat_strap")
+
+[node name="StrapSound" type="AudioStreamPlayer3D" parent="."]
+editor_description = "Ratchets while someone straps the load down or undoes the straps."
+script = ExtResource("snd_5")
+stream = ExtResource("snd_6")
+full_db = -8.0
+pitch_low = 0.85
+pitch_high = 0.95
+response = 12.0
+unit_size = 4.0
 max_distance = 45.0
 
 [editable path="LiftingEye"]

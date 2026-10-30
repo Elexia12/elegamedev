@@ -70,6 +70,7 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
 | LMB while holding | Throw it |
 | R while holding | Turn it: free → upright → flat (stand a support jack up) |
 | **Wrench [1]** | Hold LMB on a bolt to unscrew it (stay on it; keep LMB held and move to the next). On a valve wheel: hold LMB to crank it shut, RMB to crank it open |
+| **Straps [2]** | Hold LMB on the trolley or its load for a second to strap the load down; again to undo the straps |
 | Hoist controls (booth) | [E] takes the controls. Then A/D run the carriage along the rail, W raises, S lowers, [E] lets go. Look around freely while you drive |
 | Trolley | [E] takes the handle. Walk to push; turn with the mouse or A/D to steer; [E] lets go |
 | Tab | Salvage manifest (condition, value, where each item is) |
@@ -101,13 +102,18 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
   and slow to stop, and you can't turn faster than it does. If it runs away from you (a heavy load rolling on, going
   over a ledge), holding it back pulls you after it: an empty one your feet can hold, one carrying the motor drags you.
   Let go and it rolls on a few metres, then stays put. The
-  deck holds cargo by friction only (no straps yet). Cargo resting on it *sticks* (static friction, `deck_friction`
+  deck holds unstrapped cargo by friction only. Cargo resting on it *sticks* (static friction, `deck_friction`
   0.36: it's locked to the trolley and they move and turn as one, with no jitter) through walking, stopping and spinning
   it on the spot. A ram, or the shove of pushing it up the tunnel ramp, breaks it loose. Once loose it slides more
   easily (`slide_friction` 0.25) and sticks again when it settles, unless the slope keeps it going. Up the tunnel ramp
   the motor slides back against the handle and rides there. Lifting it (hoist, hands) unsticks it.
   You lose the handle if the trolley gets away from you: it drops off a ledge (or you do), or it tips over. On its side,
   cargo falls off and the trolley can't be pushed: grab it ([E]), then [R] to turn it upright, and it's back on its wheels.
+- **Ratchet straps** (the STRAPS tool, [2]). Hold LMB on the trolley or its load: after a second of ratcheting
+  (`strap_time`; two crew take half as long) everything resting on the deck is strapped down, and blue straps show over
+  it. Strapped cargo never slides: not in a ram, on a ramp, or if the trolley tips. It leaves the deck only with the
+  trolley: a hoist lifting a strapped load lifts the trolley too. Hold LMB on it again for a second to undo the straps
+  (before hoisting the load off, or at the truck: securing it unstraps it).
 - **The damaged corridor.** Its cracked deck spans a void over the pit. It warns by sound, dust and trembling, not text. It holds about
   280 kg: two crew are fine; the trolley with the motor is not. Extend a **support jack** (two in the bay) at the **jack
   point** in the void under it (walk in from the pit), and it holds 800 kg. A big impact on the deck can make the jack slip.
@@ -164,7 +170,7 @@ BlackwaterStation (Mission)
 ├─ Contract (SalvageContract)  the rules: briefing_text, HUD text, manifest, departure banner, results and payout
 ├─ MissionClock           15 min to station failure; instability raises seepage and tremors
 ├─ Tremors                shakes cameras, shoves props, knocks wrenches off bolts, drops Rubble
-├─ IncidentLog, Crew (loadout = Wrench), StateSync, HUD, Environment
+├─ IncidentLog, Crew (loadout = Wrench, Straps), StateSync, HUD, Environment
 ├─ Geometry               CSG greybox: bay, control room, hall + hoist booth and stair, corridor, pit + hall ramp,
 │                         service tunnel (annex, passage, ramp); painted signs (CONTROL ROOM, PUMP HALL, HOIST CONTROL)
 ├─ Water
@@ -176,6 +182,7 @@ BlackwaterStation (Mission)
 │  ├─ PumpMotor           450 kg Prop with a LiftingEye, down in the pit   MotorMounting (bolts, item = PumpMotor)
 │  ├─ Trolley             FixedAxle (fixed wheels, handle end), Grip (aim zone), CargoArea (cargo that sticks),
 │  │                      LiftingEye (flat lug mid-deck: a hoist can lift the trolley)
+│  │                      Straps (BandA/B, shown over a strapped load), StrapSound
 │  └─ WaterMainPipe       PipeRun: ruptures on a heavy hit
 ├─ ControlRoom            VfdModule + VfdMounting, HallDoor (SwingDoor: 1 m, turns about its hinge)
 ├─ DamagedCorridor        Slabs (BridgeSlab ×3, they crumble `crumble` m shorter when they fall), LoadArea, JackPoint
@@ -240,6 +247,8 @@ godot --headless --path . --fixed-fps 60 -s res://tests/smoke_test.gd
 `blackwater_test.gd` plays a whole Blackwater run through `Mission.request()`, then a second run for the hazards. It
 follows the spec's acceptance tests:
 - unbolting (solo vs two wrenches, a tremor knocking the wrench off)
+- ratchet straps: a jolt slides the unstrapped motor; strapped, it doesn't move; the prompt, the ratcheting sound, the
+  visible straps, grabbing it doesn't pull it free, unstrapping
 - debris: a hard hit knocks the wrench off, drops what you carry and takes you off the hoist and the trolley handle
   (a light one doesn't);
   it crushes a loose sensor but not a bolted one

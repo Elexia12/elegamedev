@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/crew_member.gd" id="1_cm"]
 [ext_resource type="Script" path="res://scripts/player/winch_tool.gd" id="2_wt"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/player/hands.gd" id="5_ha"]
 [ext_resource type="Script" path="res://scripts/player/vitals.gd" id="6_vi"]
 [ext_resource type="Script" path="res://scripts/player/wrench_tool.gd" id="7_wr"]
+[ext_resource type="Script" path="res://scripts/player/strap_tool.gd" id="12_st"]
 [ext_resource type="Script" path="res://scripts/audio/footsteps.gd" id="8_fs"]
 [ext_resource type="AudioStream" path="res://audio/sfx/footstep_concrete.tres" id="9_dry"]
 [ext_resource type="AudioStream" path="res://audio/sfx/footstep_wet.tres" id="10_wet"]
@@ -140,6 +141,13 @@ display_name = "WRENCH"
 color = Color(1, 0.55, 0.15, 1)
 model_size = Vector3(0.06, 0.06, 0.36)
 handles = PackedStringArray("bolts", "valve")
+
+[node name="Straps" type="Node" parent="Tools"]
+editor_description = "StrapTool: ratchet straps. Hold LMB on the trolley (or its load) for strap_time to strap the load down; again to undo them. Strapped cargo never slides off."
+script = ExtResource("12_st")
+display_name = "STRAPS"
+color = Color(0.2, 0.45, 1, 1)
+model_size = Vector3(0.14, 0.14, 0.1)
 
 [node name="Hands" type="Node" parent="."]
 editor_description = "E grab / let go, LMB throw, R turn upright/flat. grab_force caps what one person moves: the 300 kg core needs two people (or the winch)."

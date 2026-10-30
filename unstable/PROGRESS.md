@@ -2,17 +2,22 @@
 
 _Last updated 2026-10-29 (see `git log` on `main` for the latest change)._
 
-**Pick up here (next session):** ratchet straps for the trolley ("Next steps" 5), now that unstrapped cargo can slide.
-Nothing is half-built. Also open: the owner plays the debris rules and the trolley fixes and says how they feel.
-- Owner's intent: unstrapped cargo is at risk under rough handling (a ram, the tunnel ramp, bumps), never under
-  normal handling (spinning on the spot must never move it). Strapped cargo doesn't move until unstrapped.
-- Owner's call (2026-10-29): up the tunnel ramp an unstrapped motor slides back against the handle and survives.
-  That's honest physics (the handle is a backstop), and the owner chose to keep it rather than make the shift
-  dangerous or change the handle. So straps matter for rams, bumps, downhill runs and tipping, not strictly the tunnel.
-- Hooks for straps: cargo sticking is `Trolley._joints` (a 6DOF joint per body). A strapped body should keep its joint
-  regardless of `_grip_needed`, and be released only by unstrapping, the trolley tipping (`is_upright`), or a deposit
-  (`lock_secured` calls `release_cargo`). Decide with the owner: how strapping works (a tool, [E] on the deck, a held
-  action like the wrench?), how long it takes, whether the hoist can lift strapped cargo, and how it shows (minimal text).
+**Pick up here (next session):** the owner plays the new trolley work (straps, sliding cargo, the runaway pull,
+righting it, debris) and says how it feels ("Next steps" 1). Nothing is half-built.
+
+Done 2026-10-29, ratchet straps (the owner's design: a tool, 1 s, the hoist can lift strapped cargo, straps visible):
+- The STRAPS tool ([2] in Blackwater, next to the wrench; `strap_tool.gd`). Hold LMB on the trolley, its handle or its
+  load for `Trolley.strap_time` (1 s; two crew halve it): everything resting on the deck is strapped down. Again to undo.
+  The wrench's ratchet loop plays while ratcheting (`StrapSound`).
+- Strapped cargo never slides, stays on if the trolley tips, and a hoist (or hands) moving it moves the trolley with it.
+  "The hoist can lift strapped cargo" was read as lifting the whole trolley+load: **confirm with the owner**; if they
+  meant the hoist frees it from the straps, that's a small change in `Trolley._cargo` (the strapped `continue`).
+- Visible straps: two blue ribbons pulled tight over the load's collision shapes (rays + convex hull), on every peer.
+  Checked in a screenshot: they hug the round motor from deck edge to deck edge.
+- Fixed on the way: clients couldn't see the trolley's load (their props are frozen copies), so remote pushers always
+  walked at the empty-trolley speed. The load mass is replicated now.
+- Not covered by a test: a client seeing straps go on (the net test runs the replication with nothing strapped), and a
+  hoist actually lifting a strapped trolley.
 
 Done 2026-10-29, cargo slides again, balanced (owner's ask): `Trolley._grip_needed` works out the grip each load needs,
 counting slopes and bumps. `deck_friction` 0.36 (static) is above everything normal handling needs, and
@@ -76,7 +81,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 161 checks.
+- `tests/blackwater_test.gd`: 172 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
@@ -137,7 +142,7 @@ Tests, all passing on `main`:
    - corridor tolerance
    - fragility and damage thresholds
    - flood rates
-5. The spec's deferred tool: ratchet straps for the trolley. Also an emergency drain pump.
+5. An emergency drain pump (the spec's other deferred tool; ratchet straps are done).
 6. Low-poly art and a lighting pass.
 
 ## Sources

@@ -791,7 +791,52 @@ func _initialize() -> void:
 		[2.5, func() -> void: p.bot_input = Vector2.ZERO],
 		[1.0, func() -> void:
 			_check(_n("PumpHall/PumpMotor") in (_n("PumpHall/Trolley") as Trolley)._joints, "nor does walking it and stopping dead")
-			_req("use", "PumpHall/Trolley")],
+			_req("use", "PumpHall/Trolley")
+			_trolley_ahead_of(p, true)],
+
+		# --- Ratchet straps ------------------------------------------------------------------
+		[1.5, func() -> void:
+			mark = _motor_on_deck()
+			_jolt_trolley()],
+		[0.6, func() -> void:
+			var slid := _motor_on_deck().distance_to(mark)
+			_check(slid > 0.1, "unstrapped, a sudden jolt slides the motor along the deck (%.2f m)" % slid)
+			_trolley_ahead_of(p, true)],
+		[1.5, func() -> void:
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			p.select_tool(1)
+			_aim_at(p, (_n("PumpHall/PumpMotor") as Node3D).global_position)
+			p._update_aim()
+			_check(p.prompt().contains("hold LMB to strap the load down"), "with the STRAPS, aiming at the load on the trolley offers to strap it down (\"%s\")" % p.prompt())
+			_check(not trolley.straps.visible, "(no straps on it yet)")
+			_req("hold", "strap", "PumpHall/Trolley")],
+		[0.5, func() -> void:
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			_check(trolley.strapped.is_empty() and trolley.strap_work > 0.3 and trolley.strap_sound.playing, "holding LMB ratchets the straps tight (%.1f s in)" % trolley.strap_work)],
+		[0.6, func() -> void:
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			_check(_n("PumpHall/PumpMotor") in trolley.strapped, "after a second the motor is strapped down")
+			var band := trolley.get_node("Straps/BandA") as MeshInstance3D
+			_check(trolley.straps.visible and band.mesh != null and band.mesh.get_aabb().end.y > 1.0, "and the straps show, over the top of the motor")
+			_check((p.tools[1] as StrapTool)._trolley == null, "(the hold ends by itself)")
+			p._update_aim()
+			_check(p.prompt().contains("undo the straps"), "aiming at it again offers to undo them")
+			mark = _motor_on_deck()
+			_jolt_trolley()],
+		[0.6, func() -> void:
+			var moved := _motor_on_deck().distance_to(mark)
+			_check(moved < 0.02 and _n("PumpHall/PumpMotor") in (_n("PumpHall/Trolley") as Trolley)._joints, "strapped, the same jolt doesn't move it (%.3f m)" % moved)
+			_req("hold", "grab", "PumpHall/PumpMotor", Vector3.ZERO, 1.6)],
+		[0.5, func() -> void:
+			_check(_n("PumpHall/PumpMotor") in (_n("PumpHall/Trolley") as Trolley)._joints, "grabbing a strapped load doesn't pull it free of the trolley")
+			_req("hold", "")],
+		[0.2, func() -> void:
+			_aim_at(p, (_n("PumpHall/PumpMotor") as Node3D).global_position)
+			_req("hold", "strap", "PumpHall/Trolley")],
+		[1.2, func() -> void:
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			_check(trolley.strapped.is_empty() and not trolley.straps.visible, "another second of ratcheting undoes the straps")
+			p.select_tool(0)],
 
 		# --- Station failure ---------------------------------------------------------------
 		[0.2, func() -> void:
@@ -862,7 +907,7 @@ func _check_spawn() -> void:
 	m = main.mission()
 	_check(m != null and m.contract is SalvageContract, "Blackwater Station is the default mission")
 	p = m.crew.local_member()
-	_check(p != null and p.tools.size() == 1 and p.tools[0] is WrenchTool, "the crew gets one tool: the WRENCH")
+	_check(p != null and p.tools.size() == 2 and p.tools[0] is WrenchTool and p.tools[1] is StrapTool, "the crew gets two tools: the WRENCH and the STRAPS")
 	_check(m.contract.briefing().begins_with("THE JOB"), "a short briefing shows at the start, in the bay")
 	_check(m.contract.status_text() == "", "no countdown on screen: the station coming apart is the clock")
 	var silent := []
@@ -903,6 +948,17 @@ func _trolley_ahead_of(c: CrewMember, loaded: bool) -> void:
 		motor.angular_velocity = Vector3.ZERO
 		motor.global_transform = Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(-6.0, 1.05, -24.5))
 	_place(c, Vector3(-6.0, 0.05, -22.7), 0.0, -0.75)
+
+
+## Where the motor sits on the trolley's deck (trolley space).
+func _motor_on_deck() -> Vector3:
+	return (_n("PumpHall/Trolley") as Trolley).to_local((_n("PumpHall/PumpMotor") as Node3D).global_position)
+
+
+## A crash in miniature: the trolley is shoved to 3 m/s in one step.
+func _jolt_trolley() -> void:
+	var trolley := _n("PumpHall/Trolley") as Trolley
+	trolley.linear_velocity = trolley.global_basis.x * 3.0
 
 
 ## Loose a chunk of ceiling rubble just above `at`, falling at `speed` m/s.

@@ -323,9 +323,12 @@ func prompt() -> String:
 		return ""
 	var surface := current_tool().surface_prompt()
 	if t is Prop:
+		var tool_line := current_tool().prop_prompt(t)
+		if tool_line != "":
+			surface = tool_line
 		var use: String = t.use_prompt(self) if t.has_method("use_prompt") else ""
 		if use != "":
-			return use
+			return use + ("   ·   " + tool_line if tool_line != "" else "")
 		if t.is_grabbable():
 			var grab := "[E] %s %s" % ["carry" if hands.can_lift(t) else "drag", t.display_name]
 			if t.note != "":

@@ -220,9 +220,9 @@ script = ExtResource("5_incide")
 [node name="Crew" type="Node3D" parent="."]
 unique_name_in_owner = true
 script = ExtResource("6_crew_r")
-editor_description = "Crew roster. loadout = the tools handed out here (just the WRENCH; the hoist, trolley and jacks are facility equipment)."
+editor_description = "Crew roster. loadout = the tools handed out here (the WRENCH and the STRAPS; the hoist, trolley and jacks are facility equipment)."
 player_scene = ExtResource("11_player")
-loadout = PackedStringArray("Wrench")
+loadout = PackedStringArray("Wrench", "Straps")
 
 [node name="Members" type="Node3D" parent="Crew"]
 
