@@ -228,8 +228,7 @@ func _initialize() -> void:
 			_drive(Vector3.ZERO)
 			_check(motor.global_position.y > -1.2, "W raises it off its base (y=%.2f)" % motor.global_position.y)
 			_check(absf(h.tension - motor.mass * 9.8) < motor.mass * 9.8 * 0.35, "the chain carries its weight (%.1f kN)" % (h.tension / 1000.0))
-			var reply := h.use(p2, h.hook_point)
-			_check(h.load_path != "" and reply.contains("lower it"), "unhooking a hanging load is refused (\"%s\")" % reply)
+			_check(m._in_reach(p2, h.hook_point) and h.prompt_for(p2, h.hook_point).contains("unhook"), "from the pit floor you can still reach the hook: you could unhook it even hanging (\"%s\")" % h.prompt_for(p2, h.hook_point))
 			_place(p2, Vector3(10.0, -2.95, 8.5), 0.0, 0.0)
 			# Lift it clear of the pit and of the water main before moving it.
 			tick = func() -> void:
@@ -836,7 +835,48 @@ func _initialize() -> void:
 		[1.2, func() -> void:
 			var trolley := _n("PumpHall/Trolley") as Trolley
 			_check(trolley.strapped.is_empty() and not trolley.straps.visible, "another second of ratcheting undoes the straps")
-			p.select_tool(0)],
+			p.select_tool(0)
+			# The motor out of the way; the operator back in the booth.
+			var motor := _n("PumpHall/PumpMotor") as Prop
+			trolley.release_cargo(motor)
+			motor.linear_velocity = Vector3.ZERO
+			motor.global_transform = Transform3D(Basis(), Vector3(1.0, 0.6, -15.0))  # in the hall, clear of the deposit zone
+			_place(p, Vector3(14.6, 3.65, -15.0), PI / 2.0, -0.35)
+			_req("use", HOIST + "/Pendant/Point")
+			_seek_x(6.0)],
+
+		# --- Unhooking a hanging load: it drops -------------------------------------------
+		[5.0, func() -> void:
+			tick = Callable()
+			_drive(Vector3.ZERO)
+			# The empty trolley under the hook, its deck lug at the hook.
+			var h := _hoist()
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			var under := h.anchor_position()
+			trolley.linear_velocity = Vector3.ZERO
+			trolley.angular_velocity = Vector3.ZERO
+			trolley.global_transform = Transform3D(Basis(), Vector3(under.x, 0.45, under.z))
+			h.length = under.y - (trolley.global_position.y + 0.12)
+			_place(p2, Vector3(under.x + 1.2, 0.05, under.z), PI / 2.0, -0.5)],
+		[0.3, func() -> void:
+			var h := _hoist()
+			h.use(p2, h.hook_point)
+			_check(h.load_path == "PumpHall/Trolley", "(the hook is on the trolley's deck lug)")
+			_drive(Vector3(0, 1, 0))],
+		[2.0, func() -> void:
+			_drive(Vector3.ZERO)
+			mark_f = (_n("PumpHall/Trolley") as Node3D).global_position.y],
+		[0.6, func() -> void:
+			var h := _hoist()
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			_check(trolley.global_position.y > 1.0, "the hoist lifts the trolley off the floor (y=%.2f)" % trolley.global_position.y)
+			_check(m._in_reach(p2, h.hook_point) and h.prompt_for(p2, h.hook_point).contains("unhook"), "standing next to it, you can reach the hook")
+			h.use(p2, h.hook_point)
+			_check(h.load_path == "", "and unhook it while it hangs")],
+		[1.2, func() -> void:
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			_check(trolley.global_position.y < 0.6, "it drops to the floor (from y=%.2f to %.2f)" % [mark_f, trolley.global_position.y])
+			_req("use", HOIST + "/Pendant/Point")],
 
 		# --- Station failure ---------------------------------------------------------------
 		[0.2, func() -> void:

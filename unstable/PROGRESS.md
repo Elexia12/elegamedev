@@ -5,6 +5,11 @@ _Last updated 2026-10-29 (see `git log` on `main` for the latest change)._
 **Pick up here (next session):** the owner plays the new trolley work (straps, sliding cargo, the runaway pull,
 righting it, debris) and says how it feels ("Next steps" 1). Nothing is half-built.
 
+Done 2026-10-29, the owner's call: **anyone who can reach the hook can unhook it**, even while the load hangs (it
+drops; the fall costs condition as usual). The old "rest it on something first" rule (`unhook_share`) is gone.
+Test: the hoist lifts the empty trolley by its deck lug, a teammate beside it unhooks it in mid-air, and it drops.
+The owner confirmed the straps work in play.
+
 Done 2026-10-29, ratchet straps (the owner's design: a tool, 1 s, the hoist can lift strapped cargo, straps visible):
 - The STRAPS tool ([2] in Blackwater, next to the wrench; `strap_tool.gd`). Hold LMB on the trolley, its handle or its
   load for `Trolley.strap_time` (1 s; two crew halve it): everything resting on the deck is strapped down. Again to undo.
@@ -81,7 +86,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 172 checks.
+- `tests/blackwater_test.gd`: 177 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).

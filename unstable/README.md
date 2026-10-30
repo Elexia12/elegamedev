@@ -92,7 +92,8 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
 - **The hoist.** A fixed overhead hoist runs on a rail from over the motor in the pit to over the trolley in the hall. One
   crew member drives it from the booth, watching through the window. The hook only reaches the motor's orange lifting
   eye down in the pit, so a teammate down there has to hook it ([E] on the hook), and someone on the hall floor unhooks it
-  at the trolley: you can only unhook a load that's resting on something. The carriage accelerates gently and brakes hard,
+  at the trolley. Anyone who can reach the hook can unhook it, even with the load hanging: then it drops (and a drop
+  costs condition). The carriage accelerates gently and brakes hard,
   so stopping makes the load swing. Haul the motor all the way up before moving it: the pit's floor edge and the **water
   main** (head height, across the hall between the pit and the trolley) are in the way. Swing it into the pipe and it bursts.
 - **The trolley** starts in the hall under the north end of the hoist rail. It handles like a shopping cart. [E] takes the handle (two people can push together), [E] again lets
@@ -255,9 +256,10 @@ follows the spec's acceptance tests:
 - fragile carrying (gentle set-down vs a drop)
 - securing exactly once, and cranking the inlet valve
 - the hoist: the booth controls, hard braking, hooking the motor down in the pit (from the pit, not the booth), hauling it
-  out, the swing and how it dies down, unhooking only when supported, a burst pipe, a gentle set-down on the trolley
+  out, the swing and how it dies down, a burst pipe, a gentle set-down on the trolley
 - pushing the trolley by its handle (tracking, staying at the handle, coasting after letting go), and cargo sliding in a crash
 - a runaway trolley pulls you: the empty one barely, the one carrying the motor drags you after it
+- unhooking a hanging load (the trolley, by its lug): it drops
 - the trolley over a ledge (the pit railing gap): it falls, you lose the handle and stay up top; on its side it's
   grabbed and turned upright, then pushed again
 - departure and the payout

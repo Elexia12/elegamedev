@@ -78,7 +78,8 @@ How the code is organised, and the decisions behind it that should hold. Level l
   Its controls (the `Pendant` node) can sit anywhere; [E] on the hook still needs you next to it, so in Blackwater (booth
   far above the pit) hooking and unhooking takes a teammate.
   The chain is a one-sided spring whose damping acts on the stretch rate *minus* the payout rate, so lowering at a
-  steady speed isn't resisted. You can only unhook a load that's resting on something.
+  steady speed isn't resisted. Anyone who reaches the hook can unhook it, hanging or not (the owner's call,
+  2026-10-29: there used to be a "resting on something" rule, `unhook_share`); a hanging load just drops.
 - **Trolley** (`trolley.gd`) handles like a shopping cart:
   - While held, a capped controller holds its position *along its length* and its heading to the pusher's. It is never
     shoved sideways.

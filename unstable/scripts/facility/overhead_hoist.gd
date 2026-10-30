@@ -4,8 +4,8 @@ extends Node3D
 ## a hook on a chain. One crew member takes the controls at the Pendant ([E])
 ## and drives it with the movement keys: A/D run the carriage along the rail,
 ## W raises the hook, S lowers it. Anyone can hook a load ([E] on the hook or
-## on a prop's LiftingEye when the hook is next to it) and unhook it once it's
-## resting on something.
+## on a prop's LiftingEye when the hook is next to it) and unhook it, whenever
+## they can reach the hook. A hanging load drops when it's unhooked.
 ## An empty hook is not a body, but it still stops on whatever is under it
 ## (see hook_drop): it never sinks through a floor.
 ##
@@ -37,8 +37,6 @@ extends Node3D
 @export var hook_reach := 1.3
 ## Rated load (kg). The chain's pull is capped at four times it.
 @export var capacity := 800.0
-## Unhooking needs the load mostly supported: tension below this share of its weight.
-@export var unhook_share := 0.35
 ## How far the hook hangs below its point (m). An empty hook comes to rest on
 ## whatever is under it (a floor, a prop) instead of sinking through: lowering
 ## stops there, so an intact corridor deck keeps the hook up, and only once it
@@ -153,9 +151,6 @@ func use(player: CrewMember, target: Node) -> String:
 	# The hook end.
 	var p := load_prop()
 	if p:
-		var weight := p.mass * 9.8
-		if tension > weight * unhook_share:
-			return "The hoist is still carrying the %s — lower it onto something first" % p.display_name
 		load_path = ""
 		tension = 0.0
 		return "Unhooked the %s" % p.display_name
@@ -195,8 +190,6 @@ func prompt_for(crew: CrewMember, target: Node) -> String:
 		return "%s is on the hoist controls" % _member_name(operator)
 	var p := load_prop()
 	if p:
-		if tension > p.mass * 9.8 * unhook_share:
-			return "Hoist is carrying the %s · lower it onto something before unhooking" % p.display_name
 		return "[E] unhook the %s" % p.display_name
 	var eye := eye_in_reach()
 	if eye:
