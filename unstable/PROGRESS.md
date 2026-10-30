@@ -1,9 +1,30 @@
 # UNSTABLE — progress
 
-_Last updated 2026-10-29 (see `git log` on `main` for the latest change)._
+_Last updated 2026-10-30 (see `git log` on `main` for the latest change: 846b933, the hoist unhook)._
 
-**Pick up here (next session):** the owner plays the new trolley work (straps, sliding cargo, the runaway pull,
-righting it, debris) and says how it feels ("Next steps" 1). Nothing is half-built.
+## Pick up here (next session)
+Nothing is half-built. Everything below is committed on `main`, and all four test suites pass (Blackwater 177, smoke 29,
+both network tests agree). Start by asking the owner for their results on this list, then act on them.
+
+**The owner's missing steps** (play `main` from `C:\Users\XPC\Documents\Godot\elegamedev`):
+1. **Not yet played: the hoist unhook change** (the last thing built). Hook the motor, lift it, then have someone who
+   can reach the hook press [E] while it still hangs. It should drop, losing condition from the fall. From the booth
+   you still can't reach the hook down in the pit.
+2. **Answer the open question about straps and the hoist.** "Hoist: yes" was built as: hooking strapped cargo lifts the
+   whole trolley with it. If the owner meant "the hoist pulls the cargo out of the straps", change the strapped
+   `continue` in `Trolley._cargo` so a hook on the cargo releases it.
+3. **Judge the feel** of the trolley work built 2026-10-29 (the straps themselves are confirmed working):
+   - unstrapped cargo: stays on through normal handling (spinning, stopping), slides off on the tunnel ramp;
+   - losing the handle over a ledge or past 45° of tip, and righting it alone with [E] + [R] (should that need two?);
+   - a runaway trolley dragging you (empty: barely; with the motor: about 0.7 m);
+   - debris: a 300 kg·m/s hit makes you drop everything; rubble crushes loose salvage (bolted salvage is spared).
+   Tuning knobs are in "Next steps" 1.
+
+**Then (Claude), in this order unless the owner says otherwise:**
+1. Apply the owner's answers: tune the exports they mention, and change the straps/hoist behaviour if step 2 asks for it.
+2. Close the test gaps from the straps work: a client sees the straps go on (extend `tests/blackwater_net_test.gd`),
+   and a hoist lifts a strapped trolley with its load (`tests/blackwater_test.gd`).
+3. Carry on with "Next steps" below (sound in play, network readiness, the drain pump).
 
 Done 2026-10-29, the owner's call: **anyone who can reach the hook can unhook it**, even while the load hangs (it
 drops; the fall costs condition as usual). The old "rest it on something first" rule (`unhook_share`) is gone.
@@ -15,8 +36,7 @@ Done 2026-10-29, ratchet straps (the owner's design: a tool, 1 s, the hoist can 
   load for `Trolley.strap_time` (1 s; two crew halve it): everything resting on the deck is strapped down. Again to undo.
   The wrench's ratchet loop plays while ratcheting (`StrapSound`).
 - Strapped cargo never slides, stays on if the trolley tips, and a hoist (or hands) moving it moves the trolley with it.
-  "The hoist can lift strapped cargo" was read as lifting the whole trolley+load: **confirm with the owner**; if they
-  meant the hoist frees it from the straps, that's a small change in `Trolley._cargo` (the strapped `continue`).
+  "The hoist can lift strapped cargo" was read as lifting the whole trolley+load (open question, see "Pick up here").
 - Visible straps: two blue ribbons pulled tight over the load's collision shapes (rays + convex hull), on every peer.
   Checked in a screenshot: they hug the round motor from deck edge to deck edge.
 - Fixed on the way: clients couldn't see the trolley's load (their props are frozen copies), so remote pushers always
