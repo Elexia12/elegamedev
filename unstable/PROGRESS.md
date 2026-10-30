@@ -2,8 +2,23 @@
 
 _Last updated 2026-10-29 (see `git log` on `main` for the latest change)._
 
-**Pick up here (next session):** the owner plays the debris rules and the trolley fixes (below) and says how they feel
-("Next steps" 1). Nothing is half-built.
+**Pick up here (next session):** ratchet straps for the trolley ("Next steps" 5), now that unstrapped cargo can slide.
+Nothing is half-built. Also open: the owner plays the debris rules and the trolley fixes and says how they feel.
+- Owner's intent: unstrapped cargo is at risk under rough handling (a ram, the tunnel ramp, bumps), never under
+  normal handling (spinning on the spot must never move it). Strapped cargo doesn't move until unstrapped.
+- Owner's call (2026-10-29): up the tunnel ramp an unstrapped motor slides back against the handle and survives.
+  That's honest physics (the handle is a backstop), and the owner chose to keep it rather than make the shift
+  dangerous or change the handle. So straps matter for rams, bumps, downhill runs and tipping, not strictly the tunnel.
+- Hooks for straps: cargo sticking is `Trolley._joints` (a 6DOF joint per body). A strapped body should keep its joint
+  regardless of `_grip_needed`, and be released only by unstrapping, the trolley tipping (`is_upright`), or a deposit
+  (`lock_secured` calls `release_cargo`). Decide with the owner: how strapping works (a tool, [E] on the deck, a held
+  action like the wrench?), how long it takes, whether the hoist can lift strapped cargo, and how it shows (minimal text).
+
+Done 2026-10-29, cargo slides again, balanced (owner's ask): `Trolley._grip_needed` works out the grip each load needs,
+counting slopes and bumps. `deck_friction` 0.36 (static) is above everything normal handling needs, and
+`slide_friction` 0.25 (sliding) is below the tunnel ramp's slope. Measured with the motor on: spin on the spot 0.14,
+abrupt spin reversal 0.33, dead stop 0.27, pushing up the ramp up to 0.43. Before, the grip was 0.85 g of horizontal
+acceleration only, so the motor was effectively glued on. Ramming the door now slides it 0.23 m.
 
 Done 2026-10-29, from the owner's bug report (a trolley that fell off a ramp could never be righted, and falling off a
 ramp while pushing didn't make you let go):
@@ -61,7 +76,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 157 checks.
+- `tests/blackwater_test.gd`: 161 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
@@ -78,7 +93,7 @@ Tests, all passing on `main`:
 - The trolley's feel is final:
   - held rigidly like a shopping cart, steered with the mouse or A/D (A/D turns, it doesn't side-step)
   - cargo sticks to the deck
-  - `deck_friction` 0.85, `push_torque` 1400
+  - `push_torque` 1400 (`deck_friction` was 0.85 here; on 2026-10-29 it became 0.36 static / 0.25 sliding)
   - additions the owner asked for (2026-10-29): you lose the handle over a ledge or when it tips, you can right it
     by hand, and a runaway pulls you after it
   - it must not copy R.E.P.O.'s cart

@@ -95,9 +95,15 @@ How the code is organised, and the decisions behind it that should hold. Level l
     `tip_angle`. Tipped, it releases all cargo, refuses the handle, and `is_grabbable()` turns true: crew right it with
     the ordinary grab and [R] upright (`Hands` align torque), no special righting action.
   - Fixed wheels at the handle end, casters at the far end.
-  - **Cargo sticks** via a `Generic6DOFJoint3D` (static friction, no contact jitter). It breaks loose when the deck's
-    acceleration exceeds `deck_friction × g`, or when the hoist or hands lift it. Loose cargo slides with kinetic
-    friction and re-sticks once settled. Only bodies touching the deck's top, centred over it, count as cargo
+  - **Cargo sticks** via a `Generic6DOFJoint3D` (static friction, no contact jitter). `Trolley._grip_needed` gives the
+    friction coefficient it needs: the part of (deck acceleration under it − gravity) along the deck, over the part
+    pressing it in. So slopes and bumps count, not only horizontal acceleration. The deck's acceleration is measured on
+    the trolley body at the cargo's spot, smoothed over ~0.1 s (the jointed cargo's own velocity jitters, which read as
+    0.12 at rest). It breaks loose above `deck_friction` (static, 0.36), or when the hoist or hands lift it. Loose cargo
+    slides with `slide_friction` (0.25, below the 17° ramp's tan 0.31) and re-sticks once settled, but only on a slope
+    gentler than that. The deck's physics material is frictionless: all deck friction is these forces and the joint.
+    Measured needs with the motor on: idle 0.06, walking 0.15, spin on the spot 0.14, dead stop 0.27, abrupt spin
+    reversal 0.33, two pushers up the tunnel ramp up to 0.43. `grip_need` exposes the current value for tests and tuning. Only bodies touching the deck's top, centred over it, count as cargo
     (`Trolley._resting_on_deck`): cargo that fell off and got rolled onto is never glued back on.
 - **Wrench** (`wrench_tool.gd`) unscrews a `Mounting`'s bolts one at a time and cranks valves. Each `Bolt`
   (`bolt.tscn`, under Mounting/Bolts) is its own aim target with its own progress; one wrench per bolt, so two people

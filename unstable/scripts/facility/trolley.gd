@@ -18,10 +18,15 @@ extends Prop
 ##   - the casters at the far end swivel freely, so it pivots near your hands
 ##   - rolling resistance is low and constant: let go and it rolls on a little
 ## Cargo resting on the deck (CargoArea) sticks to it (static friction: a
-## joint, so the two move as one with no contact jitter). Brake, ram or corner
-## harder than `deck_friction` × g and it comes unstuck and slides; it sticks
-## again once it settles. The hoist or a crew member lifting it unsticks it. The wheels spin and
+## joint, so the two move as one with no contact jitter). Ram it, stop it dead
+## with two pushers or shove it up a steep ramp, and friction can't hold it
+## (`deck_friction`): it comes unstuck and slides (`slide_friction`), and
+## sticks again once it settles, unless the slope keeps it going. The hoist or a crew member lifting it unsticks it. The wheels spin and
 ## the casters swivel to match (visual, every peer).
+
+## A one-step change in the deck's speed this sharp (m/s²) is a crash: it counts
+## at once instead of smoothed (3 × 0.85 g, what a door ram gives).
+const JOLT := 25.0
 
 @export_group("Pushing")
 ## Most force (N) and twisting torque (N·m) one crew member's hands can apply.
@@ -60,7 +65,14 @@ extends Prop
 @export var wheel_radius := 0.12
 @export_group("Cargo")
 ## Friction coefficient between the deck and cargo.
-@export var deck_friction := 0.85
+## Static friction between the deck and cargo at rest on it. Above what
+## normal handling needs (walking, stopping, spinning it on the spot: up to
+## ~0.33 with the motor on), below a push up the tunnel's 17° ramp (~0.43).
+@export var deck_friction := 0.36
+## Friction once cargo slides (lower than at rest, as for real). Below the
+## tunnel ramp's slope (tan 17° = 0.31): cargo that breaks loose there slides
+## down and off. Unstrapped, the motor doesn't survive the tunnel.
+@export var slide_friction := 0.25
 
 ## Peer ids holding the handle (replicated).
 var pushers: Array = []
@@ -73,12 +85,17 @@ var pulls := {}
 var _spin := 0.0
 var _caster_yaw := 0.0
 var _last_pos := Vector3.ZERO
-## Host: cargo stuck to the deck -> its joint; the deck's (smoothed) acceleration.
+## Host: cargo stuck to the deck -> its joint; the deck's velocity last step.
 var _joints := {}
 var _deck_last_v := Vector3.ZERO
-var _deck_accel := Vector3.ZERO
-## Host: stuck cargo's velocity last step (what it would keep if it broke loose).
+## Host: stuck cargo's velocity last step (what it would keep if it broke
+## loose), and the deck's smoothed acceleration and velocity under it.
 var _cargo_last_v := {}
+var _cargo_accel := {}
+var _cargo_point_v := {}
+## Host: the most grip (friction coefficient) any stuck cargo needed this step,
+## to compare with deck_friction (tests and tuning).
+var grip_need := 0.0
 
 @onready var cargo_area: Area3D = $CargoArea
 @onready var deck: CollisionShape3D = $Deck
@@ -193,17 +210,20 @@ func _physics_process(delta: float) -> void:
 ## Host: cargo on the deck either STICKS (static friction) or SLIDES.
 ## Stuck cargo is locked to the trolley with a joint: they move and turn as
 ## one rigid body, with no contact jitter between them. It comes unstuck when
-## friction couldn't hold it any more (the deck accelerating harder than
-## `deck_friction` × g: a ram, a dead stop, a hard corner) or when something
-## lifts it (the hoist, someone's hands). Sliding cargo gets kinetic friction
-## from the deck until it settles and sticks again.
+## friction couldn't hold it any more, or when something lifts it (the hoist,
+## someone's hands). Friction holds it while the grip it needs to ride along
+## (its acceleration with the deck, plus gravity pulling it down a tilted deck)
+## is at most `deck_friction` × how hard it's pressed onto the deck. So a ram,
+## a dead stop, a steep ramp or a bump that unweights it breaks it loose.
+## Sliding cargo gets the weaker `slide_friction` from the deck until it
+## settles and sticks again (if the slope lets it).
 func _cargo(delta: float) -> void:
-	# The deck's horizontal acceleration (smoothed: one-frame spikes are noise).
+	# The deck's horizontal acceleration this step: a crash is not noise, a
+	# huge one-frame change counts at once.
 	var accel := (linear_velocity - _deck_last_v) / delta * Vector3(1, 0, 1)
 	_deck_last_v = linear_velocity
-	_deck_accel = _deck_accel.lerp(accel, 0.35)
-	# A crash is not noise: a huge one-frame change counts at once.
-	var jolt := accel.length() > deck_friction * 9.8 * 3.0
+	var jolt := accel.length() > JOLT
+	grip_need = 0.0
 	var bodies := cargo()
 	var upright := is_upright()
 	for b in _joints.keys():
@@ -212,8 +232,10 @@ func _cargo(delta: float) -> void:
 	# On its side: nothing rides on the deck, it all falls off.
 	if not upright:
 		return
-	var deck_y := deck.global_position.y + 0.05
-	var hold := deck_friction * 9.8
+	var n := global_basis.y
+	var deck_top := deck.global_position + n * 0.05
+	# Gravity alone, on this slope: the grip a load at rest needs (tan of the tilt).
+	var slope_need := Vector3.UP.slide(n).length() / maxf(Vector3.UP.dot(n), 0.01)
 	var resting := _resting_on_deck()
 	for b in bodies:
 		# Held or hoisted: it's in someone's hands, not resting on the deck.
@@ -224,32 +246,53 @@ func _cargo(delta: float) -> void:
 		# front) isn't cargo, even inside the CargoArea.
 		if not _joints.has(b) and not b in resting:
 			continue
-		var on_deck := Vector3(b.global_position.x, deck_y, b.global_position.z)
-		var r := on_deck - global_position
+		var on_deck := b.global_position - n * (b.global_position - deck_top).dot(n)
 		if _joints.has(b):
-			# What friction would have to supply to keep it riding along.
-			var need := (accel if jolt else _deck_accel) + angular_velocity.cross(angular_velocity.cross(r)) * Vector3(1, 0, 1)
-			if need.length() <= hold:
+			var need := _grip_needed(b, delta, jolt, n)
+			grip_need = maxf(grip_need, need)
+			if need <= deck_friction:
 				_cargo_last_v[b] = b.linear_velocity
 				continue
 			release_cargo(b)
 			# The joint already dragged it along with the trolley this step;
 			# friction could only have taken `hold` × delta off its speed, so
 			# give it back the rest of its momentum: it slides on.
+			var hold := slide_friction * 9.8
 			var before: Vector3 = _cargo_last_v.get(b, b.linear_velocity)
-			var change := (b.linear_velocity - before) * Vector3(1, 0, 1)
+			var change := (b.linear_velocity - before).slide(n)
 			b.linear_velocity -= change - change.limit_length(hold * delta)
-		var rel := (b.linear_velocity - point_velocity(on_deck)) * Vector3(1, 0, 1)
-		var spin := b.angular_velocity.y - angular_velocity.y
-		# (Cargo that just came unstuck has no contact yet: it slides first.)
-		if rel.length() < 0.12 and absf(spin) < 0.3 and b in resting:
+		var rel := (b.linear_velocity - point_velocity(on_deck)).slide(n)
+		var spin := b.angular_velocity.dot(n) - angular_velocity.dot(n)
+		# (Cargo that just came unstuck has no contact yet: it slides first.
+		# On a slope steeper than sliding friction, it never settles: it slides off.)
+		if rel.length() < 0.12 and absf(spin) < 0.3 and b in resting and slope_need < slide_friction:
 			_stick(b)
 			continue
-		# Sliding: kinetic friction, measured and applied where it meets the deck.
+		# Sliding: kinetic friction along the deck, measured and applied where
+		# it meets the deck, as strong as how hard the load presses on it.
 		var reduced := b.mass * mass / (b.mass + mass)
-		var f := (-rel * reduced * 20.0).limit_length(deck_friction * b.mass * 9.8)
+		var f := (-rel * reduced * 20.0).limit_length(slide_friction * b.mass * 9.8 * maxf(n.y, 0.0))
 		b.apply_force(f, on_deck - b.global_position)
 		apply_force(-f, on_deck - global_position)
+
+
+## Host: the friction coefficient stuck cargo needs right now to keep riding
+## along: the part of (its acceleration − gravity) along the deck, over the part
+## pressing it into the deck. Its acceleration is the deck's, at the spot under
+## its centre (measured on the trolley body: the jointed cargo's own velocity
+## jitters). Smoothed over ~0.1 s (one-step spikes are contact noise) unless
+## `jolt` (a crash).
+func _grip_needed(b: Prop, delta: float, jolt: bool, n: Vector3) -> float:
+	var v := point_velocity(b.global_position)
+	var a: Vector3 = (v - _cargo_point_v.get(b, v)) / delta
+	_cargo_point_v[b] = v
+	var smooth: Vector3 = _cargo_accel.get(b, Vector3.ZERO).lerp(a, 0.15)
+	_cargo_accel[b] = smooth
+	var load := (a if jolt else smooth) + Vector3.UP * 9.8
+	var pressing := load.dot(n)
+	if pressing < 0.5:
+		return INF  # thrown up off the deck: nothing holds it
+	return load.slide(n).length() / pressing
 
 
 ## Bodies touching the top of the deck from above this step, centred over it
@@ -299,6 +342,8 @@ func release_cargo(b: Node) -> void:
 	var j: Node = _joints.get(b)
 	_joints.erase(b)
 	_cargo_last_v.erase(b)
+	_cargo_accel.erase(b)
+	_cargo_point_v.erase(b)
 	if is_instance_valid(j):
 		j.free()
 

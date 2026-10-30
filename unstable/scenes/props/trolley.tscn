@@ -71,7 +71,7 @@ size = Vector3(0.06, 0.6, 0.06)
 
 [node name="Trolley" type="RigidBody3D"]
 editor_description = "PLATFORM TROLLEY (Trolley), handles like a shopping cart. [E] takes the handle (two crew can push), [E] again lets go. While held it stays rigidly in front of you: walk to push, turn to steer. Fixed wheels at the handle end (FixedAxle), swivel casters at the far end.
-Cargo on the deck is held by deck_friction only (no straps): brake, ram or turn too hard and the motor slides off.
+Cargo on the deck is held by friction only (no straps yet): deck_friction holds it through normal handling; a ram or a push up the tunnel ramp breaks it loose, and slide_friction (below the ramp's slope) lets it slide off.
 Tuning: push_force / push_torque (what your hands can do), hold_stiffness / turn_stiffness (how rigid the grip is), axle_grip / skid_friction (cornering), rolling_resistance / drag (how far it coasts)."
 collision_layer = 4
 collision_mask = 23

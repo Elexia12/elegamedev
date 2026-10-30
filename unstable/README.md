@@ -101,9 +101,11 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
   and slow to stop, and you can't turn faster than it does. If it runs away from you (a heavy load rolling on, going
   over a ledge), holding it back pulls you after it: an empty one your feet can hold, one carrying the motor drags you.
   Let go and it rolls on a few metres, then stays put. The
-  deck is grippy (`deck_friction` 0.85). Cargo resting on it *sticks* (static friction: it's locked to the trolley and
-  they move and turn as one, with no jitter); a ram, a dead stop or a corner harder than the grip can hold breaks it
-  loose and it slides on, then sticks again once it settles. Lifting it (hoist, hands) unsticks it.
+  deck holds cargo by friction only (no straps yet). Cargo resting on it *sticks* (static friction, `deck_friction`
+  0.36: it's locked to the trolley and they move and turn as one, with no jitter) through walking, stopping and spinning
+  it on the spot. A ram, or the shove of pushing it up the tunnel ramp, breaks it loose. Once loose it slides more
+  easily (`slide_friction` 0.25) and sticks again when it settles, unless the slope keeps it going. Up the tunnel ramp
+  the motor slides back against the handle and rides there. Lifting it (hoist, hands) unsticks it.
   You lose the handle if the trolley gets away from you: it drops off a ledge (or you do), or it tips over. On its side,
   cargo falls off and the trolley can't be pushed: grab it ([E]), then [R] to turn it upright, and it's back on its wheels.
 - **The damaged corridor.** Its cracked deck spans a void over the pit. It warns by sound, dust and trembling, not text. It holds about

@@ -627,6 +627,8 @@ func _initialize() -> void:
 			var motor := _n("PumpHall/PumpMotor") as Prop
 			_check(trolley.global_position.z < -16.0 and trolley.global_position.y > 0.3, "two crew push it up the ramp and out into the bay (%s)" % trolley.global_position.snapped(Vector3.ONE * 0.1))
 			_check(motor in trolley.cargo() and motor.condition >= mark_f - 0.01, "with the motor still on it, no worse for the climb (%d%%)" % roundi(motor.condition))
+			var shift := trolley.to_local(motor.global_position).x
+			_check(shift < -0.08, "unstrapped, the motor slid back down the deck on the ramp, against the handle (%.2f m)" % -shift)
 			_req("use", "PumpHall/Trolley")],
 
 		# --- Throwing while walking and looking down ----------------------------------------
@@ -772,6 +774,23 @@ func _initialize() -> void:
 			var moved := p.global_position.distance_to(mark)
 			_check(moved > mark_f + 0.4, "with the motor on it, holding it back drags you after it (moved %.2f m)" % moved)
 			_check(p.pushing() != null, "and you still have hold of it")
+			_req("use", "PumpHall/Trolley")
+			_trolley_ahead_of(p, true)],
+
+		# --- Unstrapped cargo rides through normal handling ------------------------------
+		[1.5, func() -> void: _req("use", "PumpHall/Trolley")],
+		[0.2, func() -> void:
+			_check(_n("PumpHall/PumpMotor") in (_n("PumpHall/Trolley") as Trolley)._joints, "(the motor rides on the trolley, unstrapped)")
+			p.bot_input = Vector2(-1, 0)],
+		[2.0, func() -> void: p.bot_input = Vector2(1, 0)],
+		[1.5, func() -> void: p.bot_input = Vector2.ZERO],
+		[0.8, func() -> void:
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			_check(_n("PumpHall/PumpMotor") in trolley._joints, "spinning the loaded trolley on the spot, and reversing the spin, doesn't slide the motor")
+			p.bot_input = Vector2(0, -1)],
+		[2.5, func() -> void: p.bot_input = Vector2.ZERO],
+		[1.0, func() -> void:
+			_check(_n("PumpHall/PumpMotor") in (_n("PumpHall/Trolley") as Trolley)._joints, "nor does walking it and stopping dead")
 			_req("use", "PumpHall/Trolley")],
 
 		# --- Station failure ---------------------------------------------------------------
