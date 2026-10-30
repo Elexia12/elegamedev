@@ -744,6 +744,34 @@ func _initialize() -> void:
 			_check(trolley.is_upright() and not trolley.is_grabbable(), "it stays up when you let go")
 			_req("use", "PumpHall/Trolley")
 			_check(p.pushing() != null, "and you can push it again")
+			_req("use", "PumpHall/Trolley")
+			_trolley_ahead_of(p, false)],
+
+		# --- A runaway trolley pulls you after it, harder the heavier it is ---------------
+		[1.0, func() -> void: _req("use", "PumpHall/Trolley")],
+		[0.3, func() -> void:
+			_check(p.pushing() != null, "(holding the empty trolley, standing still)")
+			mark = p.global_position
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			trolley.linear_velocity = trolley.global_basis.x * 2.5],
+		[0.8, func() -> void:
+			mark_f = p.global_position.distance_to(mark)
+			_check(p.pushing() != null and mark_f < 0.3, "an empty trolley rolling away barely tugs you: your feet hold it (moved %.2f m)" % mark_f)
+			_req("use", "PumpHall/Trolley")
+			_trolley_ahead_of(p, true)],
+		[1.5, func() -> void:
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			_check(_n("PumpHall/PumpMotor") in trolley._joints, "(the motor rides on it)")
+			_req("use", "PumpHall/Trolley")],
+		[0.3, func() -> void:
+			mark = p.global_position
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			trolley.linear_velocity = trolley.global_basis.x * 2.5
+			(_n("PumpHall/PumpMotor") as RigidBody3D).linear_velocity = trolley.linear_velocity],
+		[0.8, func() -> void:
+			var moved := p.global_position.distance_to(mark)
+			_check(moved > mark_f + 0.4, "with the motor on it, holding it back drags you after it (moved %.2f m)" % moved)
+			_check(p.pushing() != null, "and you still have hold of it")
 			_req("use", "PumpHall/Trolley")],
 
 		# --- Station failure ---------------------------------------------------------------
@@ -840,6 +868,22 @@ func _aim_at(c: CrewMember, at: Vector3) -> void:
 	var d := at - c.head.global_position
 	c.rotation.y = atan2(-d.x, -d.z)
 	c.head.rotation.x = atan2(d.y, Vector2(d.x, d.z).length())
+
+
+## Stand the trolley in the bay pointing away from `c`, who stands at its
+## handle; with the motor on its deck if `loaded`.
+func _trolley_ahead_of(c: CrewMember, loaded: bool) -> void:
+	var trolley := _n("PumpHall/Trolley") as Trolley
+	var motor := _n("PumpHall/PumpMotor") as Prop
+	trolley.release_cargo(motor)
+	trolley.linear_velocity = Vector3.ZERO
+	trolley.angular_velocity = Vector3.ZERO
+	trolley.global_transform = Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(-6.0, 0.45, -24.5))
+	if loaded:
+		motor.linear_velocity = Vector3.ZERO
+		motor.angular_velocity = Vector3.ZERO
+		motor.global_transform = Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(-6.0, 1.05, -24.5))
+	_place(c, Vector3(-6.0, 0.05, -22.7), 0.0, -0.75)
 
 
 ## Loose a chunk of ceiling rubble just above `at`, falling at `speed` m/s.

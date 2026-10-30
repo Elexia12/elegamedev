@@ -98,7 +98,9 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
   go. While you hold it, it's held rigidly in front of you: walk and it goes where you walk, turn (mouse, or A/D) and it
   turns with you. It can't be shoved sideways: you line up behind it. The fixed wheels are at the handle end, the swivel
   casters at the far end. Your hands only have so much strength, so a loaded trolley is slow to get going, slow to turn
-  and slow to stop, and you can't turn faster than it does. Let go and it rolls on a few metres, then stays put. The
+  and slow to stop, and you can't turn faster than it does. If it runs away from you (a heavy load rolling on, going
+  over a ledge), holding it back pulls you after it: an empty one your feet can hold, one carrying the motor drags you.
+  Let go and it rolls on a few metres, then stays put. The
   deck is grippy (`deck_friction` 0.85). Cargo resting on it *sticks* (static friction: it's locked to the trolley and
   they move and turn as one, with no jitter); a ram, a dead stop or a corner harder than the grip can hold breaks it
   loose and it slides on, then sticks again once it settles. Lifting it (hoist, hands) unsticks it.
@@ -244,6 +246,7 @@ follows the spec's acceptance tests:
 - the hoist: the booth controls, hard braking, hooking the motor down in the pit (from the pit, not the booth), hauling it
   out, the swing and how it dies down, unhooking only when supported, a burst pipe, a gentle set-down on the trolley
 - pushing the trolley by its handle (tracking, staying at the handle, coasting after letting go), and cargo sliding in a crash
+- a runaway trolley pulls you: the empty one barely, the one carrying the motor drags you after it
 - the trolley over a ledge (the pit railing gap): it falls, you lose the handle and stay up top; on its side it's
   grabbed and turned upright, then pushed again
 - departure and the payout

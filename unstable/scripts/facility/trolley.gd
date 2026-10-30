@@ -67,6 +67,9 @@ var pushers: Array = []
 var _pusher_last := {}
 ## Host: per pusher, the handle's height above their feet when they took it (m).
 var _grip_height := {}
+## Peer id -> the force (N) the handle puts on that pusher's hands: the reverse
+## of what their hands put on the trolley (replicated).
+var pulls := {}
 var _spin := 0.0
 var _caster_yaw := 0.0
 var _last_pos := Vector3.ZERO
@@ -122,6 +125,13 @@ func is_upright() -> bool:
 
 func is_pushed_by(crew: CrewMember) -> bool:
 	return crew.get_multiplayer_authority() in pushers
+
+
+## The force (N) the handle puts on this pusher: holding back a trolley that
+## rolls away pulls you after it (CrewMember._tether_to), harder the more it
+## and its stuck cargo weigh, up to your grip (push_force).
+func pull_on(crew: CrewMember) -> Vector3:
+	return pulls.get(crew.get_multiplayer_authority(), Vector3.ZERO)
 
 
 ## Owner: how much a crew member slows down while pushing (walk 4.5 m/s ->
@@ -319,6 +329,7 @@ func _rigid_yaw_inertia() -> float:
 ## front of them, pointing the way they face. A capped spring-damper on its
 ## position and on its heading, matched to how they're moving.
 func _push(delta: float) -> void:
+	pulls.clear()
 	if pushers.is_empty():
 		return
 	var n := float(pushers.size())
@@ -364,6 +375,7 @@ func _push(delta: float) -> void:
 		var turn := (yaw_err * kt * kt + (pusher_w - angular_velocity.y) * 2.0 * kt) * rigid_inertia / n
 		sleeping = false
 		apply_central_force(f)
+		pulls[id] = -f
 		apply_torque(Vector3.UP * clampf(turn, -push_torque, push_torque))
 
 
@@ -450,9 +462,10 @@ func _process(delta: float) -> void:
 
 
 func net_get() -> Array:
-	return super.net_get() + [pushers]
+	return super.net_get() + [pushers, pulls]
 
 
 func net_set(s: Array) -> void:
 	super.net_set(s)
-	pushers = s[s.size() - 1]
+	pushers = s[s.size() - 2]
+	pulls = s[s.size() - 1]

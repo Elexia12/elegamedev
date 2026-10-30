@@ -82,8 +82,12 @@ How the code is organised, and the decisions behind it that should hold. Level l
 - **Trolley** (`trolley.gd`) handles like a shopping cart:
   - While held, a capped controller holds its position *along its length* and its heading to the pusher's. It is never
     shoved sideways.
-  - The pusher is tethered one-way (`CrewMember._tether_to`): you're stopped and lined up, never dragged after it, and
-    your yaw is kept within 12° of the cart's heading. Those corrections are wall-checked moves (`_shift`), never
+  - The pusher is tethered (`CrewMember._tether_to`): you're stopped and lined up, and your yaw is kept within 12° of the
+    cart's heading. Holding back a trolley that runs away pulls you after it: the host replicates each pusher's
+    `Trolley.pulls` (the reverse of the hold force on the trolley, so it scales with trolley + stuck cargo and is capped
+    by `push_force`). On the owner, the part pulling you towards the trolley, less `foot_grip` (0 in the air), drags
+    you (`_dragged`, over `body_mass`). Letting go keeps that speed. Pushing feel is unchanged: the backwards reaction
+    is ignored. Those corrections are wall-checked moves (`_shift`), never
     teleports through walls. Two pushers hold the handle `grip_spread` either side of its middle (bodies are 0.7 m wide).
   - Wheel forces only act while a wheel touches something (`_on_wheels`): a trolley hanging from a hoist doesn't "grip".
   - A pusher loses the handle when it gets `release_distance` away horizontally, moves `release_height` (0.7 m) up or

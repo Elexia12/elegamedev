@@ -15,6 +15,12 @@ ramp while pushing didn't make you let go):
 - Test: "The trolley over a ledge" in `tests/blackwater_test.gd` pushes it through the pit railing gap.
 - For the owner to judge: should righting it take two people? Is 0.7 m / 45° right? A loaded trolley that tips loses
   its cargo; the motor then has to be hoisted back on.
+- **A runaway trolley pulls you** (the owner asked: pull before the link breaks, based on the trolley and its load).
+  The host's hold force on the trolley, reversed, is replicated per pusher (`Trolley.pulls`). Your feet brace up to
+  `CrewMember.foot_grip` (600 N, none in the air), and the rest drags you toward it (`body_mass` 80 kg). Only pulls
+  toward the trolley count, so pushing feels the same as before. Test: kicked away at 2.5 m/s, the empty trolley moves you
+  0.12 m, the one carrying the motor drags you 0.69 m, and you keep hold. This replaces the old one-way tether ("never
+  dragged after it").
 
 Done 2026-10-27 / 10-29, the owner's debris rules:
 - **A hard hit makes you let go.** Rubble (any prop) hitting a crew member with 300 kg·m/s or more
@@ -55,7 +61,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 152 checks.
+- `tests/blackwater_test.gd`: 157 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
@@ -73,6 +79,8 @@ Tests, all passing on `main`:
   - held rigidly like a shopping cart, steered with the mouse or A/D (A/D turns, it doesn't side-step)
   - cargo sticks to the deck
   - `deck_friction` 0.85, `push_torque` 1400
+  - additions the owner asked for (2026-10-29): you lose the handle over a ledge or when it tips, you can right it
+    by hand, and a runaway pulls you after it
   - it must not copy R.E.P.O.'s cart
 - Collision shapes match the meshes (motor, trolley handle, support jack).
 - Blackwater is meant for a group: hard solo (hooking needs someone at the hook, the tunnel ramp needs two pushers) is
@@ -94,7 +102,8 @@ Tests, all passing on `main`:
 ## Next steps (owner's call on order)
 1. **Debris and trolley feel (built 2026-10-27/29).** The owner plays them: is 300 kg·m/s the right hit to make you let
    go, and is the crush damage on salvage too much or too little? Tuning: `lose_grip_momentum` on the crew, `fragility` /
-   `damage_threshold` on each salvage. Trolley: `release_height`, `tip_angle`, and whether righting needs two people.
+   `damage_threshold` on each salvage. Trolley: `release_height`, `tip_angle`, whether righting needs two people, and how hard a runaway pulls
+   (`foot_grip`, `body_mass` on the crew; `push_force` caps it).
 2. **Sound tweaking.** Every slot picked by ear on the listening page; `chain_loop` and `deck_groan` came from
    Freesound (CC0). Left: the owner listens in play and asks for changes. How to change one:
    - edit its source in `tools/build_sfx.py` (or drop a `.wav` with the slot's name into `audio/sfx/`), then rebuild:

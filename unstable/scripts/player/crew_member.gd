@@ -37,6 +37,12 @@ const AIM_REACH := 6.0
 ## controls, the trolley handle. 60 kg of rubble falling from 1.3 m or more does it; a crate a
 ## teammate throws at you (~200) only shoves you.
 @export var lose_grip_momentum := 300.0
+## Body mass (kg): how far a pull moves you.
+@export var body_mass := 80.0
+## Most force (N) your feet can brace against while you hold the trolley. A
+## trolley pulling harder (a heavy load rolling away, going over a ledge) drags
+## you after it. In the air you can't brace at all.
+@export var foot_grip := 600.0
 
 ## Index of the selected tool (replicated).
 var tool := 0
@@ -54,6 +60,8 @@ var _held_button := ""
 var _drive_sent := Vector3.ZERO
 var _stun := 0.0
 var _hit_shake := 0.0
+## Owner: how fast the trolley is dragging you (on top of your own walking).
+var _dragged := Vector3.ZERO
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _tool_mat := StandardMaterial3D.new()
 var tools: Array[CrewTool] = []
@@ -433,7 +441,11 @@ func _move(delta: float) -> void:
 	move_and_slide()
 
 	if pushed:
-		_tether_to(pushed)
+		_tether_to(pushed, delta)
+	elif _dragged != Vector3.ZERO:
+		# Let go while being dragged: you keep that speed, and your feet brake it.
+		velocity += _dragged
+		_dragged = Vector3.ZERO
 
 	if global_position.y < -20.0:
 		_on_recovered()
@@ -442,8 +454,10 @@ func _move(delta: float) -> void:
 
 ## Owner: your hands are on the trolley's handle. You can't walk away from it,
 ## and you can't turn faster than it does: if it lags (it's heavy, it's stuck)
-## it holds you back. Looking up and down stays free.
-func _tether_to(pushed: Node) -> void:
+## it holds you back. If it runs away from you, holding it back pulls you after
+## it: the force your hands put on it, less what your feet can brace against
+## (`foot_grip`). Looking up and down stays free.
+func _tether_to(pushed: Node, delta: float) -> void:
 	var cart_yaw: float = pushed.heading() - PI / 2.0
 	var off_yaw := angle_difference(cart_yaw, rotation.y)
 	var max_off := deg_to_rad(12.0)
@@ -465,6 +479,15 @@ func _tether_to(pushed: Node) -> void:
 	if ahead > slack:
 		_shift(-fwd * (ahead - slack))
 		velocity -= fwd * maxf(0.0, velocity.dot(fwd))
+	# Pulled: only towards the trolley (pushing it still just holds you back).
+	var pull := maxf(0.0, (pushed.pull_on(self) as Vector3).dot(fwd))
+	var excess := pull - (foot_grip if is_on_floor() else 0.0)
+	if excess > 0.0:
+		_dragged += fwd * excess / body_mass * delta
+	else:
+		_dragged = _dragged.move_toward(Vector3.ZERO, -excess / body_mass * delta)
+	if _dragged != Vector3.ZERO:
+		_shift(_dragged * delta)
 
 
 ## Nudge the body by `motion` unless a wall is in the way (checked from a
