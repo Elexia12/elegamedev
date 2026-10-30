@@ -2,8 +2,19 @@
 
 _Last updated 2026-10-29 (see `git log` on `main` for the latest change)._
 
-**Pick up here (next session):** the owner plays the debris rules (below) and says how they feel ("Next steps" 1).
-Nothing is half-built.
+**Pick up here (next session):** the owner plays the debris rules and the trolley fixes (below) and says how they feel
+("Next steps" 1). Nothing is half-built.
+
+Done 2026-10-29, from the owner's bug report (a trolley that fell off a ramp could never be righted, and falling off a
+ramp while pushing didn't make you let go):
+- **You lose the handle** when it moves more than `release_height` (0.7 m) up or down from where it was when you took it
+  (the trolley drops off a ledge, or you do), or when the trolley tips past `tip_angle` (45°). Before, only the
+  horizontal distance counted, so you stayed attached through any drop.
+- **On its side** the trolley drops all its cargo, can't be pushed, and can be grabbed like a heavy prop: [E], then [R]
+  upright, and one person stands the empty trolley back on its wheels (the aim prompt says "then [R] to stand it up").
+- Test: "The trolley over a ledge" in `tests/blackwater_test.gd` pushes it through the pit railing gap.
+- For the owner to judge: should righting it take two people? Is 0.7 m / 45° right? A loaded trolley that tips loses
+  its cargo; the motor then has to be hoisted back on.
 
 Done 2026-10-27 / 10-29, the owner's debris rules:
 - **A hard hit makes you let go.** Rubble (any prop) hitting a crew member with 300 kg·m/s or more
@@ -44,7 +55,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 143 checks.
+- `tests/blackwater_test.gd`: 152 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
@@ -81,9 +92,9 @@ Tests, all passing on `main`:
 - Sounds were chosen by ear on the listening page, not yet in play. Volume cuts were judged there, not in the game's mix.
 
 ## Next steps (owner's call on order)
-1. **Debris feel (built 2026-10-27/29).** The owner plays it: is 300 kg·m/s the right hit to make you let go, and is the
-   crush damage on salvage too much or too little? Tuning: `lose_grip_momentum` on the crew, `fragility` /
-   `damage_threshold` on each salvage.
+1. **Debris and trolley feel (built 2026-10-27/29).** The owner plays them: is 300 kg·m/s the right hit to make you let
+   go, and is the crush damage on salvage too much or too little? Tuning: `lose_grip_momentum` on the crew, `fragility` /
+   `damage_threshold` on each salvage. Trolley: `release_height`, `tip_angle`, and whether righting needs two people.
 2. **Sound tweaking.** Every slot picked by ear on the listening page; `chain_loop` and `deck_groan` came from
    Freesound (CC0). Left: the owner listens in play and asks for changes. How to change one:
    - edit its source in `tools/build_sfx.py` (or drop a `.wav` with the slot's name into `audio/sfx/`), then rebuild:

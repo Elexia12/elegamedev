@@ -694,6 +694,58 @@ func _initialize() -> void:
 			_check(p.pushing() == null, "a heavy one knocks you off it")
 			_stow_rubble()],
 
+		# --- The trolley over a ledge, and back on its wheels ---------------------------------
+		[0.1, func() -> void:
+			# Lined up with the gap in the pit railing, pointing at the drop.
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			trolley.linear_velocity = Vector3.ZERO
+			trolley.angular_velocity = Vector3.ZERO
+			trolley.global_transform = Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(14.0, 0.45, -4.6))
+			_place(p, Vector3(14.0, 0.05, -6.4), PI, -0.75)],
+		[1.0, func() -> void:
+			_req("use", "PumpHall/Trolley")],
+		[0.2, func() -> void:
+			_check(p.pushing() != null, "(pushing the trolley towards the pit)")
+			p.bot_input = Vector2(0, -1)
+			tick = func() -> void:
+				if p.pushing() == null:
+					p.bot_input = null],
+		[4.0, func() -> void:
+			tick = Callable()
+			p.bot_input = null
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			_check(trolley.global_position.y < -1.0, "pushed through the railing gap, the trolley falls into the pit (y=%.1f)" % trolley.global_position.y)
+			_check(p.pushing() == null and p.global_position.y > -0.5, "and you lose the handle instead of being dragged after it (you at y=%.1f)" % p.global_position.y)
+			# Lying on its side in the bay.
+			trolley.linear_velocity = Vector3.ZERO
+			trolley.angular_velocity = Vector3.ZERO
+			trolley.global_transform = Transform3D(Basis(Vector3(1, 0, 0), PI / 2.0), Vector3(-6.0, 0.6, -24.5))
+			_place(p, Vector3(-6.0, 0.05, -22.6), 0.0, -0.5)],
+		[1.0, func() -> void:
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			# (At the deck, towards the caster end: not its lifting lug.)
+			_aim_at(p, trolley.to_global(Vector3(0.5, 0.05, 0.0)))
+			p._update_aim()
+			_check(not trolley.is_upright() and trolley.is_grabbable(), "on its side, the trolley can be grabbed")
+			_check(p.prompt().contains("stand it up"), "and the prompt says how to right it (\"%s\")" % p.prompt())
+			_req("use", "PumpHall/Trolley")
+			_check(p.pushing() == null, "you can't push it while it's on its side")
+			_req("hold", "grab", "PumpHall/Trolley", Vector3.ZERO, 1.4)
+			p.hands.holding = trolley],
+		[0.2, func() -> void:
+			_req("align", "", "", Vector3.ZERO, Hands.Align.UPRIGHT)],
+		[2.5, func() -> void:
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			_check(trolley.is_upright(), "grab it and turn it upright [R]: it's back on its wheels (tilt %d°)" % roundi(rad_to_deg(trolley.global_basis.y.angle_to(Vector3.UP))))
+			_req("hold", "")
+			p.hands.holding = null],
+		[1.0, func() -> void:
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			_check(trolley.is_upright() and not trolley.is_grabbable(), "it stays up when you let go")
+			_req("use", "PumpHall/Trolley")
+			_check(p.pushing() != null, "and you can push it again")
+			_req("use", "PumpHall/Trolley")],
+
 		# --- Station failure ---------------------------------------------------------------
 		[0.2, func() -> void:
 			mark_f = (_n("Water/StationFlood") as FloodZone).level

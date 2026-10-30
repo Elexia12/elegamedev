@@ -102,6 +102,8 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
   deck is grippy (`deck_friction` 0.85). Cargo resting on it *sticks* (static friction: it's locked to the trolley and
   they move and turn as one, with no jitter); a ram, a dead stop or a corner harder than the grip can hold breaks it
   loose and it slides on, then sticks again once it settles. Lifting it (hoist, hands) unsticks it.
+  You lose the handle if the trolley gets away from you: it drops off a ledge (or you do), or it tips over. On its side,
+  cargo falls off and the trolley can't be pushed: grab it ([E]), then [R] to turn it upright, and it's back on its wheels.
 - **The damaged corridor.** Its cracked deck spans a void over the pit. It warns by sound, dust and trembling, not text. It holds about
   280 kg: two crew are fine; the trolley with the motor is not. Extend a **support jack** (two in the bay) at the **jack
   point** in the void under it (walk in from the pit), and it holds 800 kg. A big impact on the deck can make the jack slip.
@@ -242,6 +244,8 @@ follows the spec's acceptance tests:
 - the hoist: the booth controls, hard braking, hooking the motor down in the pit (from the pit, not the booth), hauling it
   out, the swing and how it dies down, unhooking only when supported, a burst pipe, a gentle set-down on the trolley
 - pushing the trolley by its handle (tracking, staying at the handle, coasting after letting go), and cargo sliding in a crash
+- the trolley over a ledge (the pit railing gap): it falls, you lose the handle and stay up top; on its side it's
+  grabbed and turned upright, then pushed again
 - departure and the payout
 - the corridor's warnings (groans, creaks, cracks, grit and dust when overloaded) and backing off in time saving it
 - the swing door, the jack holding the corridor and slipping on impact, the corridor collapsing

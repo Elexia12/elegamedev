@@ -5,7 +5,11 @@ extends Prop
 ## in front of you: walk and it goes where you walk, turn and it turns with
 ## you. Your hands only have so much in them (`push_force`, `push_torque`):
 ## an empty trolley follows at once, a loaded one is slow to get going, slow to
-## turn and slow to stop, and it holds you back (CrewMember._tether_to).
+## turn and slow to stop, and it holds you back (CrewMember._tether_to). You
+## lose the handle if it gets away from you: too far ahead or aside
+## (`release_distance`), off a ledge, or you off one (`release_height`), or
+## it tips over (`tip_angle`). On its side it's a heavy prop: grab it and turn
+## it upright ([R]) to get it back on its wheels.
 ##
 ## A rolling approximation rather than simulated wheels:
 ##   - the body rests on frictionless wheel spheres
@@ -30,6 +34,14 @@ extends Prop
 ## can get from where you're holding it before you lose it.
 @export var handle_reach := 0.8
 @export var release_distance := 1.6
+## The handle can't move further than this (m) up or down from where it sat in
+## your hands when you took it: you lose it when the trolley drops off a ledge,
+## or you do.
+@export var release_height := 0.7
+## Tilted further than this (°) the trolley is on its side: the handle comes out
+## of your hands and cargo comes unstuck. Then it's grabbed like any heavy prop
+## and stood back up ([R] upright) before anyone can push it again.
+@export var tip_angle := 45.0
 @export var max_pushers := 2
 ## With two pushers, how far either side of the handle's middle each one
 ## holds it (m). Bodies are 0.7 m wide, so the grips are 0.8 m apart.
@@ -53,6 +65,8 @@ extends Prop
 ## Peer ids holding the handle (replicated).
 var pushers: Array = []
 var _pusher_last := {}
+## Host: per pusher, the handle's height above their feet when they took it (m).
+var _grip_height := {}
 var _spin := 0.0
 var _caster_yaw := 0.0
 var _last_pos := Vector3.ZERO
@@ -95,9 +109,15 @@ func cargo_mass() -> float:
 	return m
 
 
-## You push it by the handle, you don't pick it up.
+## You push it by the handle, you don't pick it up. On its side, though, you
+## grab it to stand it back up.
 func is_grabbable() -> bool:
-	return false
+	return not is_upright() and not is_locked()
+
+
+## Standing on its wheels (not tipped past tip_angle).
+func is_upright() -> bool:
+	return global_basis.y.dot(Vector3.UP) > cos(deg_to_rad(tip_angle))
 
 
 func is_pushed_by(crew: CrewMember) -> bool:
@@ -120,6 +140,8 @@ func handle_for(crew: CrewMember) -> Vector3:
 func use_prompt(crew: CrewMember) -> String:
 	if is_pushed_by(crew):
 		return "[E] let go of the trolley"
+	if not is_upright():
+		return ""
 	if pushers.size() >= max_pushers:
 		return "Two people are already pushing the trolley"
 	return "[E] push the trolley"
@@ -135,9 +157,10 @@ func use(player: CrewMember, _target: Node) -> String:
 	var id := player.get_multiplayer_authority()
 	if id in pushers:
 		pushers.erase(id)
-	elif pushers.size() < max_pushers:
+	elif pushers.size() < max_pushers and is_upright():
 		pushers.append(id)
 		_pusher_last[id] = [player.global_position, player.global_rotation.y]
+		_grip_height[id] = handle_point.global_position.y - player.global_position.y
 	return ""
 
 
@@ -172,9 +195,13 @@ func _cargo(delta: float) -> void:
 	# A crash is not noise: a huge one-frame change counts at once.
 	var jolt := accel.length() > deck_friction * 9.8 * 3.0
 	var bodies := cargo()
+	var upright := is_upright()
 	for b in _joints.keys():
-		if not is_instance_valid(b) or b.freeze or not b in bodies or _lifted(b):
+		if not upright or not is_instance_valid(b) or b.freeze or not b in bodies or _lifted(b):
 			release_cargo(b)
+	# On its side: nothing rides on the deck, it all falls off.
+	if not upright:
+		return
 	var deck_y := deck.global_position.y + 0.05
 	var hold := deck_friction * 9.8
 	var resting := _resting_on_deck()
@@ -314,7 +341,8 @@ func _push(delta: float) -> void:
 		var grip_offset := handle_point.position + Vector3(0, 0, 0.0 if n < 2 else (grip_spread if i == 0 else -grip_spread))
 		var want := c.global_position + fwd * handle_reach - held * Vector3(grip_offset.x, 0.0, grip_offset.z)
 		var err := (want - global_position) * Vector3(1, 0, 1)
-		if err.length() > release_distance:
+		var drop: float = handle_point.global_position.y - c.global_position.y - _grip_height.get(id, 0.0)
+		if err.length() > release_distance or absf(drop) > release_height or not is_upright():
 			pushers.remove_at(i)
 			mission.incident_log.tell(id, "You lost hold of the trolley")
 			continue
@@ -400,6 +428,8 @@ func _wheels(total: float) -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	# On its side, the aim prompt says how to right it (after "[E] drag Trolley").
+	note = "" if is_upright() else "then [R] to stand it up"
 	# Wheels spin with the rolling speed; the casters swing to trail the motion.
 	var v := linear_velocity if multiplayer.is_server() else (global_position - _last_pos) / maxf(delta, 0.0001)
 	_last_pos = global_position

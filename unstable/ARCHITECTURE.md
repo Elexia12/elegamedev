@@ -86,6 +86,10 @@ How the code is organised, and the decisions behind it that should hold. Level l
     your yaw is kept within 12° of the cart's heading. Those corrections are wall-checked moves (`_shift`), never
     teleports through walls. Two pushers hold the handle `grip_spread` either side of its middle (bodies are 0.7 m wide).
   - Wheel forces only act while a wheel touches something (`_on_wheels`): a trolley hanging from a hoist doesn't "grip".
+  - A pusher loses the handle when it gets `release_distance` away horizontally, moves `release_height` (0.7 m) up or
+    down from where it sat when they took it (`_grip_height`: a ledge, either way), or the trolley tips past
+    `tip_angle`. Tipped, it releases all cargo, refuses the handle, and `is_grabbable()` turns true: crew right it with
+    the ordinary grab and [R] upright (`Hands` align torque), no special righting action.
   - Fixed wheels at the handle end, casters at the far end.
   - **Cargo sticks** via a `Generic6DOFJoint3D` (static friction, no contact jitter). It breaks loose when the deck's
     acceleration exceeds `deck_friction × g`, or when the hoist or hands lift it. Loose cargo slides with kinetic
