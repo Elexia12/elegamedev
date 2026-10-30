@@ -141,6 +141,12 @@ func use(player: CrewMember, _target: Node) -> String:
 	return ""
 
 
+## Host: this crew member's hands come off the handle (a hard hit knocked
+## them off). Unlike use(), never takes the handle.
+func release_pusher(player: CrewMember) -> void:
+	pushers.erase(player.get_multiplayer_authority())
+
+
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if mission == null or not multiplayer.is_server() or freeze:

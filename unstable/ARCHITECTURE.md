@@ -51,8 +51,8 @@ How the code is organised, and the decisions behind it that should hold. Level l
   and 60 kg barely slows on a 3 kg sensor). Both reports of one blow count once (`_damage` charges only what's harder
   than the last 0.25 s). Bolted (dormant) salvage is skipped; water still damages it.
 - A prop hitting a crew member passes its momentum to `CrewMember.knock()`. At `lose_grip_momentum` (300 kg·m/s) or
-  more, the host ends their grab and tool hold and releases any machine they operate, through the usual "release" /
-  "hold_ended" events.
+  more, the host ends their grab and tool hold, releases any machine they operate and takes them off the trolley handle
+  (`Trolley.release_pusher`), through the usual "release" / "hold_ended" events and the replicated `pushers`.
 - A `DepositZone` secures salvage exactly once (`lock_secured`: frozen, moved onto the truck, value locked).
 
 ## Physics rules learned the hard way

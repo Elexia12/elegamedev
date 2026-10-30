@@ -674,6 +674,24 @@ func _initialize() -> void:
 			_drop_rubble(p.global_position + Vector3.UP * 2.07, 7.0)],
 		[0.6, func() -> void:
 			_check(_hoist().operator == 0 and p.operated_machine() == null, "and off the hoist controls")
+			_stow_rubble()
+			# The trolley, empty, in the bay; hands on its handle.
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			for b in trolley.cargo():
+				trolley.release_cargo(b)
+			trolley.linear_velocity = Vector3.ZERO
+			trolley.angular_velocity = Vector3.ZERO
+			trolley.global_transform = Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(-6.0, 0.45, -24.5))
+			_place(p, Vector3(-6.0, 0.05, -22.7), 0.0, -0.75)],
+		[1.0, func() -> void: _req("use", "PumpHall/Trolley")],
+		[0.3, func() -> void:
+			_check(p.pushing() != null, "(pushing the trolley)")
+			_drop_rubble(p.global_position + Vector3.UP * 2.07, 3.2)],
+		[0.6, func() -> void:
+			_check(p.pushing() != null, "a light knock doesn't take you off the trolley handle")
+			_drop_rubble(p.global_position + Vector3.UP * 2.07, 7.0)],
+		[0.6, func() -> void:
+			_check(p.pushing() == null, "a heavy one knocks you off it")
 			_stow_rubble()],
 
 		# --- Station failure ---------------------------------------------------------------

@@ -34,7 +34,7 @@ const AIM_REACH := 6.0
 @export var max_shake := 0.05
 ## A hit carrying this much momentum (kg·m/s, mass × speed) knocks everything
 ## out of your hands: what you carry, the wrench off its bolt, the hoist
-## controls. 60 kg of rubble falling from 1.3 m or more does it; a crate a
+## controls, the trolley handle. 60 kg of rubble falling from 1.3 m or more does it; a crate a
 ## teammate throws at you (~200) only shoves you.
 @export var lose_grip_momentum := 300.0
 
@@ -146,8 +146,9 @@ func knock(impulse: Vector3, stun: float, momentum := 0.0) -> void:
 
 
 ## Host: a hard hit. What you carry drops, the wrench comes off the bolt, your
-## hands come off the hoist controls. Your machine hears about it like any
-## other dropped hold, and you start again once you're back on your feet.
+## hands come off the hoist controls and the trolley handle. Your machine hears
+## about it like any other dropped hold, and you start again once you're back
+## on your feet.
 func _lose_grip() -> void:
 	var id := get_multiplayer_authority()
 	set_hold("", "", Vector3.ZERO, 0.0)
@@ -156,6 +157,9 @@ func _lose_grip() -> void:
 	for m in mission.machines():
 		if m.operator_id() == id:
 			m.release(self)
+	var pushed := pushing()
+	if pushed:
+		pushed.release_pusher(self)
 
 
 @rpc("any_peer", "call_local", "reliable")

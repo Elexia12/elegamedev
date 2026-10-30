@@ -82,7 +82,7 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
   the last bolt is out. One wrench per bolt, so two people on two bolts work in parallel. Keep LMB held and slide onto
   the next bolt to carry on. A tremor knocks the wrench off and undoes part of that bolt.
 - **Debris.** Rubble that hits you hard (60 kg falling from more than ~1.3 m) knocks everything out of your hands: what
-  you carry drops, the wrench comes off its bolt, your hands come off the hoist controls. A light knock only shoves you.
+  you carry drops, the wrench comes off its bolt, your hands come off the hoist controls and the trolley handle. A light knock only shoves you.
   Debris landing on loose salvage crushes it (it costs condition). Bolted-in salvage is safe from debris, but not from water.
 - **Condition.** Every piece of salvage has a condition, and its value is base × condition. A hard impact costs
   (impact speed − threshold) × fragility percent. You see sparks, a floating `−120 cr`, and the lower value when you're next to it.
@@ -234,7 +234,8 @@ godot --headless --path . --fixed-fps 60 -s res://tests/smoke_test.gd
 `blackwater_test.gd` plays a whole Blackwater run through `Mission.request()`, then a second run for the hazards. It
 follows the spec's acceptance tests:
 - unbolting (solo vs two wrenches, a tremor knocking the wrench off)
-- debris: a hard hit knocks the wrench off, drops what you carry and takes you off the hoist (a light one doesn't);
+- debris: a hard hit knocks the wrench off, drops what you carry and takes you off the hoist and the trolley handle
+  (a light one doesn't);
   it crushes a loose sensor but not a bolted one
 - fragile carrying (gentle set-down vs a drop)
 - securing exactly once, and cranking the inlet valve

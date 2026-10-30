@@ -1,35 +1,22 @@
 # UNSTABLE — progress
 
-_Last updated 2026-10-27 (see `git log` on `main` for the latest change)._
+_Last updated 2026-10-29 (see `git log` on `main` for the latest change)._
 
-**Pick up here (next session):** a hard hit should also knock you off the trolley handle (the owner asked, 2026-10-27).
-Work on a branch, then fast-forward `main`.
-- Where: `CrewMember._lose_grip()` (`scripts/player/crew_member.gd`, host side, called from `knock()` when the hit's
-  momentum ≥ `lose_grip_momentum`). It already drops grab and tool holds and releases machines. Add: remove this crew
-  member from any trolley they push. Pushers are a host-side list of peer ids, `Trolley.pushers`
-  (`scripts/facility/trolley.gd`; replicated in `net_get`). `Trolley.use()` toggles your id in or out, and
-  `_push()` drops knocked-out pushers the same way. Find the trolley with `CrewMember.pushing()` (group "pushables").
-  Probably add a small host method on `Trolley` (e.g. `release_pusher(crew)`) rather than calling `use()`, which toggles.
-- Watch: while pushing, `CrewMember._tether_to()` holds you behind the handle and cancels sideways velocity. Once you're
-  off the list the shove should apply normally on your machine. Check the knock still moves you.
-- Test: add to the "Debris: a hard hit knocks things out of your hands" section of `tests/blackwater_test.gd`. Take the
-  handle (`_req("use", "PumpHall/Trolley")`, as in the tunnel section), then `_drop_rubble(p.global_position +
-  Vector3.UP * 2.07, 7.0)`, check `p.pushing() == null`, then `_stow_rubble()`. A light hit (speed 3.2) should keep you
-  on it. Helpers `_drop_rubble` / `_stow_rubble` are at the bottom of the test. `_drop_rubble` presets the rubble's
-  velocity history, because a teleported prop otherwise registers a fake impact and its real hit is lost to the cooldown.
-- Then run all four tests (CLAUDE.md), update README (the "Debris" bullet in "How the run works", and the Tests list),
-  ARCHITECTURE (the `lose_grip_momentum` bullet), this file and the check count in CLAUDE.md.
-- After that, the owner plays the debris rules and says how they feel ("Next steps" 1).
+**Pick up here (next session):** the owner plays the debris rules (below) and says how they feel ("Next steps" 1).
+Nothing is half-built.
 
-Done 2026-10-27, the owner's debris rules:
+Done 2026-10-27 / 10-29, the owner's debris rules:
 - **A hard hit makes you let go.** Rubble (any prop) hitting a crew member with 300 kg·m/s or more
   (`CrewMember.lose_grip_momentum`: 60 kg falling from more than ~1.3 m; a thrown crate is ~200) drops what they carry,
-  knocks the wrench off the bolt (the bolt keeps its progress) and takes them off the hoist controls. A lighter knock
-  still only shoves and stuns. A dazed player's wrench doesn't pick the next bolt back up while LMB stays held.
+  knocks the wrench off the bolt (the bolt keeps its progress), and takes them off the hoist controls and the trolley
+  handle (`Trolley.release_pusher`). A lighter knock still only shoves and stuns. A dazed player's wrench doesn't pick
+  the next bolt back up while LMB stays held. All host side, in `CrewMember._lose_grip()`.
 - **Debris crushes loose salvage.** `Prop.take_hit`: a "debris" prop striking salvage costs condition from its closing
   speed (scaled down when the debris is lighter). Before this, rubble on a 3 kg sensor cost ~2% (the sensor's own jolt
   is small); now ~26%. Owner's call: **bolted salvage takes no debris damage**, but water still damages it.
-- Not yet: a hard hit doesn't knock you off the trolley handle. The owner wants it: "Pick up here".
+- Tests: the debris checks are in `tests/blackwater_test.gd` (search "Debris:"). Helpers `_drop_rubble` /
+  `_stow_rubble` at the bottom; `_drop_rubble` presets the rubble's velocity history, because a teleported prop
+  otherwise registers a fake impact and its real hit is lost to the impact cooldown.
 
 Earlier (2026-10-26), from the owner's playtest: the motor's and sensors' bolts sit on their surfaces like the VFD's;
 throwing while looking down no longer flings you after the item; no countdown on screen. The owner checked in play:
@@ -57,7 +44,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 140 checks.
+- `tests/blackwater_test.gd`: 143 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
@@ -88,12 +75,13 @@ Tests, all passing on `main`:
 ## Blockers / risks
 - No hard blockers.
 - Never tested on two real machines or with 3–4 players (localhost only). Remote-player smoothing is untested.
-- A careful hoist can still knock the motor's condition in some runs: the test passes only because the random
-  sequence repeats (cosmetic sounds once shifted it, and the check failed at 49%). Look at it when tuning the hoist.
+- A careful hoist can still knock the motor's condition in some runs. The check "careful hoisting costs nothing more" is
+  flaky: on 2026-10-29 identical runs gave 41% (FAIL) and 44% (pass). If it fails alone, rerun before suspecting your
+  change. Look at it when tuning the hoist.
 - Sounds were chosen by ear on the listening page, not yet in play. Volume cuts were judged there, not in the game's mix.
 
 ## Next steps (owner's call on order)
-1. **Debris feel (built 2026-10-27; the trolley handle part is next, see "Pick up here").** The owner plays it: is 300 kg·m/s the right hit to make you let go, and is the
+1. **Debris feel (built 2026-10-27/29).** The owner plays it: is 300 kg·m/s the right hit to make you let go, and is the
    crush damage on salvage too much or too little? Tuning: `lose_grip_momentum` on the crew, `fragility` /
    `damage_threshold` on each salvage.
 2. **Sound tweaking.** Every slot picked by ear on the listening page; `chain_loop` and `deck_groan` came from
