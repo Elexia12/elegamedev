@@ -3,7 +3,7 @@
 _Last updated 2026-11-03 (see `git log` on `main` for the latest change)._
 
 ## Pick up here (next session)
-Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 239, smoke 29,
+Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 241, smoke 29,
 both network tests agree).
 
 **The owner's missing steps:** none. On 2026-11-03 they played it and said the breathing, the blur, carrying and the stamina
@@ -16,6 +16,10 @@ numbers feel right. The off-map fix was confirmed too. Tuning if that changes: `
 3. If a "launched at" or "fell off the map" warning shows up with no crew member in what it was touching, there's a second cause to find.
 4. Close the test gaps from the straps work: a client sees the straps go on, and a hoist lifts a strapped trolley.
 5. Carry on with "Next steps" below (sound in play, network readiness, the drain pump).
+
+Done 2026-11-03, the owner's ask: the wrench and straps look like what they are. `Head/ToolModel` holds a `WrenchModel` and a
+`StrapsModel` made of primitive meshes (edit them in `scenes/player/player.tscn`); `CrewTool.model` picks one, and tools without
+one (the reactor's winch and pressure tool) still show the coloured `Box`. Checked in screenshots.
 
 Done 2026-11-03, over a real connection (`tests/blackwater_net_test.gd`, localhost only): carrying, shared lifting and reviving
 all agree between host and client. It found that a client's carried item trailed its hands by 0.6 m walking or turning, since its
@@ -180,7 +184,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 239 checks.
+- `tests/blackwater_test.gd`: 241 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).

@@ -923,6 +923,18 @@ func _initialize() -> void:
 			p2 = m.crew.member(99)
 			_place(p2, Vector3(-3.0, 0.05, -27.0), 0.0, 0.0)],
 
+		# --- The tool in your hand looks like it --------------------------------------------
+		[0.1, func() -> void:
+			_req("hold", "")
+			p.hands.holding = null
+			p.select_tool(0)],
+		[0.1, func() -> void:
+			_check(p.tools[0].model.visible and not p.tools[1].model.visible and not p.tool_box.visible, "the wrench shows its own model")
+			p.select_tool(1)],
+		[0.1, func() -> void:
+			_check(p.tools[1].model.visible and not p.tools[0].model.visible and not p.tool_box.visible, "so do the straps")
+			p.select_tool(0)],
+
 		# --- In your hands: one or two, and what that leaves for tools ------------------------
 		[0.1, func() -> void:
 			_req("hold", "")

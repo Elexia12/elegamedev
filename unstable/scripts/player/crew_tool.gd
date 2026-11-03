@@ -9,7 +9,9 @@ extends Node
 
 @export var display_name := "TOOL"
 @export var color := Color.WHITE
-## Size of the box the player holds (the Head/ToolModel mesh is scaled to it).
+## This tool's own model (a child of Head/ToolModel), shown while it's selected.
+@export var model: Node3D
+## Without one, the player holds a box of this size, in `color`.
 @export var model_size := Vector3(0.1, 0.1, 0.3)
 ## InteractPoint kinds this tool works on (used for "switch to …" hints).
 @export var handles: PackedStringArray = []

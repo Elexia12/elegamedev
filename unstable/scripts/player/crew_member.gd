@@ -79,7 +79,8 @@ var tools: Array[CrewTool] = []
 @onready var camera: Camera3D = $Head/Camera3D
 @onready var interact_ray: RayCast3D = $Head/Camera3D/InteractRay
 @onready var grab_ray: RayCast3D = $Head/Camera3D/GrabRay
-@onready var tool_model: MeshInstance3D = $Head/ToolModel
+@onready var tool_model: Node3D = $Head/ToolModel
+@onready var tool_box: MeshInstance3D = $Head/ToolModel/Box
 @onready var heavy_sound: LoopSound = $Head/HeavyBreathSound
 @onready var catch_breath_sound: LoopSound = $Head/CatchBreathSound
 @onready var body_mesh: MeshInstance3D = $Body
@@ -107,7 +108,7 @@ func _ready() -> void:
 	body_mat.albedo_color = Color.from_hsv(fmod(id * 0.618034, 1.0), 0.55, 0.9)
 	body_mesh.material_override = body_mat
 	_tool_mat.emission_enabled = true
-	tool_model.material_override = _tool_mat
+	tool_box.material_override = _tool_mat
 	grab_ray.add_exception(self)
 	var mine := is_multiplayer_authority()
 	camera.current = mine
@@ -634,5 +635,9 @@ func _update_visuals() -> void:
 	var t := current_tool()
 	_tool_mat.albedo_color = t.color
 	_tool_mat.emission = t.color * 0.3
-	tool_model.scale = t.model_size
+	tool_box.scale = t.model_size
+	tool_box.visible = t.model == null
+	for other in tools:
+		if other.model:
+			other.model.visible = other == t
 	name_label.visible = not is_multiplayer_authority()

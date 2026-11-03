@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=45 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/crew_member.gd" id="1_cm"]
 [ext_resource type="Script" path="res://scripts/audio/loop_sound.gd" id="13_ls"]
@@ -33,6 +33,92 @@ material = SubResource("Mat_visor")
 size = Vector3(0.5, 0.18, 0.14)
 
 [sub_resource type="BoxMesh" id="Mesh_tool"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_steel"]
+albedo_color = Color(0.78, 0.8, 0.82, 1)
+metallic = 0.25
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Mat_dark_steel"]
+albedo_color = Color(0.3, 0.32, 0.35, 1)
+metallic = 0.2
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Mat_grip"]
+albedo_color = Color(0.95, 0.42, 0.08, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="Mat_webbing"]
+albedo_color = Color(0.12, 0.38, 0.95, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="Mesh_w_handle"]
+material = SubResource("Mat_steel")
+size = Vector3(0.045, 0.02, 0.36)
+
+[sub_resource type="BoxMesh" id="Mesh_w_grip"]
+material = SubResource("Mat_grip")
+size = Vector3(0.06, 0.032, 0.2)
+
+[sub_resource type="BoxMesh" id="Mesh_w_head"]
+material = SubResource("Mat_steel")
+size = Vector3(0.15, 0.036, 0.085)
+
+[sub_resource type="BoxMesh" id="Mesh_w_fixed"]
+material = SubResource("Mat_steel")
+size = Vector3(0.05, 0.036, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_w_slide"]
+material = SubResource("Mat_dark_steel")
+size = Vector3(0.05, 0.03, 0.1)
+
+[sub_resource type="CylinderMesh" id="Mesh_w_wheel"]
+material = SubResource("Mat_dark_steel")
+top_radius = 0.024
+bottom_radius = 0.024
+height = 0.056
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_s_roll"]
+material = SubResource("Mat_webbing")
+top_radius = 0.085
+bottom_radius = 0.085
+height = 0.06
+radial_segments = 18
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_s_core"]
+material = SubResource("Mat_dark_steel")
+top_radius = 0.024
+bottom_radius = 0.024
+height = 0.068
+radial_segments = 14
+rings = 1
+
+[sub_resource type="BoxMesh" id="Mesh_s_tail"]
+material = SubResource("Mat_webbing")
+size = Vector3(0.05, 0.006, 0.17)
+
+[sub_resource type="BoxMesh" id="Mesh_s_body"]
+material = SubResource("Mat_steel")
+size = Vector3(0.095, 0.032, 0.13)
+
+[sub_resource type="BoxMesh" id="Mesh_s_lever"]
+material = SubResource("Mat_dark_steel")
+size = Vector3(0.022, 0.016, 0.12)
+
+[sub_resource type="CylinderMesh" id="Mesh_s_spool"]
+material = SubResource("Mat_dark_steel")
+top_radius = 0.022
+bottom_radius = 0.022
+height = 0.1
+radial_segments = 14
+rings = 1
+
+[sub_resource type="BoxMesh" id="Mesh_s_hook"]
+material = SubResource("Mat_steel")
+size = Vector3(0.055, 0.016, 0.085)
 
 [sub_resource type="StandardMaterial3D" id="Mat_marker"]
 shading_mode = 0
@@ -124,9 +210,96 @@ editor_description = "Finds the surface you look at (6 m): props to grab (within
 target_position = Vector3(0, 0, -6)
 collision_mask = 21
 
-[node name="ToolModel" type="MeshInstance3D" parent="Head"]
+[node name="ToolModel" type="Node3D" parent="Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, -0.32, -0.75)
+editor_description = "What you hold. Hands reach for this point. A tool with its own `model` shows that; otherwise Box, sized and coloured by the tool."
+
+[node name="Box" type="MeshInstance3D" parent="Head/ToolModel"]
+cast_shadow = 0
 mesh = SubResource("Mesh_tool")
+
+[node name="WrenchModel" type="Node3D" parent="Head/ToolModel"]
+visible = false
+editor_description = "An adjustable wrench, lying flat towards you: handle and grip, angled head, a fixed and a sliding jaw, the thumb wheel."
+transform = Transform3D(1, 0, 0, 0, 0.78801, -0.61566, 0, 0.61566, 0.78801, 0, 0.02, 0)
+
+[node name="Handle" type="MeshInstance3D" parent="Head/ToolModel/WrenchModel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.05)
+cast_shadow = 0
+mesh = SubResource("Mesh_w_handle")
+
+[node name="Grip" type="MeshInstance3D" parent="Head/ToolModel/WrenchModel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.03)
+cast_shadow = 0
+mesh = SubResource("Mesh_w_grip")
+
+[node name="Head" type="Node3D" parent="Head/ToolModel/WrenchModel"]
+transform = Transform3D(0.92718, 0, 0.37461, 0, 1, 0, -0.37461, 0, 0.92718, 0, 0, -0.25)
+
+[node name="Block" type="MeshInstance3D" parent="Head/ToolModel/WrenchModel/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_w_head")
+
+[node name="FixedJaw" type="MeshInstance3D" parent="Head/ToolModel/WrenchModel/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0, -0.1)
+cast_shadow = 0
+mesh = SubResource("Mesh_w_fixed")
+
+[node name="SlidingJaw" type="MeshInstance3D" parent="Head/ToolModel/WrenchModel/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0, -0.09)
+cast_shadow = 0
+mesh = SubResource("Mesh_w_slide")
+
+[node name="ThumbWheel" type="MeshInstance3D" parent="Head/ToolModel/WrenchModel/Head"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.02, 0.022, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_w_wheel")
+
+[node name="StrapsModel" type="Node3D" parent="Head/ToolModel"]
+visible = false
+editor_description = "Ratchet straps: a roll of the blue webbing the straps show on the cargo, a steel ratchet with its lever, and a hook on the loose end."
+transform = Transform3D(1, 0, 0, 0, 0.78801, -0.61566, 0, 0.61566, 0.78801, 0, 0.03, 0)
+
+[node name="Roll" type="MeshInstance3D" parent="Head/ToolModel/StrapsModel"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_s_roll")
+
+[node name="Core" type="MeshInstance3D" parent="Head/ToolModel/StrapsModel"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_s_core")
+
+[node name="Tail" type="MeshInstance3D" parent="Head/ToolModel/StrapsModel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.082, -0.09)
+cast_shadow = 0
+mesh = SubResource("Mesh_s_tail")
+
+[node name="Ratchet" type="MeshInstance3D" parent="Head/ToolModel/StrapsModel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, -0.22)
+cast_shadow = 0
+mesh = SubResource("Mesh_s_body")
+
+[node name="Lever" type="MeshInstance3D" parent="Head/ToolModel/StrapsModel"]
+transform = Transform3D(1, 0, 0, 0, 0.88295, -0.46947, 0, 0.46947, 0.88295, 0.03, 0.13, -0.235)
+cast_shadow = 0
+mesh = SubResource("Mesh_s_lever")
+
+[node name="Spool" type="MeshInstance3D" parent="Head/ToolModel/StrapsModel"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.11, -0.17)
+cast_shadow = 0
+mesh = SubResource("Mesh_s_spool")
+
+[node name="HookBase" type="MeshInstance3D" parent="Head/ToolModel/StrapsModel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, -0.32)
+cast_shadow = 0
+mesh = SubResource("Mesh_s_hook")
+
+[node name="HookTip" type="MeshInstance3D" parent="Head/ToolModel/StrapsModel"]
+transform = Transform3D(1, 0, 0, 0, 0.34202, -0.93969, 0, 0.93969, 0.34202, 0, 0.122, -0.365)
+cast_shadow = 0
+mesh = SubResource("Mesh_s_hook")
 
 [node name="ArmL" type="Node3D" parent="Head"]
 editor_description = "Posed by Hands: reaches for what you hold. Out of sight when that hand is free."
@@ -207,20 +380,20 @@ color = Color(0.2, 0.85, 1, 1)
 model_size = Vector3(0.08, 0.08, 0.4)
 handles = PackedStringArray("valve")
 
-[node name="Wrench" type="Node" parent="Tools"]
+[node name="Wrench" type="Node" parent="Tools" node_paths=PackedStringArray("model")]
 editor_description = "WrenchTool: hold LMB on a mounting's bolts to unbolt salvage (two wrenches = twice as fast). On a valve wheel: hold LMB to crank it shut, RMB to crank it open."
 script = ExtResource("7_wr")
 display_name = "WRENCH"
 color = Color(1, 0.55, 0.15, 1)
-model_size = Vector3(0.06, 0.06, 0.36)
+model = NodePath("../../Head/ToolModel/WrenchModel")
 handles = PackedStringArray("bolts", "valve")
 
-[node name="Straps" type="Node" parent="Tools"]
+[node name="Straps" type="Node" parent="Tools" node_paths=PackedStringArray("model")]
 editor_description = "StrapTool: ratchet straps. Hold LMB on the trolley (or its load) for strap_time to strap the load down; again to undo them. Strapped cargo never slides off."
 script = ExtResource("12_st")
 display_name = "STRAPS"
 color = Color(0.2, 0.45, 1, 1)
-model_size = Vector3(0.14, 0.14, 0.1)
+model = NodePath("../../Head/ToolModel/StrapsModel")
 
 [node name="Hands" type="Node" parent="."]
 editor_description = "E grab / let go, RMB throw, R turn upright/flat. What you carry alone sits in your hands (one or two, by size). grab_force caps what one person moves; lifting strength adds up across everyone holding it."
