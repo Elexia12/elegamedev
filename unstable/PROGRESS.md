@@ -3,14 +3,15 @@
 _Last updated 2026-11-03 (see `git log` on `main` for the latest change)._
 
 ## Pick up here (next session)
-Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 230, smoke 29,
+Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 233, smoke 29,
 both network tests agree).
 
 **The owner's missing steps** (play `main`):
-0. **Hear the breathing and see the blur in play:** the owner picked both sounds by ear, then Claude filtered out the car and
-   the footsteps they noticed; nobody has heard that result. If they're still there, raise the `highpass` cutoff in
-   `tools/build_sfx.py`. Judge whether the blur at 15% stamina and below is too much to get out of danger (`Faint From` on
-   the HUD, `max_blur` in `shaders/faint_blur.gdshader`).
+0. **Pick the three breathing sounds on the listening page** (Claude then wires them in), and hear them in play. Page:
+   `python tools/audition_sfx.py C:/Users/XPC/Documents/Godot/UNSTABLE_sound_packs --only=breath_strain_loop,breath_heavy_loop,breath_recover_loop`.
+   Volumes are `full_db` on `StrainSound`, `HeavyBreathSound`, `CatchBreathSound` under the player's Head. Also judge whether
+   the blur at 15% stamina and below is too much to get out of danger (`Faint From` on the HUD, `max_blur` in
+   `shaders/faint_blur.gdshader`).
 1. **Carry things:** a sensor in one hand; the VFD module or a crate in both.
    Check walking and turning, setting something down by looking down, and throwing (now RMB). Judge the upright jack,
    which is tall enough to cross the crosshair, and how much big items block your view (tuning: `Hands`' "In your hands"
@@ -29,10 +30,15 @@ both network tests agree).
 5. Carry on with "Next steps" below (sound in play, network readiness, the drain pump).
 
 Done 2026-11-03, polish for the game test:
-- **Breathing in two layers**, picked by the owner on the listening page (the first try was "horrible"): strain from 60%
-  stamina, full by 30% (`Vitals.strain_below`, `heavy_below`), then heavy breathing on top, heaviest at zero. Silent
-  underwater and passed out. Replicated (`Vitals.strain`, `heavy`), so nearby players hear it. Volumes: `StrainSound` and
-  `HeavyBreathSound` under the player's Head. Sources in `audio/sfx/CREDITS.md`, low-cut in `tools/build_sfx.py`.
+- **Breathing, one sound at a time:** exerting yourself, strain from 60% stamina, then it stops and heavy breathing takes
+  over at 30%. Resting below 60%, you get your breath back, fading out as stamina returns (`Vitals.strain_below`,
+  `heavy_below`, `recover_below`). Silent underwater and passed out. Replicated, so nearby players hear it.
+- **Why volume changes did nothing:** a 3D sound at zero distance from the listener goes to its maximum whatever its volume
+  (measured: -9 and -40 dB came out the same). Your own breathing is now a plain sound; other players' stays 3D. Anything else
+  placed at the camera would have the same problem.
+- **Sounds:** strain and heavy are the owner's first picks, low-cut at 250 Hz for a car and footsteps. The recovery loop is a
+  synthetic placeholder. `synth_breaths` in `tools/build_sfx.py` makes breaths from filtered noise; the owner is open to trying
+  them, and the page offers both.
 - **Fainting blur:** below 35% stamina (`faint_from` on the HUD) the world blurs as the edges darken, drifting a little near
   the end; HUD text stays sharp (`shaders/faint_blur.gdshader`). Checked in screenshots at 30%, 15% and 3%.
 - **End slabs no longer fling you** (`Prop._on_body_entered`): a prop dropping away under your feet isn't a hit. Test: stand
@@ -169,7 +175,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 230 checks.
+- `tests/blackwater_test.gd`: 233 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
@@ -205,6 +211,10 @@ Tests, all passing on `main`:
 - A careful hoist can still knock the motor's condition in some runs. The check "careful hoisting costs nothing more" is
   flaky: on 2026-10-29 identical runs gave 41% (FAIL) and 44% (pass). If it fails alone, rerun before suspecting your
   change. Look at it when tuning the hoist.
+- **Rare test failure:** one Blackwater run of about eight failed at "its hook reaches the motor down in the wreck of the
+  corridor", and everything after it failed too (55 failures). The next five runs passed. Not understood: it may be a run where
+  the motor lands out of the corridor hoist's reach, which would matter in play. The check now prints where the motor and
+  hook were, so read that if it happens again.
 - Sounds were chosen by ear on the listening page, not yet in play. Volume cuts were judged there, not in the game's mix.
 
 ## Next steps (owner's call on order)

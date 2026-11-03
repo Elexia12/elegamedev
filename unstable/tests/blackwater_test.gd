@@ -541,7 +541,7 @@ func _initialize() -> void:
 			tick = Callable()
 			_req("drive", "CorridorHoist", "", Vector3.ZERO)
 			var h := _n("CorridorHoist") as OverheadHoist
-			_check(h.eye_in_reach() != null, "its hook reaches the motor down in the wreck of the corridor")
+			_check(h.eye_in_reach() != null, "its hook reaches the motor down in the wreck of the corridor (motor at %s, hook at %s)" % [(_n("PumpHall/PumpMotor") as Node3D).global_position.snapped(Vector3.ONE * 0.1), h.hook_position().snapped(Vector3.ONE * 0.1)])
 			# A teammate climbs down over the fallen slabs and hooks it.
 			m.crew.add_member(97)
 			var helper := m.crew.member(97)
@@ -998,23 +998,33 @@ func _initialize() -> void:
 		# --- Out of breath ---------------------------------------------------------------------
 		[0.1, func() -> void:
 			fresh = false
-			p.vitals.stamina = 100.0],
+			p.vitals.stamina = 100.0
+			_place(p, Vector3(-8.0, 0.05, -26.0), 0.0, 0.0)],
 		[0.3, func() -> void:
 			_check(not p.strain_sound.playing and not p.heavy_sound.playing and not _n("HUD").faint_blur.visible, "fresh, you breathe quietly and see clearly")
+			_check(p.strain_sound.attenuation_model == AudioStreamPlayer3D.ATTENUATION_DISABLED and p2.strain_sound.attenuation_model != AudioStreamPlayer3D.ATTENUATION_DISABLED, "your own breathing is a plain sound, so its volume works; others hear you in 3D")
+			p.bot_input = Vector2(0, 0.3)
+			p.bot_sprint = true
 			p.vitals.stamina = 45.0],
 		[0.5, func() -> void:
-			_check(p.strain_sound.playing and not p.heavy_sound.playing, "getting low, the strain starts to show (%.1f)" % p.vitals.strain)
+			_check(p.strain_sound.playing and p.vitals.heavy == 0.0, "exerting yourself and getting low, the strain starts to show (%.1f)" % p.vitals.strain)
 			_check(not _n("HUD").faint_blur.visible, "and you still see clearly")
-			mark_f = p.vitals.strain
 			p.vitals.stamina = 22.0],
-		[0.5, func() -> void:
-			_check(p.vitals.strain > mark_f and p.heavy_sound.playing, "lower, it's heavy breathing on top (%.1f)" % p.vitals.heavy)
+		[1.2, func() -> void:
+			_check(p.vitals.strain == 0.0 and not p.strain_sound.playing and p.heavy_sound.playing, "lower, the strain stops and heavy breathing takes over (%.1f)" % p.vitals.heavy)
 			_check(_n("HUD").faint_blur.visible, "and the view starts to blur")
 			mark_f = (_n("HUD").faint_blur.material as ShaderMaterial).get_shader_parameter("amount")
 			p.vitals.stamina = 8.0],
 		[0.1, func() -> void:
 			var now: float = (_n("HUD").faint_blur.material as ShaderMaterial).get_shader_parameter("amount")
 			_check(now > mark_f, "the blur grows as you get closer to fainting (%.2f -> %.2f)" % [mark_f, now])
+			p.bot_input = Vector2.ZERO
+			p.bot_sprint = false
+			p.vitals.stamina = 10.0],
+		[1.6, func() -> void:
+			_check(p.vitals.catching_breath > 0.0 and p.catch_breath_sound.playing and p.vitals.heavy == 0.0, "stop and rest: you get your breath back (%.1f)" % p.vitals.catching_breath)],
+		[4.0, func() -> void:
+			_check(p.vitals.catching_breath == 0.0, "and it fades out as your stamina returns (%d)" % roundi(p.vitals.stamina))
 			fresh = true],
 		[0.1, func() -> void:
 			pass],

@@ -37,6 +37,15 @@ def cut(rel, start, length):
     return lambda: B.cut(L(rel), start, length)
 
 
+def clean(rel, start, length, hz=250.0):
+    """A recording with the rumble and footsteps under the breath cut out."""
+    return lambda: B.highpass(B.cut(L(rel), start, length), hz)
+
+
+def synth(*args):
+    return lambda: B.synth_breaths(*args)
+
+
 def sections(rel, starts, length, extra=None):
     """Variations cut from one long recording, optionally with a quiet layer under each."""
     def make():
@@ -152,29 +161,34 @@ SLOTS = [
         ("loops machine 11", lambda: L(LOOPS + "machine_11.ogg")),
         ("Kenney engine circular 0", lambda: L(SCI + "engineCircular_000.ogg")),
     ]),
-    ("breath_strain_loop", "loop", "STRAIN: stamina getting low, the effort starts to show (quieter layer)", -24.0, 0.4, [
-        ("struggling breaths A", cut(FS + "breath/711359_struggled.mp3", 10.0, 6.0)),
-        ("struggling breaths B", cut(FS + "breath/711359_struggled.mp3", 18.0, 5.0)),
-        ("tired, settling A", cut(FS + "breath/33939_breathing-exhausted.mp3", 5.0, 5.0)),
-        ("tired, settling B", cut(FS + "breath/33939_breathing-exhausted.mp3", 9.0, 8.0)),
-        ("ragged, quiet", cut(FS + "breath/554307_scared-breathing.mp3", 3.0, 6.0)),
-        ("effort sounds A", cut(FS + "breath/511023_effort-grunts.mp3", 20.0, 6.0)),
-        ("effort sounds B", cut(FS + "breath/511023_effort-grunts.mp3", 8.0, 6.0)),
-        ("lifting something heavy", cut(FS + "breath/481734_lifting-grunt.mp3", 3.0, 6.5)),
-        ("low groans", cut(FS + "breath/500555_groaning.mp3", 20.0, 6.0)),
+    ("breath_strain_loop", "loop", "STRAIN: exerting yourself, stamina getting low. Stops when HEAVY starts.", -24.0, 0.4, [
+        ("recorded: tired, settling B", clean(FS + "breath/33939_breathing-exhausted.mp3", 9.0, 8.0)),
+        ("recorded: struggling breaths", clean(FS + "breath/711359_struggled.mp3", 10.0, 6.0)),
+        ("recorded: effort sounds", clean(FS + "breath/511023_effort-grunts.mp3", 20.0, 6.0)),
+        ("synth: steady, through the nose", synth(8.0, 0.6, 1.2)),
+        ("synth: steady, open mouth", synth(8.0, 0.65, 0.85)),
+        ("synth: effort, some throat", synth(8.0, 0.65, 0.85, 0.05)),
+        ("synth: effort, more throat", synth(8.0, 0.7, 0.75, 0.12)),
+        ("synth: tight and uneven", synth(8.0, 0.75, 0.95, 0.03, 0.45)),
     ]),
-    ("breath_heavy_loop", "loop", "HEAVY: nearly out, about to faint (louder layer, plays over the strain)", -19.0, 0.4, [
-        ("exhausted, hard A", cut(FS + "breath/33939_breathing-exhausted.mp3", 1.0, 5.0)),
-        ("exhausted, hard B", cut(FS + "breath/33939_breathing-exhausted.mp3", 2.0, 3.5)),
-        ("struggling, loud A", cut(FS + "breath/711359_struggled.mp3", 12.0, 5.0)),
-        ("struggling, loud B", cut(FS + "breath/711359_struggled.mp3", 20.0, 4.0)),
-        ("ragged A", cut(FS + "breath/554307_scared-breathing.mp3", 24.0, 6.0)),
-        ("ragged B", cut(FS + "breath/554307_scared-breathing.mp3", 18.0, 5.0)),
-        ("ragged C", cut(FS + "breath/554307_scared-breathing.mp3", 32.0, 4.0)),
-        ("after running", cut(FS + "breath/456037_breathing-running.mp3", 24.0, 6.0)),
-        ("raspy groans A", cut(FS + "breath/500555_groaning.mp3", 2.0, 6.0)),
-        ("raspy groans B", cut(FS + "breath/500555_groaning.mp3", 16.0, 6.0)),
-        ("pained grunts", lambda: B.trim(L(FS + "breath/256603_male-grunts.mp3"))),
+    ("breath_heavy_loop", "loop", "HEAVY: nearly out, about to faint. Comes in as STRAIN stops.", -19.0, 0.4, [
+        ("recorded: exhausted, hard", clean(FS + "breath/33939_breathing-exhausted.mp3", 1.0, 5.0)),
+        ("recorded: ragged A", clean(FS + "breath/554307_scared-breathing.mp3", 24.0, 6.0)),
+        ("recorded: ragged B", clean(FS + "breath/554307_scared-breathing.mp3", 18.0, 5.0)),
+        ("synth: panting", synth(6.0, 1.3, 0.95)),
+        ("synth: fast panting", synth(6.0, 1.8, 1.0, 0.0, 0.2)),
+        ("synth: panting, throat", synth(6.0, 1.3, 0.85, 0.08)),
+        ("synth: ragged, throat", synth(6.0, 1.5, 0.8, 0.12, 0.5)),
+        ("synth: deep gasps", synth(6.0, 0.9, 0.8, 0.1, 0.25, 0.5)),
+    ]),
+    ("breath_recover_loop", "loop", "GETTING YOUR BREATH BACK: resting while stamina returns. Fades out as it does.", -24.0, 0.05, [
+        ("recorded: settling A", clean(FS + "breath/33939_breathing-exhausted.mp3", 9.0, 8.0)),
+        ("recorded: settling B", clean(FS + "breath/33939_breathing-exhausted.mp3", 13.0, 8.0)),
+        ("recorded: running, slowed", lambda: B.pitched(B.highpass(B.cut(L(FS + "breath/456037_breathing-running.mp3"), 30.0, 6.0), 250.0), 0.75)),
+        ("synth: slow, deep", synth(10.0, 0.35, 0.85)),
+        ("synth: slowing", synth(9.0, 0.45, 0.9, 0.04)),
+        ("synth: long sighs", synth(10.0, 0.3, 0.8, 0.06, 0.0, 0.35)),
+        ("synth: through the nose", synth(9.0, 0.4, 1.25)),
     ]),
     ("chain_loop", "loop", "Hoist chain running through the block (rattling links)", -18.0, 0.3, [
         ("factory chains A", cut(FS + "155859_truss-heavy-chains.mp3", 76.2, 3.0)),

@@ -21,10 +21,13 @@ signal recovered
 @export var recover_rate := 14.0
 ## Seconds of no exertion before it starts coming back.
 @export var recover_delay := 1.0
-## The strain starts to show below this share of stamina, and it builds from there.
+## While you exert yourself, the strain starts to show below this share of
+## stamina, and it builds from there.
 @export_range(0.0, 1.0) var strain_below := 0.6
-## Below this share it's heavy breathing on top of the strain, heaviest at zero.
+## Below this share the strain gives way to heavy breathing, heaviest at zero.
 @export_range(0.0, 1.0) var heavy_below := 0.3
+## Resting below this share, you can be heard getting your breath back.
+@export_range(0.0, 1.0) var recover_below := 0.6
 @export_group("Costs")
 ## Per second of sprinting.
 @export var sprint_cost := 9.0
@@ -56,10 +59,11 @@ signal recovered
 
 var stamina := 100.0
 var knocked := false
-## How loud each breathing layer is, 0..1 in steps (replicated, so everyone near
-## you hears it).
+## How loud each breathing sound is, 0..1 in steps; only one plays at a time
+## (replicated, so everyone near you hears it).
 var strain := 0.0
 var heavy := 0.0
+var catching_breath := 0.0
 var crew: CrewMember
 var _rest := 0.0
 var _out_time := 0.0
@@ -99,6 +103,26 @@ func wake_up() -> void:
 	_rest = recover_delay
 
 
+## Owner: which breathing sound fits right now. Heavy comes in strong as the
+## strain stops.
+func _update_breathing(under: bool, exerting: bool) -> void:
+	var left := stamina / stamina_max
+	if under:
+		_set_breathing(0.0, 0.0, 0.0)
+	elif not exerting:
+		_set_breathing(0.0, 0.0, clampf((recover_below - left) / recover_below * 1.5, 0.0, 1.0))
+	elif left < heavy_below:
+		_set_breathing(0.0, lerpf(1.0, 0.6, left / heavy_below), 0.0)
+	else:
+		_set_breathing(clampf((strain_below - left) / (strain_below - heavy_below), 0.0, 1.0), 0.0, 0.0)
+
+
+func _set_breathing(strain_level: float, heavy_level: float, catching_level: float) -> void:
+	strain = snappedf(strain_level, 0.1)
+	heavy = snappedf(heavy_level, 0.1)
+	catching_breath = snappedf(catching_level, 0.1)
+
+
 func _head_underwater() -> bool:
 	var head := crew.head.global_position
 	return crew.mission.water_surface_at(head) > head.y
@@ -108,11 +132,8 @@ func _physics_process(delta: float) -> void:
 	if crew.mission == null or not crew.is_multiplayer_authority():
 		return
 	var under := _head_underwater()
-	var left := stamina / stamina_max
-	var silent := knocked or under
-	strain = 0.0 if silent else snappedf(clampf((strain_below - left) / (strain_below - heavy_below), 0.0, 1.0), 0.1)
-	heavy = 0.0 if silent else snappedf(clampf((heavy_below - left) / heavy_below, 0.0, 1.0), 0.1)
 	if knocked:
+		_set_breathing(0.0, 0.0, 0.0)
 		_out_time += delta
 		if under and _out_time >= drown_time:
 			knocked = false
@@ -129,6 +150,7 @@ func _physics_process(delta: float) -> void:
 		_rest -= delta
 		if _rest <= 0.0:
 			stamina = minf(stamina_max, stamina + recover_rate * delta)
+	_update_breathing(under, effort > 0.0 or _rest > 0.0)
 	if stamina <= 0.0:
 		stamina = 0.0
 		knock_out("%s blacked out underwater" % crew.display_name if under else "%s passed out" % crew.display_name)

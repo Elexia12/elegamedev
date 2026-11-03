@@ -89,6 +89,41 @@ def highpass(x, hz, width=60.0):
     return np.fft.irfft(spec, len(x))
 
 
+def synth_breaths(seconds, rate, bright=1.0, voice=0.0, rough=0.0, inhale=0.4, seed=1):
+    """Breaths made from filtered noise: a higher, shorter in-breath and a lower
+    out-breath per cycle. `rate` breaths/s, `voice` how much throat is in the
+    out-breath, `rough` how ragged it is. Starts and ends in silence, so it loops."""
+    rng = np.random.default_rng(seed)
+    n = int(seconds * SR)
+    freq = np.fft.rfftfreq(n, 1.0 / SR)
+
+    def band(lo, hi):
+        spec = np.fft.rfft(rng.standard_normal(n))
+        spec *= np.clip((freq - lo * 0.7) / (lo * 0.3), 0, 1) * np.clip((hi * 1.3 - freq) / (hi * 0.3), 0, 1)
+        y = np.fft.irfft(spec, n)
+        return y / np.sqrt((y ** 2).mean())
+
+    air_in, air_out = band(1100 * bright, 3400 * bright), band(450 * bright, 1700 * bright)
+    env_in, env_out = np.zeros(n), np.zeros(n)
+    cycles = max(1, int(round(seconds * rate)))
+    edges = np.linspace(0, n, cycles + 1).astype(int)
+    for a, b in zip(edges[:-1], edges[1:]):
+        length = b - a
+        split = int(length * inhale * rng.uniform(0.85, 1.15))
+        gain = rng.uniform(0.75, 1.0)
+        env_in[a:a + split] = np.sin(np.linspace(0, np.pi, split)) ** 2 * gain * 0.55
+        env_out[a + split:b] = np.sin(np.linspace(0, np.pi, length - split)) ** 1.5 * gain
+    t = np.arange(n) / SR
+    pitch = 95.0 * (1.0 + 0.04 * np.sin(2 * np.pi * 0.7 * t))
+    phase = np.cumsum(pitch) / SR * 2 * np.pi
+    throat = sum(np.sin(phase * h) / h for h in range(1, 9))
+    y = env_in * air_in + env_out * (air_out + voice * 2.0 * throat)
+    if rough > 0.0:
+        flutter = np.interp(t, np.arange(0, seconds + 0.03, 0.03), rng.uniform(1.0 - rough, 1.0, int(seconds / 0.03) + 2))
+        y *= flutter
+    return y
+
+
 def fade_out(x, seconds=0.03):
     k = min(len(x), int(seconds * SR))
     x = x.copy()
@@ -224,6 +259,7 @@ def build():
     # The owner's picks. Low-cut: a car behind the first, footsteps behind the second.
     a_loop("breath_strain_loop", pitched(highpass(cut(load(FS + "breath/33939_breathing-exhausted.mp3"), 5.0, 5.0), 250.0), 0.85), -24.0, 0.4)
     a_loop("breath_heavy_loop", pitched(highpass(cut(load(FS + "breath/456037_breathing-running.mp3"), 24.0, 6.0), 250.0), 0.95), -19.0, 0.4)
+    a_loop("breath_recover_loop", synth_breaths(9.0, 0.45, 0.9, 0.04, 0.0, 0.42), -24.0, 0.05)
     a_loop("trolley_roll_loop", pitched(load(LOOPS + "rolling.ogg"), 1.2), -15.0, 0.2)
     a_loop("water_gush_loop", pitched(load(WATER + "loop_water_03.ogg"), 0.8), -15.0, 0.5)
     # A hiss over running water: pressure escaping, not a tap.

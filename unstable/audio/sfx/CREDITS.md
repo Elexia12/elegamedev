@@ -22,6 +22,8 @@ Every recording here is **CC0** (public domain): free to use, modify and ship, n
 | Breathing | scarbelly25 (Freesound) | https://freesound.org/s/33939/ | a crew member's strain as stamina drops |
 | heavy breathing while running | florianreichelt (Freesound) | https://freesound.org/s/456037/ | a crew member's heavy breathing, close to passing out |
 
+`breath_recover_loop` is synthesised (`synth_breaths` in `tools/build_sfx.py`), not a recording.
+
 To swap a sound: replace its `.wav` (same name), or change the source in `tools/build_sfx.py` and rebuild.
 
 ## Rebuilding: where `tools/build_sfx.py` expects the packs
