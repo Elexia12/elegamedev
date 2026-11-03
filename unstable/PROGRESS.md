@@ -3,13 +3,14 @@
 _Last updated 2026-11-03 (see `git log` on `main` for the latest change)._
 
 ## Pick up here (next session)
-Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 226, smoke 29,
+Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 230, smoke 29,
 both network tests agree).
 
 **The owner's missing steps** (play `main`):
-0. **Listen to the breathing in play:** Claude picked it by measuring, not by ear, and it's from a recording of someone
-   running, so it may carry some footsteps or rustle. Alternatives: `python tools/audition_sfx.py
-   C:/Users/XPC/Documents/Godot/UNSTABLE_sound_packs --only=breath_loop`.
+0. **Hear the breathing and see the blur in play:** the owner picked both sounds by ear, then Claude filtered out the car and
+   the footsteps they noticed; nobody has heard that result. If they're still there, raise the `highpass` cutoff in
+   `tools/build_sfx.py`. Judge whether the blur at 15% stamina and below is too much to get out of danger (`Faint From` on
+   the HUD, `max_blur` in `shaders/faint_blur.gdshader`).
 1. **Carry things:** a sensor in one hand; the VFD module or a crate in both.
    Check walking and turning, setting something down by looking down, and throwing (now RMB). Judge the upright jack,
    which is tall enough to cross the crosshair, and how much big items block your view (tuning: `Hands`' "In your hands"
@@ -28,8 +29,12 @@ both network tests agree).
 5. Carry on with "Next steps" below (sound in play, network readiness, the drain pump).
 
 Done 2026-11-03, polish for the game test:
-- **Heavy breathing:** starts below 60% stamina (`Vitals.breathe_below`), louder toward zero, silent underwater and passed
-  out. `BreathSound` on the Head, driven by the replicated `Vitals.winded`, so nearby players hear it. CC0, Freesound 456037.
+- **Breathing in two layers**, picked by the owner on the listening page (the first try was "horrible"): strain from 60%
+  stamina, full by 30% (`Vitals.strain_below`, `heavy_below`), then heavy breathing on top, heaviest at zero. Silent
+  underwater and passed out. Replicated (`Vitals.strain`, `heavy`), so nearby players hear it. Volumes: `StrainSound` and
+  `HeavyBreathSound` under the player's Head. Sources in `audio/sfx/CREDITS.md`, low-cut in `tools/build_sfx.py`.
+- **Fainting blur:** below 35% stamina (`faint_from` on the HUD) the world blurs as the edges darken, drifting a little near
+  the end; HUD text stays sharp (`shaders/faint_blur.gdshader`). Checked in screenshots at 30%, 15% and 3%.
 - **End slabs no longer fling you** (`Prop._on_body_entered`): a prop dropping away under your feet isn't a hit. Test: stand
   on an end slab when the corridor goes, and you ride it down.
 - **HUD:** the tool bar fades after 4 s untouched (`tool_bar_hold`) and comes back when you change tool or your hands fill
@@ -164,7 +169,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 226 checks.
+- `tests/blackwater_test.gd`: 230 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).

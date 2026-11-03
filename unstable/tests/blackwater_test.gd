@@ -1000,10 +1000,21 @@ func _initialize() -> void:
 			fresh = false
 			p.vitals.stamina = 100.0],
 		[0.3, func() -> void:
-			_check(p.vitals.winded == 0.0 and not p.breath_sound.playing, "fresh, you breathe quietly")
-			p.vitals.stamina = 20.0],
+			_check(not p.strain_sound.playing and not p.heavy_sound.playing and not _n("HUD").faint_blur.visible, "fresh, you breathe quietly and see clearly")
+			p.vitals.stamina = 45.0],
 		[0.5, func() -> void:
-			_check(p.vitals.winded > 0.5 and p.breath_sound.playing, "low on stamina, you can be heard breathing hard (%.1f)" % p.vitals.winded)
+			_check(p.strain_sound.playing and not p.heavy_sound.playing, "getting low, the strain starts to show (%.1f)" % p.vitals.strain)
+			_check(not _n("HUD").faint_blur.visible, "and you still see clearly")
+			mark_f = p.vitals.strain
+			p.vitals.stamina = 22.0],
+		[0.5, func() -> void:
+			_check(p.vitals.strain > mark_f and p.heavy_sound.playing, "lower, it's heavy breathing on top (%.1f)" % p.vitals.heavy)
+			_check(_n("HUD").faint_blur.visible, "and the view starts to blur")
+			mark_f = (_n("HUD").faint_blur.material as ShaderMaterial).get_shader_parameter("amount")
+			p.vitals.stamina = 8.0],
+		[0.1, func() -> void:
+			var now: float = (_n("HUD").faint_blur.material as ShaderMaterial).get_shader_parameter("amount")
+			_check(now > mark_f, "the blur grows as you get closer to fainting (%.2f -> %.2f)" % [mark_f, now])
 			fresh = true],
 		[0.1, func() -> void:
 			pass],

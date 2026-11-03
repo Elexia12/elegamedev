@@ -21,8 +21,10 @@ signal recovered
 @export var recover_rate := 14.0
 ## Seconds of no exertion before it starts coming back.
 @export var recover_delay := 1.0
-## You start breathing hard below this share of stamina, hardest at zero.
-@export_range(0.0, 1.0) var breathe_below := 0.6
+## The strain starts to show below this share of stamina, and it builds from there.
+@export_range(0.0, 1.0) var strain_below := 0.6
+## Below this share it's heavy breathing on top of the strain, heaviest at zero.
+@export_range(0.0, 1.0) var heavy_below := 0.3
 @export_group("Costs")
 ## Per second of sprinting.
 @export var sprint_cost := 9.0
@@ -54,8 +56,10 @@ signal recovered
 
 var stamina := 100.0
 var knocked := false
-## How hard you're breathing, 0..1 in steps (replicated, so everyone near you hears it).
-var winded := 0.0
+## How loud each breathing layer is, 0..1 in steps (replicated, so everyone near
+## you hears it).
+var strain := 0.0
+var heavy := 0.0
 var crew: CrewMember
 var _rest := 0.0
 var _out_time := 0.0
@@ -104,7 +108,10 @@ func _physics_process(delta: float) -> void:
 	if crew.mission == null or not crew.is_multiplayer_authority():
 		return
 	var under := _head_underwater()
-	winded = 0.0 if knocked or under else snappedf(clampf(1.0 - stamina / (stamina_max * breathe_below), 0.0, 1.0), 0.1)
+	var left := stamina / stamina_max
+	var silent := knocked or under
+	strain = 0.0 if silent else snappedf(clampf((strain_below - left) / (strain_below - heavy_below), 0.0, 1.0), 0.1)
+	heavy = 0.0 if silent else snappedf(clampf((heavy_below - left) / heavy_below, 0.0, 1.0), 0.1)
 	if knocked:
 		_out_time += delta
 		if under and _out_time >= drown_time:

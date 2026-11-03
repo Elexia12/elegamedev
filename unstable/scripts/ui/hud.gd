@@ -6,6 +6,8 @@ extends CanvasLayer
 ## and _on_client_event in the level scene.
 
 const FEED_LINES := 6
+## Below this share of stamina the view starts closing in and blurring.
+@export_range(0.0, 1.0) var faint_from := 0.35
 ## Seconds until the tool bar fades.
 @export var tool_bar_hold := 4.0
 const KIND_COLORS := {
@@ -35,6 +37,7 @@ var _last_could_use := true
 @onready var toast: Label = %Toast
 @onready var stamina_bar: ProgressBar = %StaminaBar
 @onready var exhaustion: Control = %Exhaustion
+@onready var faint_blur: ColorRect = %FaintBlur
 @onready var blackout: Control = %Blackout
 @onready var knocked_label: Label = %KnockedLabel
 @onready var tool_bar: Control = %ToolBar
@@ -112,8 +115,11 @@ func _update_player(me: CrewMember, delta: float) -> void:
 	stamina_bar.visible = left < 0.995 and not vitals.knocked
 	stamina_bar.value = left * 100.0
 	stamina_bar.modulate = Color(1.0, 0.35, 0.25) if left < 0.25 else Color(0.85, 0.9, 1.0)
-	# Nearly out, the view closes in.
-	exhaustion.modulate.a = 0.0 if vitals.knocked else clampf(1.0 - left / 0.35, 0.0, 1.0) * 0.9
+	# Nearly out, the view closes in and goes soft, as if you're about to faint.
+	var faint := 1.0 if vitals.knocked else clampf(1.0 - left / faint_from, 0.0, 1.0)
+	exhaustion.modulate.a = faint * 0.9
+	faint_blur.visible = faint > 0.0
+	(faint_blur.material as ShaderMaterial).set_shader_parameter("amount", faint)
 	blackout.visible = vitals.knocked
 	knocked_label.visible = vitals.knocked
 	if vitals.knocked:

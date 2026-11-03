@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
 [ext_resource type="Theme" path="res://scenes/ui/unstable_theme.tres" id="2_th"]
+[ext_resource type="Shader" path="res://shaders/faint_blur.gdshader" id="3_blur"]
 
 [sub_resource type="Gradient" id="Grad_vignette"]
 offsets = PackedFloat32Array(0.45, 1)
@@ -12,6 +13,10 @@ gradient = SubResource("Grad_vignette")
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
+
+[sub_resource type="ShaderMaterial" id="Mat_faint"]
+shader = ExtResource("3_blur")
+shader_parameter/amount = 0.0
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -25,6 +30,18 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("2_th")
+
+[node name="FaintBlur" type="ColorRect" parent="Root"]
+unique_name_in_owner = true
+visible = false
+material = SubResource("Mat_faint")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="Exhaustion" type="TextureRect" parent="Root"]
 unique_name_in_owner = true
