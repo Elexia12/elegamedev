@@ -215,6 +215,12 @@ Tests, all passing on `main`:
    - flood rates
 5. An emergency drain pump (the spec's other deferred tool; ratchet straps are done).
 6. Low-poly art and a lighting pass.
+7. **Make new levels easier (the owner's call, 2026-11-03: after the other goals).** A throwaway level of only the 8 required
+   nodes plus unwired parts ran a full solo mission with no errors, but only the crate was actually used. To do:
+   - a `level_template.tscn` with the required nodes and their 4 signal connections already wired;
+   - `SalvageContract` text from each item's name instead of the hard-coded "sensors", "VFD power module", "pump motor";
+   - `WinchTool` guards a missing `Toolkit` (`crew.mission.toolkit` is used unguarded: read in the code, not run);
+   - the off-map limit (y < -20 in `Prop` and `CrewMember`) becomes an editable value.
 
 ## Sources
 - GDD v0.1: `C:\Users\XPC\Downloads\UNSTABLE_Game_Design_Document.pdf`.
