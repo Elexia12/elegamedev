@@ -211,10 +211,9 @@ Tests, all passing on `main`:
 - A careful hoist can still knock the motor's condition in some runs. The check "careful hoisting costs nothing more" is
   flaky: on 2026-10-29 identical runs gave 41% (FAIL) and 44% (pass). If it fails alone, rerun before suspecting your
   change. Look at it when tuning the hoist.
-- **Rare test failure:** one Blackwater run of about eight failed at "its hook reaches the motor down in the wreck of the
-  corridor", and everything after it failed too (55 failures). The next five runs passed. Not understood: it may be a run where
-  the motor lands out of the corridor hoist's reach, which would matter in play. The check now prints where the motor and
-  hook were, so read that if it happens again.
+- **Rare test failure, not worth chasing (the owner's call, 2026-11-03: this layout is for testing):** one Blackwater run of
+  about eight failed at "its hook reaches the motor down in the wreck of the corridor", and everything after it failed too.
+  If that one check fails first, rerun before suspecting your change. The check prints where the motor and hook were.
 - Sounds were chosen by ear on the listening page, not yet in play. Volume cuts were judged there, not in the game's mix.
 
 ## Next steps (owner's call on order)
