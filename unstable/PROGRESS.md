@@ -1,30 +1,36 @@
 # UNSTABLE — progress
 
-_Last updated 2026-10-30 (see `git log` on `main` for the latest change: 846b933, the hoist unhook)._
+_Last updated 2026-11-03 (see `git log` on `main` for the latest change)._
 
 ## Pick up here (next session)
-Nothing is half-built. Everything below is committed on `main`, and all four test suites pass (Blackwater 177, smoke 29,
-both network tests agree). Start by asking the owner for their results on this list, then act on them.
+Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 182, smoke 29,
+both network tests agree).
 
-**The owner's missing steps** (play `main` from `C:\Users\XPC\Documents\Godot\elegamedev`):
-1. **Not yet played: the hoist unhook change** (the last thing built). Hook the motor, lift it, then have someone who
-   can reach the hook press [E] while it still hangs. It should drop, losing condition from the fall. From the booth
-   you still can't reach the hook down in the pit.
-2. **Answer the open question about straps and the hoist.** "Hoist: yes" was built as: hooking strapped cargo lifts the
-   whole trolley with it. If the owner meant "the hoist pulls the cargo out of the straps", change the strapped
-   `continue` in `Trolley._cargo` so a hook on the cargo releases it.
-3. **Judge the feel** of the trolley work built 2026-10-29 (the straps themselves are confirmed working):
-   - unstrapped cargo: stays on through normal handling (spinning, stopping), slides off on the tunnel ramp;
-   - losing the handle over a ledge or past 45° of tip, and righting it alone with [E] + [R] (should that need two?);
-   - a runaway trolley dragging you (empty: barely; with the motor: about 0.7 m);
-   - debris: a 300 kg·m/s hit makes you drop everything; rubble crushes loose salvage (bolted salvage is spared).
-   Tuning knobs are in "Next steps" 1.
+**The owner's missing step** (play `main`): strap the motor on, take it onto the corridor, let the corridor collapse.
+If the motor and trolley still end up somewhere odd, check Godot's Output panel for "fell off the map" and report it.
 
-**Then (Claude), in this order unless the owner says otherwise:**
-1. Apply the owner's answers: tune the exports they mention, and change the straps/hoist behaviour if step 2 asks for it.
-2. Close the test gaps from the straps work: a client sees the straps go on (extend `tests/blackwater_net_test.gd`),
+**Then (Claude), unless the owner says otherwise:**
+1. **Find out why the strapped pair fell off the map, if it happens again** (open, see below).
+2. **Fix the end slabs flinging the player** (found 2026-11-03, not fixed): standing on an end slab when the corridor
+   goes knocked the player out at once in 3 of 5 runs, and threw them 4-7 m in two (once into the pump hall).
+3. Close the test gaps from the straps work: a client sees the straps go on (extend `tests/blackwater_net_test.gd`),
    and a hoist lifts a strapped trolley with its load (`tests/blackwater_test.gd`).
-3. Carry on with "Next steps" below (sound in play, network readiness, the drain pump).
+4. Carry on with "Next steps" below (sound in play, network readiness, the drain pump).
+
+Done 2026-11-03, from the owner's bug report (after a corridor collapse with the motor strapped on, it turned up across
+the corridor or in the corner of the flooding room): **falling off the map no longer flings a strapped load.** The reset
+(`Prop._fell_off_map`, y < -20) moved one body while the strap joint still held the other, and the joint snapped them
+together through the walls: forcing it, the motor dragged the trolley ~20 m to the pit's east end, and the trolley flew
+through the corridor walls. Now the reset undoes the straps first, so each goes back to its own start or stays put.
+Landing back there no longer counts as an impact.
+**Still open:** how they fell off the map in the owner's run. About 45 headless collapses never went through a floor (on
+and off the trolley, strapped, offset, jacked, pushed, flooded, tremors), so the fling was only reproduced by forcing the
+reset, and that it caused the owner's case is the best fit, not proven. The floors are CSG, so a squeezed pile getting
+pushed through one is a guess. The reset now prints a `push_warning` with the name and position.
+
+The owner's verdicts, 2026-11-03: the hoist unhook, the trolley's feel (sliding cargo, losing the handle, righting it,
+the runaway pull) and the debris rules all "feel ok". Hooking strapped cargo lifting the whole trolley is right ("as it'd
+be in real life"). All of it was played solo.
 
 Done 2026-10-29, the owner's call: **anyone who can reach the hook can unhook it**, even while the load hangs (it
 drops; the fall costs condition as usual). The old "rest it on something first" rule (`unhook_share`) is gone.
@@ -36,7 +42,7 @@ Done 2026-10-29, ratchet straps (the owner's design: a tool, 1 s, the hoist can 
   load for `Trolley.strap_time` (1 s; two crew halve it): everything resting on the deck is strapped down. Again to undo.
   The wrench's ratchet loop plays while ratcheting (`StrapSound`).
 - Strapped cargo never slides, stays on if the trolley tips, and a hoist (or hands) moving it moves the trolley with it.
-  "The hoist can lift strapped cargo" was read as lifting the whole trolley+load (open question, see "Pick up here").
+  "The hoist can lift strapped cargo" means lifting the whole trolley+load: the owner confirmed it, 2026-11-03.
 - Visible straps: two blue ribbons pulled tight over the load's collision shapes (rays + convex hull), on every peer.
   Checked in a screenshot: they hug the round motor from deck edge to deck edge.
 - Fixed on the way: clients couldn't see the trolley's load (their props are frozen copies), so remote pushers always
@@ -106,7 +112,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 177 checks.
+- `tests/blackwater_test.gd`: 182 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
@@ -145,10 +151,9 @@ Tests, all passing on `main`:
 - Sounds were chosen by ear on the listening page, not yet in play. Volume cuts were judged there, not in the game's mix.
 
 ## Next steps (owner's call on order)
-1. **Debris and trolley feel (built 2026-10-27/29).** The owner plays them: is 300 kg·m/s the right hit to make you let
-   go, and is the crush damage on salvage too much or too little? Tuning: `lose_grip_momentum` on the crew, `fragility` /
-   `damage_threshold` on each salvage. Trolley: `release_height`, `tip_angle`, whether righting needs two people, and how hard a runaway pulls
-   (`foot_grip`, `body_mass` on the crew; `push_force` caps it).
+1. **Debris and trolley feel: the owner says they feel ok (2026-11-03).** If that changes, the tuning is
+   `lose_grip_momentum`, `foot_grip`, `body_mass` on the crew; `fragility` / `damage_threshold` on each salvage;
+   `release_height`, `tip_angle`, `push_force` on the trolley.
 2. **Sound tweaking.** Every slot picked by ear on the listening page; `chain_loop` and `deck_groan` came from
    Freesound (CC0). Left: the owner listens in play and asks for changes. How to change one:
    - edit its source in `tools/build_sfx.py` (or drop a `.wav` with the slot's name into `audio/sfx/`), then rebuild:
