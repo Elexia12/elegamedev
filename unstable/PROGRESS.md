@@ -3,7 +3,7 @@
 _Last updated 2026-11-03 (see `git log` on `main` for the latest change)._
 
 ## Pick up here (next session)
-Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 246, smoke 29,
+Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 250, smoke 29,
 both network tests agree).
 
 **The owner's missing steps:** none. On 2026-11-03 they played it and said the breathing, the blur, carrying and the stamina
@@ -20,6 +20,14 @@ numbers feel right. The off-map fix was confirmed too. Tuning if that changes: `
 Done 2026-11-03, the owner's ask: the wrench and straps look like what they are. `Head/ToolModel` holds a `WrenchModel` and a
 `StrapsModel` made of primitive meshes (edit them in `scenes/player/player.tscn`); `CrewTool.model` picks one, and tools without
 one (the reactor's winch and pressure tool) still show the coloured `Box`. Checked in screenshots.
+
+Done 2026-11-03, the first player model, from the owner's notebook sketches (`scenes/player/crew_body.tscn`, `CrewBody`): work boots,
+tool belt, collared vest, long thin limbs, fingerless gloves, oval head with wraparound goggles and a breathing valve, hard hat with
+peak, ridge, lamp and chin strap. Primitive meshes on Node3D pivots at every joint, ready to animate. Only the vest takes the crew
+colour. Fixed on the way: **nobody could see anyone else's body**, because all bodies sat on the layer every camera hides; now only
+your own does. Other players' arms are the body's own and point straight at what they hold (no elbow bend yet). **Next: animations**
+(walking, a proper arm pose, passing out): nothing moves yet except the arms and looking up and down. Skin tone is a placeholder.
+A note on the sketch page is still open for the owner: do crews already have their tools, buy them, or have a base?
 
 Done 2026-11-03, the owner's ask: tools only show when taken out. You start with empty hands (`CrewMember.tool_out`, replicated).
 A tool's number takes it out and again puts it away; the scroll wheel takes one out and cycles. With no tool out there's no tool
@@ -188,7 +196,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 246 checks.
+- `tests/blackwater_test.gd`: 250 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).

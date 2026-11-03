@@ -85,7 +85,7 @@ var tools: Array[CrewTool] = []
 @onready var tool_box: MeshInstance3D = $Head/ToolModel/Box
 @onready var heavy_sound: LoopSound = $Head/HeavyBreathSound
 @onready var catch_breath_sound: LoopSound = $Head/CatchBreathSound
-@onready var body_mesh: MeshInstance3D = $Body
+@onready var body: CrewBody = $Body
 @onready var name_label: Label3D = $NameLabel
 @onready var hands: Hands = $Hands
 @onready var vitals: Vitals = $Vitals
@@ -106,9 +106,7 @@ func _ready() -> void:
 	tools.assign($Tools.get_children())
 	var id := get_multiplayer_authority()
 	name_label.text = display_name
-	var body_mat := StandardMaterial3D.new()
-	body_mat.albedo_color = Color.from_hsv(fmod(id * 0.618034, 1.0), 0.55, 0.9)
-	body_mesh.material_override = body_mat
+	body.setup(Color.from_hsv(fmod(id * 0.618034, 1.0), 0.55, 0.9), is_multiplayer_authority())
 	_tool_mat.emission_enabled = true
 	tool_box.material_override = _tool_mat
 	grab_ray.add_exception(self)
@@ -650,8 +648,8 @@ func _downed_teammate_in_aim(wall_dist: float) -> CrewMember:
 func _update_visuals() -> void:
 	heavy_sound.level = vitals.heavy
 	catch_breath_sound.level = vitals.catching_breath
-	body_mesh.rotation.z = PI / 2.0 if knocked() else 0.0
-	body_mesh.position.y = 0.4 if knocked() else 0.9
+	body.lie_down(knocked())
+	body.head.rotation.x = head.rotation.x * 0.8
 	var t := current_tool()
 	_tool_mat.albedo_color = t.color
 	_tool_mat.emission = t.color * 0.3

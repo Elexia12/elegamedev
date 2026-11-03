@@ -348,7 +348,7 @@ func hand_spot_for(p: Prop) -> Vector3:
 
 ## Every peer: the arms reach for what this crew member holds. With nothing to
 ## hold, the right hand has the tool, if it's out; a free hand is out of sight.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	# Your own hands don't wait for the network (dragged or shared, it's out there).
 	if is_instance_valid(holding) and not multiplayer.is_server():
 		holding.has_local_hold = holding.carriers == 1 and can_lift_alone(holding)
@@ -357,31 +357,39 @@ func _process(_delta: float) -> void:
 	var pushed := crew.pushing() if crew.mission else null
 	var both := pushed != null or (held != null and both_hands(held))
 	crew.tool_model.visible = crew.tool_out and held == null and pushed == null
+	var awake := not crew.knocked()
 	# Nothing in it, the right hand is out of sight too.
-	arm_r.visible = not crew.knocked() and (crew.tool_out or held != null or pushed != null)
-	arm_l.visible = both and not crew.knocked()
-	if not arm_r.visible:
-		return
+	var right := awake and (crew.tool_out or held != null or pushed != null)
+	var left := awake and both
+	var mine := crew.is_multiplayer_authority()
+	arm_r.visible = right and mine
+	arm_l.visible = left and mine
+	var at_r := crew.tool_model.global_position
+	var at_l := Vector3.ZERO
 	var side := crew.head.global_basis.x
 	if pushed:
 		var grip: Vector3 = pushed.grip_for(crew)
-		_pose_arm(arm_l, grip - side * 0.22)
-		_pose_arm(arm_r, grip + side * 0.22)
+		at_l = grip - side * 0.22
+		at_r = grip + side * 0.22
 	elif held and both:
 		# Up on its near corners: gripped lower down, the hands would be hidden
 		# behind it or below your view.
 		var head_basis := crew.head.global_basis
 		var near := held.global_position + head_basis.z * held.half_width_along(head_basis.z) + head_basis.y * held.half_width_along(head_basis.y) * 0.7
 		var half := held.half_width_along(side)
-		_pose_arm(arm_l, near - side * half)
-		_pose_arm(arm_r, near + side * half)
-	else:
-		if held:
-			# On the near side, where you can see the hand.
-			var head_z := crew.head.global_basis.z
-			_pose_arm(arm_r, held.global_position + head_z * held.half_width_along(head_z))
-		else:
-			_pose_arm(arm_r, crew.tool_model.global_position)
+		at_l = near - side * half
+		at_r = near + side * half
+	elif held:
+		# On the near side, where you can see the hand.
+		var head_z := crew.head.global_basis.z
+		at_r = held.global_position + head_z * held.half_width_along(head_z)
+	if arm_r.visible:
+		_pose_arm(arm_r, at_r)
+	if arm_l.visible:
+		_pose_arm(arm_l, at_l)
+	# What everyone else sees: the body's own arms.
+	crew.body.reach(true, right, at_r, delta)
+	crew.body.reach(false, left, at_l, delta)
 
 
 ## Point `arm` from its shoulder at `at`, as far as the arm reaches.

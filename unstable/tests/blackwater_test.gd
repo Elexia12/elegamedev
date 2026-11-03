@@ -924,6 +924,16 @@ func _initialize() -> void:
 			p2 = m.crew.member(99)
 			_place(p2, Vector3(-3.0, 0.05, -27.0), 0.0, 0.0)],
 
+		# --- The body: yours is hidden from you, everyone else's isn't -------------------------
+		[0.1, func() -> void:
+			var mine := p.body.find_child("VestFront", true, false) as MeshInstance3D
+			var theirs := p2.body.find_child("VestFront", true, false) as MeshInstance3D
+			var cull := p.camera.cull_mask
+			_check(cull & mine.layers == 0, "you don't see your own body")
+			_check(cull & theirs.layers != 0, "you do see a teammate's")
+			_check(mine.material_override != theirs.material_override and (mine.material_override as StandardMaterial3D).albedo_color != (theirs.material_override as StandardMaterial3D).albedo_color, "and their vest is a different colour")
+			_check(not p2.hands.arm_r.visible and not p2.hands.arm_l.visible, "(first-person arms are only for their owner)")],
+
 		# --- The tool in your hand looks like it --------------------------------------------
 		[0.1, func() -> void:
 			_req("hold", "")
