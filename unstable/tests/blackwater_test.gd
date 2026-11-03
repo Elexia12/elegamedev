@@ -960,41 +960,37 @@ func _initialize() -> void:
 			var held := _n("Bay/SupportJack1") as Prop
 			var spot := p.hands._hand_spot()
 			_check(held.global_position.distance_to(spot) < 0.25, "turning round, it comes with you (%.2f m off)" % held.global_position.distance_to(spot))
-			_req("hold", "grab_stop")
+			_req("hold", "")
 			p.hands.holding = null],
 		[0.5, func() -> void:
 			var held := _n("Bay/SupportJack1") as Prop
 			_check(held.carriers == 0 and p.tool_model.visible and not p.hands.arm_l.visible, "let go: the tool is back, the left hand out of sight")
-			# A sensor in one hand, the wrench in the other.
+			# A sensor takes one hand, but still no tools.
 			var sensor := _n("Pit/Transmitter4") as Prop
 			sensor.wake()
 			sensor.linear_velocity = Vector3.ZERO
 			var mt := _n("Pit/Transmitter1Mounting") as Mounting
-			var at: Vector3 = mt.global_position
-			_place(p, at + Vector3(0, 0.1, 1.0), 0.0, 0.0)
-			sensor.global_transform = Transform3D(Basis(), p.global_position + Vector3(-0.3, 1.2, -0.6))
+			_place(p, mt.global_position + Vector3(0, 0.1, 1.0), 0.0, 0.0)
+			sensor.global_transform = Transform3D(Basis(), p.global_position + Vector3(0.3, 1.2, -0.6))
 			_req("hold", "grab", "Pit/Transmitter4", Vector3.ZERO, 1.4)
 			p.hands.holding = sensor],
 		[0.5, func() -> void:
 			var sensor := _n("Pit/Transmitter4") as Prop
-			_check(p.hands._prop == sensor and p.tool_model.visible and p.hands.arm_l.visible, "a sensor sits in your left hand, the tool stays in your right")
-			_check(p.can_use_tool(), "and you still have a hand for the tool")
+			_check(p.hands._prop == sensor and not p.hands.arm_l.visible and not p.tool_model.visible, "a sensor sits in your right hand, the tool put away")
+			_check(sensor.global_position.distance_to(p.hands._hand_spot()) < 0.15, "(in that hand, %.2f m off)" % sensor.global_position.distance_to(p.hands._hand_spot()))
 			p.select_tool(1)
-			_check(p.tool == 1, "you can change tools")
-			p.select_tool(0)
+			_check(p.tool == 0, "carrying even something small, you can't change tools")
+			p.use_primary()
+			_check(not p.is_holding_button(), "or use one")
 			var mt := _n("Pit/Transmitter1Mounting") as Mounting
 			for b in mt.bolts:
 				if not b.is_out():
 					_req("hold", "wrench", "Pit/Transmitter1Mounting/Bolts/%s/Point" % b.name, Vector3(-1, 0, 0))
 					break],
-		[0.3, func() -> void:
+		[0.2, func() -> void:
 			var sensor := _n("Pit/Transmitter4") as Prop
-			_check((p.tools[0] as WrenchTool)._point != null and p.hands._prop == sensor, "unbolting with the wrench doesn't make you drop the sensor")
-			_req("hold", "tool_stop")],
-		[0.1, func() -> void:
-			var sensor := _n("Pit/Transmitter4") as Prop
-			_check((p.tools[0] as WrenchTool)._point == null and p.hands._prop == sensor, "stopping the wrench keeps the sensor in your hand")
-			_req("hold", "grab_stop")
+			_check((p.tools[0] as WrenchTool)._point == null and p.hands._prop == sensor, "the host refuses a wrench too, and you keep hold of the sensor")
+			_req("hold", "")
 			p.hands.holding = null
 			_trolley_ahead_of(p, true)],
 

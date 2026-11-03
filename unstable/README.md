@@ -67,7 +67,7 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
 |---|---|
 | WASD / Shift / Space | Move / sprint / jump (hold Space to swim up) |
 | E | Grab / let go (light things are carried, heavy things dragged). Use things: the hoist controls, the hook, a support jack, a door, the truck |
-| RMB while holding | Throw it (the tool's RMB instead, when it works on what you aim at and you have a hand free) |
+| RMB while holding | Throw it |
 | R while holding | Turn it: free → upright → flat (stand a support jack up) |
 | **Wrench [1]** | Hold LMB on a bolt to unscrew it (stay on it; keep LMB held and move to the next). On a valve wheel: hold LMB to crank it shut, RMB to crank it open |
 | **Straps [2]** | Hold LMB on the trolley or its load for a second to strap the load down; again to undo the straps |
@@ -86,9 +86,8 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
   loads, a hard trolley push and hits all drain it. Underwater it drains fast and doesn't come back. Empty, your arms give
   out and you drop everything; hit, underwater or still straining while empty, you pass out where you stand. A teammate
   revives you with [E] (alone: [R]), or you come round after 30 s. Underwater you respawn at the start after 30 s instead.
-- **In your hands.** What you carry alone sits in your hands. Small things (the sensors) take your left hand, and your right
-  keeps working with its tool. Bigger or heavier things take both, and then you can't use or change tools. Look down before
-  letting go to set something down gently.
+- **In your hands.** What you carry alone sits in your hands: small things (the sensors) in one, bigger or heavier things in
+  both. Carrying anything, you can't use or change tools. Look down before letting go to set something down gently.
 - **Lifting together.** Everyone holding the same thing adds their strength (58 kg each). Let go, and it may be too much
   for whoever is left.
 - **Debris.** Rubble that hits you hard (60 kg falling from more than ~1.3 m) knocks everything out of your hands: what

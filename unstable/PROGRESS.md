@@ -7,7 +7,7 @@ Nothing is half-built. Everything is committed on `main`, and all four test suit
 both network tests agree).
 
 **The owner's missing steps** (play `main`):
-1. **Carry things:** a sensor in one hand with the wrench still working in the other; the VFD module or a crate in both.
+1. **Carry things:** a sensor in one hand; the VFD module or a crate in both.
    Check walking and turning, setting something down by looking down, and throwing (now RMB). Judge the upright jack,
    which is tall enough to cross the crosshair, and how much big items block your view (tuning: `Hands`' "In your hands"
    group, `one_hand_size`).
@@ -31,10 +31,10 @@ Done 2026-11-03, the owner's design (see what you carry in your hands; size deci
 - What you carry alone now sits in your hands and moves with you (`Hands._hand_spot`, tighter spring, follows the hands'
   own movement and your turning). Dragged or shared loads stay at arm's length as before. It's still a physics body.
 - **One hand or two by size:** longest side of the collision shapes over `one_hand_size` (0.35 m), or too heavy to lift
-  alone, takes both. In Blackwater only the sensors fit one hand. Both hands: no tool, no changing tools, slots dim.
-- **One-handed item plus tool:** Claude's reading of "hands full". The hold slot split in two: `set_hold` kinds
-  `grab_stop` and `tool_stop` end just one, so a sensor stays in your left hand while the wrench works in your right.
-- **Throw moved from LMB to RMB** (LMB is always the tool now). RMB stays the tool's when it works on your aim (a valve).
+  alone, takes both. In Blackwater only the sensors fit one hand (the right).
+- **Carrying anything blocks tools** (the owner's call, after trying a sensor in one hand with a tool in the other): the
+  tool is put away, you can't use or change tools, the slots dim. The host refuses a tool hold too.
+- **Throw moved from LMB to RMB** (LMB does nothing while you carry).
 - **Visible arms:** Head/ArmL and ArmR, on every peer via the replicated `Hands.held_path`. They also take the trolley handle.
 - Looking down reaches out to `set_down_reach`, so setting something down gently still works. Salvage labels hide while
   held. Checked in screenshots: sensor, VFD module, jack. Not looked at: arms on the trolley handle, another player's arms.

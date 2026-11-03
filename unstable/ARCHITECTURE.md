@@ -155,7 +155,7 @@ How the code is organised, and the decisions behind it that should hold. Level l
 revive is a host-to-owner private event (`IncidentLog.revive`, kind "revive"), checked for reach in `Mission.request`.
 
 ## Hands and holds
-Carrying and tools are separate holds on the host: `set_hold` kinds "grab_stop" and "tool_stop" end one, "" ends both, and a
-tool won't start while `Hands.both_hands` says the load takes both. A carried item stays a real physics body on a spring
+A player has one hold on the host at a time (`set_hold`): carrying, or a tool. A tool won't start while you carry anything.
+`Hands.both_hands` only decides where the item sits and which arms show. A carried item stays a real physics body on a spring
 to `Hands._hand_spot`: never parent it to the player, or it stops colliding with the world. Arms are visual only, posed
 in `Hands._process` from the replicated `held_path`.

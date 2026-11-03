@@ -11,10 +11,10 @@ extends Node
 ## it comes down. Grab a long object by its end and it swings.
 ##
 ## What you carry alone sits in your hands, moving with you: small things in
-## your left hand (the right keeps its tool), anything bigger than
-## `one_hand_size` in both, and then you have no hand for a tool. Heavy things
-## you drag, and things you carry with others, stay at arm's length. The Head's
-## ArmL / ArmR meshes reach for whatever you hold, on every peer (`held_path`).
+## your right hand, anything bigger than `one_hand_size` in both. Carrying
+## anything, you can't use a tool. Heavy things you drag, and things you carry
+## with others, stay at arm's length. The Head's ArmL / ArmR meshes reach for
+## whatever you hold, on every peer (`held_path`).
 
 enum Align { FREE, UPRIGHT, FLAT }
 ## Fastest the hands' own movement is passed on (m/s): a respawn isn't a movement.
@@ -37,7 +37,7 @@ const ALIGN_NAMES := ["free", "upright", "flat"]
 @export var hold_stiffness := 220.0
 @export var hold_damping := 30.0
 ## Where a one-handed item sits, from your eyes (right, up, back: m).
-@export var one_hand_spot := Vector3(-0.25, -0.25, -0.55)
+@export var one_hand_spot := Vector3(0.25, -0.25, -0.55)
 ## Where a two-handed item sits, plus half its length further out so it clears
 ## your face.
 @export var two_hand_spot := Vector3(0.0, -0.5, -0.4)
@@ -107,8 +107,8 @@ func can_lift_alone(p: Prop) -> bool:
 	return p.mass * 9.8 <= grab_force * lift_share
 
 
-## Does `p` take both hands (so no tools)? Too big for one, or too heavy to lift
-## alone and you're straining at it with everything you have.
+## Does `p` take both hands? Too big for one, or too heavy to lift alone and
+## you're straining at it with everything you have.
 func both_hands(p: Prop) -> bool:
 	return p.longest_side() > one_hand_size or not can_lift_alone(p)
 
@@ -123,8 +123,7 @@ func strain(p: Prop) -> float:
 func grab(p: Prop, at: Vector3, dist: float) -> void:
 	if not p.is_grabbable() or dist > reach:
 		return
-	if both_hands(p):
-		crew.cancel_hold()
+	crew.cancel_hold()
 	holding = p
 	align = Align.FREE
 	crew.mission.send("hold", "grab", crew.path_to(p), p.to_local(at), clampf(dist, 1.3, 3.0))
@@ -133,7 +132,7 @@ func grab(p: Prop, at: Vector3, dist: float) -> void:
 ## Owner: let go.
 func release() -> void:
 	holding = null
-	crew.mission.send("hold", "grab_stop")
+	crew.mission.send("hold", "")
 
 
 ## Owner: throw what we're carrying (light things only).
@@ -320,15 +319,15 @@ func _hand_spot() -> Vector3:
 	return crew.head.global_transform * spot
 
 
-## Every peer: the arms reach for what this crew member holds. The right hand
-## keeps its tool unless both are needed; the left is out of sight when free.
+## Every peer: the arms reach for what this crew member holds. With nothing to
+## hold, the right hand has the tool and the left is out of sight.
 func _process(_delta: float) -> void:
 	var held := crew.mission.get_node_or_null(held_path) as Prop if crew.mission and held_path != "" else null
 	var pushed := crew.pushing() if crew.mission else null
 	var both := pushed != null or (held != null and both_hands(held))
-	crew.tool_model.visible = not both
+	crew.tool_model.visible = held == null and pushed == null
 	arm_r.visible = not crew.knocked()
-	arm_l.visible = (held != null or pushed != null) and not crew.knocked()
+	arm_l.visible = both and not crew.knocked()
 	if not arm_r.visible:
 		return
 	var side := crew.head.global_basis.x
@@ -345,9 +344,7 @@ func _process(_delta: float) -> void:
 		_pose_arm(arm_l, near - side * half)
 		_pose_arm(arm_r, near + side * half)
 	else:
-		if held:
-			_pose_arm(arm_l, held.global_position)
-		_pose_arm(arm_r, crew.tool_model.global_position)
+		_pose_arm(arm_r, held.global_position if held else crew.tool_model.global_position)
 
 
 ## Point `arm` from its shoulder at `at`, as far as the arm reaches.
