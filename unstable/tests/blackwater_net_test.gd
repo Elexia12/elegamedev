@@ -5,10 +5,12 @@ extends SceneTree
 ##   godot --headless --path . -s res://tests/blackwater_net_test.gd -- --role=client
 ## The client unbolts the VFD module with its wrench, bolt by bolt, takes the hoist pendant
 ## and drives the carriage, then lets go. The host drops the module to damage
-## it. Each side prints what it sees so the two views can be compared
-## (footstep counts may differ by one: they come from sampled positions).
+## it. Then the client carries the jack (how far it trails its hands is printed:
+## the item's position comes from the host), the two lift rubble between them, and
+## the host revives the client. Each side prints what it sees so the two views can
+## be compared (footstep counts may differ by one: they come from sampled positions).
 
-const RUN_SECONDS := 20.0
+const RUN_SECONDS := 40.0
 const HOIST := "PumpHall/OverheadHoist"
 
 var main: Node
@@ -16,6 +18,9 @@ var role := "host"
 var t := 0.0
 var _done := {}
 var _pusher_steps := 0
+## Client: the furthest the carried jack got from its hands, per phase.
+var _lag := {}
+var _lag_phase := ""
 
 
 func _initialize() -> void:
@@ -82,6 +87,7 @@ func _process(delta: float) -> bool:
 		if _once("stop_push", 16.0):
 			me.bot_input = Vector2.ZERO
 			m.send("use", "PumpHall/Trolley")
+	_carrying_and_reviving(m, me, delta)
 	# The client's footsteps (it only walks while pushing the trolley): both
 	# sides should hear them, though the host only sees a replicated position.
 	# Counted until the client leaves (the two clocks don't line up).
@@ -106,3 +112,81 @@ func _process(delta: float) -> bool:
 		root.get_node("Net").leave()
 		return true
 	return false
+
+
+## The client's clock runs ~2 s behind the host's (started later).
+func _carrying_and_reviving(m: Mission, me: CrewMember, delta: float) -> void:
+	if me == null:
+		return
+	var jack := m.get_node("Bay/SupportJack2") as Prop
+	var rubble := m.get_node("Rubble/Rubble1") as Prop
+	if role == "host":
+		if _once("place_jack", 17.5):
+			jack.linear_velocity = Vector3.ZERO
+			jack.global_transform = Transform3D(Basis(), Vector3(-8.0, 0.6, -27.2))
+		if _once("see_carry", 23.0):
+			print("[host] the client's jack: carriers=%d y=%.2f" % [jack.carriers, jack.global_position.y])
+		if _once("place_rubble", 26.0):
+			rubble.wake()
+			rubble.linear_velocity = Vector3.ZERO
+			rubble.global_transform = Transform3D(Basis(), Vector3(-8.0, 0.4, -27.6))
+			me.global_position = Vector3(-6.4, 0.05, -27.6)
+			me.rotation = Vector3(0, PI / 2.0, 0)
+			me.head.rotation = Vector3.ZERO
+		if _once("share", 29.5):
+			print("[host] rubble before I help: carriers=%d y=%.2f" % [rubble.carriers, rubble.global_position.y])
+			me.hands.grab(rubble, rubble.global_position, 1.6)
+		if _once("shared", 32.5):
+			print("[host] rubble shared: carriers=%d y=%.2f" % [rubble.carriers, rubble.global_position.y])
+			me.hands.release()
+		if _once("go_revive", 36.0):
+			me.global_position = Vector3(-8.0, 0.05, -24.0)
+			me.rotation = Vector3.ZERO
+			me.head.rotation = Vector3(-0.6, 0, 0)
+		if _once("revive", 37.0):
+			print("[host] sees the client down: %s, prompt: \"%s\"" % [_client(m).knocked() if _client(m) else "?", me.prompt()])
+			me._interact()
+	else:
+		if _once("go_carry", 17.0):
+			me.global_position = Vector3(-8.0, 0.05, -26.0)
+			me.rotation = Vector3.ZERO
+			me.head.rotation = Vector3.ZERO
+		if _once("carry", 18.0):
+			me.hands.grab(jack, jack.global_position, 1.4)
+		if _once("lag_standing", 19.5):
+			_lag_phase = "standing"
+		if _once("lag_walking", 20.5):
+			_lag_phase = "walking"
+			me.bot_input = Vector2(0, 1)
+		if _once("lag_turning", 22.0):
+			_lag_phase = "turning"
+			me.bot_input = Vector2.ZERO
+		if _lag_phase == "turning":
+			me.rotation.y += PI / 2.0 * delta
+		if _lag_phase != "" and me.hands.holding:
+			_lag[_lag_phase] = maxf(_lag.get(_lag_phase, 0.0), jack.global_position.distance_to(me.hands.hand_spot_for(jack)))
+		if _once("drop_jack", 23.5):
+			print("[client] jack trailing its hands: %s, arms on it: %s, host has it %.2f m from there" % [_lag, me.hands.arm_l.visible, jack._net_pos.distance_to(jack.get_parent().to_local(me.hands.hand_spot_for(jack)))])
+			_lag_phase = ""
+			me.hands.release()
+		if _once("go_rubble", 24.5):
+			me.global_position = Vector3(-8.0, 0.05, -26.0)
+			me.rotation = Vector3.ZERO
+		if _once("grab_rubble", 26.0):
+			me.hands.grab(rubble, rubble.global_position, 1.6)
+		if _once("rubble_shared", 30.0):
+			print("[client] rubble shared: carriers=%d y=%.2f" % [rubble.carriers, rubble.global_position.y])
+		if _once("rubble_dropped", 32.5):
+			print("[client] after the host lets go: carriers=%d y=%.2f" % [rubble.carriers, rubble.global_position.y])
+			me.hands.release()
+		if _once("pass_out", 33.0):
+			me.vitals.knock_out("test")
+		if _once("revived", 37.5):
+			print("[client] revived by the host: %s (stamina %d)" % [not me.knocked(), roundi(me.vitals.stamina)])
+
+
+func _client(m: Mission) -> CrewMember:
+	for c: CrewMember in m.crew.members():
+		if c.get_multiplayer_authority() != 1:
+			return c
+	return null

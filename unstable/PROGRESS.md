@@ -6,23 +6,21 @@ _Last updated 2026-11-03 (see `git log` on `main` for the latest change)._
 Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 239, smoke 29,
 both network tests agree).
 
-**The owner's missing steps** (play `main`):
-1. **Carry things:** a sensor in one hand; the VFD module or a crate in both.
-   Check walking and turning, setting something down by looking down, and throwing (now RMB). Judge the upright jack,
-   which is tall enough to cross the crosshair, and how much big items block your view (tuning: `Hands`' "In your hands"
-   group, `one_hand_size`).
-2. **Feel the stamina numbers solo:** sprint until empty, drag something heavy, push the loaded trolley up the tunnel
-   ramp, get hit, go underwater, press [R] after passing out. Say what's too harsh or too soft (the `Costs` group on
-   `Vitals`). The off-map fix was confirmed in play ("worked as expected").
+**The owner's missing steps:** none. On 2026-11-03 they played it and said the breathing, the blur, carrying and the stamina
+numbers feel right. The off-map fix was confirmed too. Tuning if that changes: `Hands`' "In your hands" group and
+`one_hand_size`; the `Costs` group on `Vitals`; `Faint From` on the HUD and `max_blur` in `shaders/faint_blur.gdshader`.
 
 **Then (Claude), unless the owner says otherwise:**
-1. **Test revive, shared lifting and held items over the network:** all only covered in the single-process test, and the
-   owner plays solo. On a client a held item comes from the host's position, so it may lag behind the camera: nobody has
-   looked at that yet. Extend `tests/blackwater_net_test.gd`.
+1. Network readiness: a lag/packet-loss test, and a player disconnecting mid-run ("Next steps" 3).
 2. Dragging a passed-out teammate out of the water was offered and not built.
 3. If a "launched at" or "fell off the map" warning shows up with no crew member in what it was touching, there's a second cause to find.
 4. Close the test gaps from the straps work: a client sees the straps go on, and a hoist lifts a strapped trolley.
 5. Carry on with "Next steps" below (sound in play, network readiness, the drain pump).
+
+Done 2026-11-03, over a real connection (`tests/blackwater_net_test.gd`, localhost only): carrying, shared lifting and reviving
+all agree between host and client. It found that a client's carried item trailed its hands by 0.6 m walking or turning, since its
+position comes from the host. A client now draws its own held item at its hands (`Prop.local_hold`), unless the host has it more
+than `HELD_DRIFT` (1.5 m) away, as when a wall holds it back. Not tested: that wall case, and how it looks on a real connection.
 
 Done 2026-11-03, the real cause of the motor turning up in odd places after a collapse: **a load forced into a crew member gets
 shot out of them.** Crew can't be pushed, so the motor pressed between the floor and a player was thrown at 285 m/s (it landed

@@ -65,6 +65,8 @@ const ALIGN_NAMES := ["free", "upright", "flat"]
 ## Owner: what we asked the host to hold, and how we want it turned.
 var holding: Prop = null:
 	set(p):
+		if is_instance_valid(holding):
+			holding.has_local_hold = false
 		holding = p
 		held_path = crew.path_to(p) if p else ""
 ## Replicated from the owner: what this crew member holds, so every peer can
@@ -331,9 +333,14 @@ func _in_hand() -> bool:
 
 ## Host: where our hands hold it right now.
 func _hand_spot() -> Vector3:
+	return hand_spot_for(_prop)
+
+
+## Where our hands would hold `p` right now.
+func hand_spot_for(p: Prop) -> Vector3:
 	var spot := one_hand_spot
-	if both_hands(_prop):
-		spot = two_hand_spot + Vector3.FORWARD * _prop.longest_side() * 0.5
+	if both_hands(p):
+		spot = two_hand_spot + Vector3.FORWARD * p.longest_side() * 0.5
 	var down := clampf((-crew.head.rotation.x - 0.5) / 0.95, 0.0, 1.0)
 	spot.z = lerpf(spot.z, minf(spot.z, -set_down_reach), down)
 	return crew.head.global_transform * spot
@@ -342,6 +349,10 @@ func _hand_spot() -> Vector3:
 ## Every peer: the arms reach for what this crew member holds. With nothing to
 ## hold, the right hand has the tool and the left is out of sight.
 func _process(_delta: float) -> void:
+	# Your own hands don't wait for the network (dragged or shared, it's out there).
+	if is_instance_valid(holding) and not multiplayer.is_server():
+		holding.has_local_hold = holding.carriers == 1 and can_lift_alone(holding)
+		holding.local_hold = hand_spot_for(holding)
 	var held := crew.mission.get_node_or_null(held_path) as Prop if crew.mission and held_path != "" else null
 	var pushed := crew.pushing() if crew.mission else null
 	var both := pushed != null or (held != null and both_hands(held))

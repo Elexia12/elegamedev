@@ -50,9 +50,18 @@ var submerged := 0.0
 var secured := false
 ## How many crew have their hands on this (host counts them, replicated).
 var carriers := 0
+## Client: where the local player's hands have this, if they're carrying it. Waiting
+## for the host's position it would trail them by half a metre or more, so it's
+## drawn here, unless the host has it further away than `HELD_DRIFT` (a wall is
+## holding it back).
+var local_hold := Vector3.ZERO
+var has_local_hold := false
 ## Shown in the aim prompt after the name (set every frame by e.g. a Mounting).
 var note := ""
 var mission: Mission
+## See local_hold (m).
+const HELD_DRIFT := 1.5
+
 ## Replicated impact counter + the value the last one cost (drives the
 ## "−120 cr" popup and sparks on every peer).
 var hits := 0
@@ -337,7 +346,11 @@ func _damage(dv: float) -> void:
 func _process(delta: float) -> void:
 	if _has_net and not multiplayer.is_server():
 		var t := 1.0 - exp(-18.0 * delta)
-		position = position.lerp(_net_pos, t)
+		var held_at := (get_parent() as Node3D).to_local(local_hold) if has_local_hold else _net_pos
+		if has_local_hold and held_at.distance_to(_net_pos) <= HELD_DRIFT:
+			position = held_at
+		else:
+			position = position.lerp(_net_pos, t)
 		quaternion = quaternion.slerp(_net_rot, t)
 	if hits != _shown_hits:
 		_shown_hits = hits
