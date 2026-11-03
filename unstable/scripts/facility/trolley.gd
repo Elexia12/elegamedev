@@ -119,6 +119,7 @@ var _shown_strapped: Array[Prop] = []
 @onready var deck: CollisionShape3D = $Deck
 @onready var fixed_axle: Marker3D = $FixedAxle
 @onready var handle_point: Marker3D = $HandlePoint
+@onready var handle_bar: Node3D = $HandleBar
 @onready var fixed_wheels: Array[Node3D] = [$Wheels/FixedLeft, $Wheels/FixedRight]
 @onready var casters: Array[Node3D] = [$Wheels/CasterLeft, $Wheels/CasterRight]
 @onready var roll_sound: LoopSound = $RollSound
@@ -212,6 +213,12 @@ func push_speed_factor() -> float:
 
 
 ## The point on the handle this crew member holds (two pushers share it).
+## Where this crew member's hands go on the bar you can see (handle_for is at the
+## height the push acts).
+func grip_for(crew: CrewMember) -> Vector3:
+	return handle_for(crew) + global_basis.y * (handle_bar.position.y - handle_point.position.y)
+
+
 func handle_for(crew: CrewMember) -> Vector3:
 	var i := pushers.find(crew.get_multiplayer_authority())
 	var spread := 0.0 if pushers.size() < 2 else grip_spread

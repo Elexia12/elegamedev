@@ -213,6 +213,7 @@ def build():
     a_loop("hoist_motor_loop", pitched(load(LOOPS + "machine_11.ogg"), 1.2), -10.0, 0.3)
     # Heavy links rattling: the steadiest 3 s of a long recording.
     a_loop("chain_loop", cut(load(FS + "199282_big-metal-chain.mp3"), 41.5, 3.0), -18.0, 0.3)
+    a_loop("breath_loop", cut(load(FS + "breath/456037_breathing-running.mp3"), 8.0, 6.0), -20.0, 0.4)
     a_loop("trolley_roll_loop", pitched(load(LOOPS + "rolling.ogg"), 1.2), -15.0, 0.2)
     a_loop("water_gush_loop", pitched(load(WATER + "loop_water_03.ogg"), 0.8), -15.0, 0.5)
     # A hiss over running water: pressure escaping, not a tap.

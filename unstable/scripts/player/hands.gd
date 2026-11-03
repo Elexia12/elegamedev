@@ -60,7 +60,7 @@ const ALIGN_NAMES := ["free", "upright", "flat"]
 @export var throw_grace := 0.6
 @export var throw_clear := 1.2
 ## How far your arms reach, drawn (m).
-@export var arm_reach := 0.8
+@export var arm_reach := 1.1
 
 ## Owner: what we asked the host to hold, and how we want it turned.
 var holding: Prop = null:
@@ -151,7 +151,6 @@ func throw() -> void:
 func cycle_align() -> void:
 	align = (align + 1) % 3
 	crew.mission.send("align", "", "", Vector3.ZERO, align)
-	crew.toast("Holding it %s" % ALIGN_NAMES[align])
 
 
 ## Owner: the host dropped our grab.
@@ -332,7 +331,7 @@ func _process(_delta: float) -> void:
 		return
 	var side := crew.head.global_basis.x
 	if pushed:
-		var grip: Vector3 = pushed.handle_for(crew)
+		var grip: Vector3 = pushed.grip_for(crew)
 		_pose_arm(arm_l, grip - side * 0.22)
 		_pose_arm(arm_r, grip + side * 0.22)
 	elif held and both:
@@ -344,7 +343,12 @@ func _process(_delta: float) -> void:
 		_pose_arm(arm_l, near - side * half)
 		_pose_arm(arm_r, near + side * half)
 	else:
-		_pose_arm(arm_r, held.global_position if held else crew.tool_model.global_position)
+		if held:
+			# On the near side, where you can see the hand.
+			var head_z := crew.head.global_basis.z
+			_pose_arm(arm_r, held.global_position + head_z * held.half_width_along(head_z))
+		else:
+			_pose_arm(arm_r, crew.tool_model.global_position)
 
 
 ## Point `arm` from its shoulder at `at`, as far as the arm reaches.

@@ -199,6 +199,9 @@ func _on_body_entered(body: Node) -> void:
 		var speed := maxf(linear_velocity.length(), _last_velocity.length())
 		if speed < hit_speed:
 			return
+		# Falling away under someone's feet carries them down, it doesn't hit them.
+		if body.global_position.y >= global_position.y and point_velocity(body.global_position).y <= 0.0:
+			return
 		_hit_cooldown = 0.5
 		var away: Vector3 = (body.global_position - global_position) * Vector3(1, 0, 1)
 		var push := (_last_velocity.normalized() + away.normalized()).normalized()

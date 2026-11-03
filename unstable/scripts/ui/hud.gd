@@ -6,6 +6,8 @@ extends CanvasLayer
 ## and _on_client_event in the level scene.
 
 const FEED_LINES := 6
+## Seconds until the tool bar fades.
+@export var tool_bar_hold := 4.0
 const KIND_COLORS := {
 	"info": Color(0.85, 0.9, 1.0),
 	"warn": Color(1.0, 0.8, 0.2),
@@ -16,6 +18,10 @@ const KIND_COLORS := {
 var mission: Mission
 var _toast_time := 0.0
 var _manifest_open := false
+## The tool bar fades once you've left it alone for a while.
+var _tool_idle := 0.0
+var _last_tool := -1
+var _last_could_use := true
 
 @onready var status: Label = %Status
 @onready var status_panel: Control = $Root/StatusPanel
@@ -31,6 +37,7 @@ var _manifest_open := false
 @onready var exhaustion: Control = %Exhaustion
 @onready var blackout: Control = %Blackout
 @onready var knocked_label: Label = %KnockedLabel
+@onready var tool_bar: Control = %ToolBar
 @onready var tool_slots: Array[Node] = %ToolBar.get_children()
 @onready var briefing_panel: Control = %BriefingPanel
 @onready var briefing: Label = %Briefing
@@ -80,6 +87,13 @@ func _update_pressure() -> void:
 
 
 func _update_player(me: CrewMember, delta: float) -> void:
+	if me.tool != _last_tool or me.can_use_tool() != _last_could_use:
+		_tool_idle = 0.0
+	_last_tool = me.tool
+	_last_could_use = me.can_use_tool()
+	_tool_idle += delta
+	var bar_alpha := 1.0 if _tool_idle < tool_bar_hold else 0.25
+	tool_bar.modulate.a = move_toward(tool_bar.modulate.a, bar_alpha, delta * 2.0)
 	for i in tool_slots.size():
 		var label: Label = tool_slots[i].get_child(0)
 		var has_tool := i < me.tools.size()

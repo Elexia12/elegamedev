@@ -152,6 +152,13 @@ SLOTS = [
         ("loops machine 11", lambda: L(LOOPS + "machine_11.ogg")),
         ("Kenney engine circular 0", lambda: L(SCI + "engineCircular_000.ogg")),
     ]),
+    ("breath_loop", "loop", "A crew member out of breath (gets louder as stamina runs out)", -20.0, 0.4, [
+        ("after running A", cut(FS + "breath/456037_breathing-running.mp3", 8.0, 6.0)),
+        ("after running B", cut(FS + "breath/456037_breathing-running.mp3", 24.0, 6.0)),
+        ("exhausted, hard", cut(FS + "breath/33939_breathing-exhausted.mp3", 1.0, 5.0)),
+        ("scared, ragged A", cut(FS + "breath/554307_scared-breathing.mp3", 24.0, 6.0)),
+        ("scared, ragged B", cut(FS + "breath/554307_scared-breathing.mp3", 10.0, 6.0)),
+    ]),
     ("chain_loop", "loop", "Hoist chain running through the block (rattling links)", -18.0, 0.3, [
         ("factory chains A", cut(FS + "155859_truss-heavy-chains.mp3", 76.2, 3.0)),
         ("factory chains B", cut(FS + "155859_truss-heavy-chains.mp3", 36.2, 3.0)),

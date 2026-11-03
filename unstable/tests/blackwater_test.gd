@@ -509,13 +509,17 @@ func _initialize() -> void:
 		[0.6, func() -> void:
 			var jack := _n("Bay/SupportJack1") as SupportJack
 			_check(not jack.installed, "dropping the motor on the deck knocks the jack loose")
-			_check(jack.release_sound.playing, "it springs loose with a sound")],
+			_check(jack.release_sound.playing, "it springs loose with a sound")
+			# Standing on the end slab when it goes.
+			_place(p, Vector3(-12.3, 0.05, -4.0), 0.0, 0.0)
+			mark_g = p._stun],
 		[2.5, func() -> void:
 			var cor := _n("DamagedCorridor") as DamagedCorridor
 			_check(cor.is_collapsed, "unjacked and overloaded, the corridor gives way")
 			var slab := _n("DamagedCorridor/Slabs/Slab2") as Prop
 			_check(not slab.dormant and slab.global_position.y < -0.6, "its slabs fall into the pit (y=%.1f)" % slab.global_position.y)
-			_check((_n("PumpHall/PumpMotor") as Prop).global_position.y < -1.0, "taking the motor with them")],
+			_check((_n("PumpHall/PumpMotor") as Prop).global_position.y < -1.0, "taking the motor with them")
+			_check(not p.knocked() and p.global_position.x > -14.0 and p.global_position.x < -9.0, "standing on a slab when it goes, you ride it down, not flattened or flung (%s)" % p.global_position.snapped(Vector3.ONE * 0.1))],
 
 		# --- Second chance: the corridor hoist gets the motor back out ------------------
 		[0.2, func() -> void:
@@ -990,6 +994,19 @@ func _initialize() -> void:
 			_req("hold", "")
 			p.hands.holding = null
 			_trolley_ahead_of(p, true)],
+
+		# --- Out of breath ---------------------------------------------------------------------
+		[0.1, func() -> void:
+			fresh = false
+			p.vitals.stamina = 100.0],
+		[0.3, func() -> void:
+			_check(p.vitals.winded == 0.0 and not p.breath_sound.playing, "fresh, you breathe quietly")
+			p.vitals.stamina = 20.0],
+		[0.5, func() -> void:
+			_check(p.vitals.winded > 0.5 and p.breath_sound.playing, "low on stamina, you can be heard breathing hard (%.1f)" % p.vitals.winded)
+			fresh = true],
+		[0.1, func() -> void:
+			pass],
 
 		# --- Ratchet straps ------------------------------------------------------------------
 		[1.5, func() -> void:

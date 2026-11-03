@@ -3,10 +3,13 @@
 _Last updated 2026-11-03 (see `git log` on `main` for the latest change)._
 
 ## Pick up here (next session)
-Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 223, smoke 29,
+Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 226, smoke 29,
 both network tests agree).
 
 **The owner's missing steps** (play `main`):
+0. **Listen to the breathing in play:** Claude picked it by measuring, not by ear, and it's from a recording of someone
+   running, so it may carry some footsteps or rustle. Alternatives: `python tools/audition_sfx.py
+   C:/Users/XPC/Documents/Godot/UNSTABLE_sound_packs --only=breath_loop`.
 1. **Carry things:** a sensor in one hand; the VFD module or a crate in both.
    Check walking and turning, setting something down by looking down, and throwing (now RMB). Judge the upright jack,
    which is tall enough to cross the crosshair, and how much big items block your view (tuning: `Hands`' "In your hands"
@@ -19,13 +22,21 @@ both network tests agree).
 1. **Test revive, shared lifting and held items over the network:** all only covered in the single-process test, and the
    owner plays solo. On a client a held item comes from the host's position, so it may lag behind the camera: nobody has
    looked at that yet. Extend `tests/blackwater_net_test.gd`.
-2. **The rest of the HUD pass:** trim routine messages from the feed, maybe fade idle tool slots, a heavy-breathing sound
-   when low (no such sound in `audio/sfx/` yet). Dragging a passed-out teammate out of the water was offered and not built.
-3. **Fix the end slabs flinging the player** (found 2026-11-03, not fixed): standing on an end slab when the corridor
-   goes knocked the player out at once in 3 of 5 runs, and threw them 4-7 m in two (once into the pump hall).
-4. If the off-map warning ever shows up, find out why the strapped pair fell through (see below).
-5. Close the test gaps from the straps work: a client sees the straps go on, and a hoist lifts a strapped trolley.
-6. Carry on with "Next steps" below (sound in play, network readiness, the drain pump).
+2. Dragging a passed-out teammate out of the water was offered and not built.
+3. If the off-map warning ever shows up, find out why the strapped pair fell through (see below).
+4. Close the test gaps from the straps work: a client sees the straps go on, and a hoist lifts a strapped trolley.
+5. Carry on with "Next steps" below (sound in play, network readiness, the drain pump).
+
+Done 2026-11-03, polish for the game test:
+- **Heavy breathing:** starts below 60% stamina (`Vitals.breathe_below`), louder toward zero, silent underwater and passed
+  out. `BreathSound` on the Head, driven by the replicated `Vitals.winded`, so nearby players hear it. CC0, Freesound 456037.
+- **End slabs no longer fling you** (`Prop._on_body_entered`): a prop dropping away under your feet isn't a hit. Test: stand
+  on an end slab when the corridor goes, and you ride it down.
+- **HUD:** the tool bar fades after 4 s untouched (`tool_bar_hold`) and comes back when you change tool or your hands fill
+  or empty. Removed the "Holding it free" toast, which the prompt already says. The feed needed no trimming: it only carries
+  real events (joins, the truck or lift called, a burst main, salvage secured).
+- **Arms:** hands now sit on the visible trolley bar (`Trolley.grip_for`), and on the near side of a sensor. Checked in
+  screenshots, along with the sensor in the right hand.
 
 Done 2026-11-03, the owner's design (see what you carry in your hands; size decides one hand or two; hands full, no tools):
 - What you carry alone now sits in your hands and moves with you (`Hands._hand_spot`, tighter spring, follows the hands'
@@ -153,7 +164,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 223 checks.
+- `tests/blackwater_test.gd`: 226 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).

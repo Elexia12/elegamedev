@@ -1,6 +1,8 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/crew_member.gd" id="1_cm"]
+[ext_resource type="Script" path="res://scripts/audio/loop_sound.gd" id="13_ls"]
+[ext_resource type="AudioStream" path="res://audio/sfx/breath_loop.wav" id="14_br"]
 [ext_resource type="Script" path="res://scripts/player/winch_tool.gd" id="2_wt"]
 [ext_resource type="Script" path="res://scripts/player/pressure_tool.gd" id="4_pt"]
 [ext_resource type="Script" path="res://scripts/player/hands.gd" id="5_ha"]
@@ -73,6 +75,9 @@ properties/4/replication_mode = 2
 properties/5/path = NodePath("Hands:held_path")
 properties/5/spawn = true
 properties/5/replication_mode = 2
+properties/6/path = NodePath("Vitals:winded")
+properties/6/spawn = true
+properties/6/replication_mode = 2
 
 [node name="Player" type="CharacterBody3D"]
 editor_description = "ONE CREW MEMBER (CrewMember). Movement, mouse look, aiming and input routing.
@@ -143,6 +148,17 @@ mesh = SubResource("Mesh_sleeve")
 [node name="Glove" type="MeshInstance3D" parent="Head/ArmR"]
 cast_shadow = 0
 mesh = SubResource("Mesh_glove")
+
+[node name="BreathSound" type="AudioStreamPlayer3D" parent="Head"]
+editor_description = "Out of breath: louder as stamina runs out (Vitals.winded). Everyone near you hears it."
+script = ExtResource("13_ls")
+stream = ExtResource("14_br")
+full_db = -6.0
+pitch_low = 0.96
+pitch_high = 1.06
+response = 2.0
+unit_size = 3.0
+max_distance = 18.0
 
 [node name="NameLabel" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
