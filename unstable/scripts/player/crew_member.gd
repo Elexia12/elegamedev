@@ -80,7 +80,6 @@ var tools: Array[CrewTool] = []
 @onready var interact_ray: RayCast3D = $Head/Camera3D/InteractRay
 @onready var grab_ray: RayCast3D = $Head/Camera3D/GrabRay
 @onready var tool_model: MeshInstance3D = $Head/ToolModel
-@onready var strain_sound: LoopSound = $Head/StrainSound
 @onready var heavy_sound: LoopSound = $Head/HeavyBreathSound
 @onready var catch_breath_sound: LoopSound = $Head/CatchBreathSound
 @onready var body_mesh: MeshInstance3D = $Body
@@ -118,7 +117,7 @@ func _ready() -> void:
 		# Your own breathing is at the listener. A 3D sound at zero distance goes
 		# to its maximum whatever its volume is set to (measured: -9 and -40 dB
 		# come out the same), so you hear yours as a plain sound.
-		for s: AudioStreamPlayer3D in [strain_sound, heavy_sound, catch_breath_sound]:
+		for s: AudioStreamPlayer3D in [heavy_sound, catch_breath_sound]:
 			s.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
 		var spawn := mission.crew.spawn_marker(id)
 		global_position = spawn.global_position
@@ -628,7 +627,6 @@ func _downed_teammate_in_aim(wall_dist: float) -> CrewMember:
 
 
 func _update_visuals() -> void:
-	strain_sound.level = vitals.strain
 	heavy_sound.level = vitals.heavy
 	catch_breath_sound.level = vitals.catching_breath
 	body_mesh.rotation.z = PI / 2.0 if knocked() else 0.0

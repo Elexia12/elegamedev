@@ -26,6 +26,9 @@ extends RigidBody3D
 @export var dormant := false
 ## Value lost per second while mostly submerged (condition floored at 25%).
 @export var water_damage := 0.0
+## Nothing here legitimately moves faster than this (m/s: a 45 m fall). Above it
+## the physics has blown up: see _undo_launch.
+@export var max_speed := 30.0
 ## Speed above which hitting a crew member knocks them back.
 @export var hit_speed := 3.5
 ## Salvage worth something shows its name and value when your crew member is
@@ -59,6 +62,9 @@ var last_loss := 0.0
 var bumps := 0
 var bump_strength := 0.0
 var _home: Transform3D
+## Where it last was at a sane speed, and the crew it's passing through.
+var _safe_position := Vector3.ZERO
+var _let_through: Array[CrewMember] = []
 var _bounds_box := AABB()
 var _has_bounds := false
 var _net_pos := Vector3.ZERO
@@ -93,6 +99,7 @@ func _ready() -> void:
 	mission = Mission.of(self)
 	current_value = value
 	_home = transform
+	_safe_position = global_position
 	if impact_sound:
 		_impact_pitch = impact_sound.pitch_scale
 	if label:
@@ -152,6 +159,34 @@ func _leave_trolleys() -> void:
 		t.release_cargo(self)
 
 
+## Host: the physics threw this at hundreds of m/s. Crew can't be pushed, so a
+## load forced into one (a motor pressed between the floor and a player: measured
+## at 285 m/s, and it landed 370 m away) is shot out of them. Put it back where
+## it was, and let it through whoever it's crushing until it's clear of them.
+func _undo_launch() -> void:
+	push_warning("%s launched at %.0f m/s at %v, touching %s" % [display_name, linear_velocity.length(), global_position, get_colliding_bodies()])
+	for b in get_colliding_bodies():
+		if b is CrewMember and not b in _let_through:
+			_let_through.append(b)
+			add_collision_exception_with(b)
+			b.add_collision_exception_with(self)
+	global_position = _safe_position
+	linear_velocity = _last_velocity.limit_length(max_speed)
+	angular_velocity = Vector3.ZERO
+
+
+## Host: crew we let through collide with this again once they're clear of it.
+func _forget_cleared_crew() -> void:
+	for i in range(_let_through.size() - 1, -1, -1):
+		var c: CrewMember = _let_through[i]
+		if not is_instance_valid(c):
+			_let_through.remove_at(i)
+		elif c.global_position.distance_to(global_position) > longest_side() + 1.5:
+			remove_collision_exception_with(c)
+			c.remove_collision_exception_with(self)
+			_let_through.remove_at(i)
+
+
 ## Host: it dropped out of the world. Back to where it started, at rest (its
 ## fall isn't an impact there).
 func _fell_off_map() -> void:
@@ -197,7 +232,8 @@ func point_velocity(at: Vector3) -> Vector3:
 func _on_body_entered(body: Node) -> void:
 	if body is CrewMember and _hit_cooldown <= 0.0:
 		var speed := maxf(linear_velocity.length(), _last_velocity.length())
-		if speed < hit_speed:
+		# (A physics blow-up isn't a blow: see _undo_launch.)
+		if speed < hit_speed or speed > max_speed:
 			return
 		# Falling away under someone's feet carries them down, it doesn't hit them.
 		if body.global_position.y >= global_position.y and point_velocity(body.global_position).y <= 0.0:
@@ -217,6 +253,12 @@ func _physics_process(delta: float) -> void:
 	_damage_window -= delta
 	if global_position.y < -20.0:
 		_fell_off_map()
+	_forget_cleared_crew()
+	if not freeze:
+		if linear_velocity.length() > max_speed:
+			_undo_launch()
+		else:
+			_safe_position = global_position
 	var surface := mission.water_surface_at(global_position)
 	var bottom := global_position.y - height / 2.0
 	submerged = clampf((surface - bottom) / height, 0.0, 1.0) if surface > -1e9 else 0.0

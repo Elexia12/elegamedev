@@ -258,7 +258,6 @@ def build():
     a_loop("chain_loop", cut(load(FS + "199282_big-metal-chain.mp3"), 41.5, 3.0), -18.0, 0.3)
     # The owner's picks, all from one recording so it's one voice. Low-cut: a car behind it.
     breathing = FS + "breath/33939_breathing-exhausted.mp3"
-    a_loop("breath_strain_loop", highpass(cut(load(breathing), 9.0, 8.0), 250.0), -24.0, 0.4)
     a_loop("breath_heavy_loop", pitched(highpass(cut(load(breathing), 1.0, 5.0), 250.0), 0.95), -19.0, 0.4)
     a_loop("breath_recover_loop", highpass(cut(load(breathing), 13.0, 8.0), 250.0), -24.0, 0.4)
     a_loop("trolley_roll_loop", pitched(load(LOOPS + "rolling.ogg"), 1.2), -15.0, 0.2)

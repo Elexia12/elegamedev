@@ -161,17 +161,7 @@ SLOTS = [
         ("loops machine 11", lambda: L(LOOPS + "machine_11.ogg")),
         ("Kenney engine circular 0", lambda: L(SCI + "engineCircular_000.ogg")),
     ]),
-    ("breath_strain_loop", "loop", "STRAIN: exerting yourself, stamina getting low. Stops when HEAVY starts.", -24.0, 0.4, [
-        ("recorded: tired, settling B", clean(FS + "breath/33939_breathing-exhausted.mp3", 9.0, 8.0)),
-        ("recorded: struggling breaths", clean(FS + "breath/711359_struggled.mp3", 10.0, 6.0)),
-        ("recorded: effort sounds", clean(FS + "breath/511023_effort-grunts.mp3", 20.0, 6.0)),
-        ("synth: steady, through the nose", synth(8.0, 0.6, 1.2)),
-        ("synth: steady, open mouth", synth(8.0, 0.65, 0.85)),
-        ("synth: effort, some throat", synth(8.0, 0.65, 0.85, 0.05)),
-        ("synth: effort, more throat", synth(8.0, 0.7, 0.75, 0.12)),
-        ("synth: tight and uneven", synth(8.0, 0.75, 0.95, 0.03, 0.45)),
-    ]),
-    ("breath_heavy_loop", "loop", "HEAVY: nearly out, about to faint. Comes in as STRAIN stops.", -19.0, 0.4, [
+    ("breath_heavy_loop", "loop", "HEAVY: exerting yourself, nearly out, about to faint.", -19.0, 0.4, [
         ("recorded: exhausted, hard", clean(FS + "breath/33939_breathing-exhausted.mp3", 1.0, 5.0)),
         ("recorded: ragged A", clean(FS + "breath/554307_scared-breathing.mp3", 24.0, 6.0)),
         ("recorded: ragged B", clean(FS + "breath/554307_scared-breathing.mp3", 18.0, 5.0)),

@@ -995,23 +995,50 @@ func _initialize() -> void:
 			p.hands.holding = null
 			_trolley_ahead_of(p, true)],
 
+		# --- A load forced into a crew member doesn't get shot across the map -----------------
+		[0.1, func() -> void:
+			_place(p, Vector3(-8.0, 0.05, -27.0), 0.0, 0.0)
+			var r := _n("Rubble/Rubble1") as Prop
+			r.wake()
+			r.linear_velocity = Vector3.ZERO
+			r.global_transform = Transform3D(Basis(), Vector3(-8.0, 0.3, -27.0))
+			r._safe_position = r.global_position
+			mark = r.global_position],
+		[0.05, func() -> void:
+			var r := _n("Rubble/Rubble1") as Prop
+			mark_steps = 0
+			tick = func() -> void:
+				if p in r._let_through and r.get_collision_exceptions().has(p):
+					mark_steps += 1
+			r.linear_velocity = Vector3(300.0, 0.0, 0.0)],
+		[0.05, func() -> void:
+			var r := _n("Rubble/Rubble1") as Prop
+			tick = Callable()
+			_check(r.linear_velocity.length() <= r.max_speed + 1.0 and r.global_position.distance_to(mark) < 3.0, "something launched at 300 m/s is put back (%.1f m away, %.0f m/s)" % [r.global_position.distance_to(mark), r.linear_velocity.length()])
+			_check(mark_steps > 0, "and it passes through the crew member it was crushing")
+			_check(not p.knocked() and p._stun <= 0.0, "and the blow-up doesn't count as a hit on them")
+			_place(p, Vector3(-8.0, 0.05, -20.0), 0.0, 0.0)],
+		[0.1, func() -> void:
+			var r := _n("Rubble/Rubble1") as Prop
+			_check(r._let_through.is_empty() and not r.get_collision_exceptions().has(p), "once they're clear, it's solid to them again")
+			_stow_rubble()],
+
 		# --- Out of breath ---------------------------------------------------------------------
 		[0.1, func() -> void:
 			fresh = false
 			p.vitals.stamina = 100.0
 			_place(p, Vector3(-8.0, 0.05, -26.0), 0.0, 0.0)],
 		[0.3, func() -> void:
-			_check(not p.strain_sound.playing and not p.heavy_sound.playing and not _n("HUD").faint_blur.visible, "fresh, you breathe quietly and see clearly")
-			_check(p.strain_sound.attenuation_model == AudioStreamPlayer3D.ATTENUATION_DISABLED and p2.strain_sound.attenuation_model != AudioStreamPlayer3D.ATTENUATION_DISABLED, "your own breathing is a plain sound, so its volume works; others hear you in 3D")
+			_check(not p.heavy_sound.playing and not _n("HUD").faint_blur.visible, "fresh, you breathe quietly and see clearly")
+			_check(p.heavy_sound.attenuation_model == AudioStreamPlayer3D.ATTENUATION_DISABLED and p2.heavy_sound.attenuation_model != AudioStreamPlayer3D.ATTENUATION_DISABLED, "your own breathing is a plain sound, so its volume works; others hear you in 3D")
 			p.bot_input = Vector2(0, 0.3)
 			p.bot_sprint = true
 			p.vitals.stamina = 45.0],
 		[0.5, func() -> void:
-			_check(p.strain_sound.playing and p.vitals.heavy == 0.0, "exerting yourself and getting low, the strain starts to show (%.1f)" % p.vitals.strain)
-			_check(not _n("HUD").faint_blur.visible, "and you still see clearly")
+			_check(not p.heavy_sound.playing and not _n("HUD").faint_blur.visible, "exerting yourself, halfway down: still quiet, still clear")
 			p.vitals.stamina = 22.0],
-		[1.2, func() -> void:
-			_check(p.vitals.strain == 0.0 and not p.strain_sound.playing and p.heavy_sound.playing, "lower, the strain stops and heavy breathing takes over (%.1f)" % p.vitals.heavy)
+		[0.5, func() -> void:
+			_check(p.heavy_sound.playing, "lower, heavy breathing starts (%.1f)" % p.vitals.heavy)
 			_check(_n("HUD").faint_blur.visible, "and the view starts to blur")
 			mark_f = (_n("HUD").faint_blur.material as ShaderMaterial).get_shader_parameter("amount")
 			p.vitals.stamina = 8.0],

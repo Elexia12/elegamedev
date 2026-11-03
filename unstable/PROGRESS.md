@@ -3,14 +3,10 @@
 _Last updated 2026-11-03 (see `git log` on `main` for the latest change)._
 
 ## Pick up here (next session)
-Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 233, smoke 29,
+Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 236, smoke 29,
 both network tests agree).
 
 **The owner's missing steps** (play `main`):
-0. **Hear the three breathing sounds in play:** picked by ear on the listening page, but the volumes and the hand-offs between
-   them haven't been heard in the game. Volumes are `full_db` on `StrainSound`, `HeavyBreathSound`, `CatchBreathSound` under the
-   player's Head. Also judge whether the blur at 15% stamina and below is too much to get out of danger (`Faint From` on the
-   HUD, `max_blur` in `shaders/faint_blur.gdshader`).
 1. **Carry things:** a sensor in one hand; the VFD module or a crate in both.
    Check walking and turning, setting something down by looking down, and throwing (now RMB). Judge the upright jack,
    which is tall enough to cross the crosshair, and how much big items block your view (tuning: `Hands`' "In your hands"
@@ -24,20 +20,30 @@ both network tests agree).
    owner plays solo. On a client a held item comes from the host's position, so it may lag behind the camera: nobody has
    looked at that yet. Extend `tests/blackwater_net_test.gd`.
 2. Dragging a passed-out teammate out of the water was offered and not built.
-3. If the off-map warning ever shows up, find out why the strapped pair fell through (see below).
+3. If a "launched at" or "fell off the map" warning shows up with no crew member in what it was touching, there's a second cause to find.
 4. Close the test gaps from the straps work: a client sees the straps go on, and a hoist lifts a strapped trolley.
 5. Carry on with "Next steps" below (sound in play, network readiness, the drain pump).
 
+Done 2026-11-03, the real cause of the motor turning up in odd places after a collapse: **a load forced into a crew member gets
+shot out of them.** Crew can't be pushed, so the motor pressed between the floor and a player was thrown at 285 m/s (it landed
+370 m away, fell off the map, and reset to its start). About one Blackwater run in ten did this once a test put a player in the
+pile; the "launched at" warning caught it touching `VoidFloor` and the player. Now `Prop._undo_launch` (above `max_speed`, 30 m/s)
+puts it back where it last was and lets it through that crew member until they're clear, and a launch no longer counts as a hit
+on them. That last part is probably what threw players when the end slabs dropped. The off-map fix stays as well.
+Left: someone standing on the launched thing can shift a few metres in its one runaway step. Not verified in play: whether a
+load settling through a passed-out player looks right.
+
 Done 2026-11-03, polish for the game test:
-- **Breathing, one sound at a time:** exerting yourself, strain from 60% stamina, then it stops and heavy breathing takes
-  over at 30%. Resting below 60%, you get your breath back, fading out as stamina returns (`Vitals.strain_below`,
-  `heavy_below`, `recover_below`). Silent underwater and passed out. Replicated, so nearby players hear it.
+- **Breathing, one sound at a time:** exerting yourself below 30% stamina, heavy breathing, heaviest at zero. Resting below
+  60%, you get your breath back, fading out as stamina returns (`Vitals.heavy_below`, `recover_below`). Silent underwater and
+  passed out. Replicated, so nearby players hear it. The owner played it: transitions, volumes and the blur are ok. A third,
+  quiet "strain" layer from 60% was tried and removed at their suggestion.
 - **Why volume changes did nothing:** a 3D sound at zero distance from the listener goes to its maximum whatever its volume
   (measured: -9 and -40 dB came out the same). Your own breathing is now a plain sound; other players' stays 3D. Anything else
   placed at the camera would have the same problem.
-- **Sounds:** the owner's picks, all cut from one CC0 recording (Freesound 33939) so it's one voice, low-cut at 250 Hz for a car
-  behind it. Strain at -20 dB, heavy and recovery at -10 dB. The owner tried synthetic breaths and picked recordings for all
-  three; `synth_breaths` in `tools/build_sfx.py` stays for the listening page.
+- **Sounds:** the owner's picks, cut from one CC0 recording (Freesound 33939) so it's one voice, low-cut at 250 Hz for a car
+  behind it; both at -10 dB. Synthetic breaths were tried and not picked; `synth_breaths` in `tools/build_sfx.py` stays for
+  the listening page.
 - **Fainting blur:** below 35% stamina (`faint_from` on the HUD) the world blurs as the edges darken, drifting a little near
   the end; HUD text stays sharp (`shaders/faint_blur.gdshader`). Checked in screenshots at 30%, 15% and 3%.
 - **End slabs no longer fling you** (`Prop._on_body_entered`): a prop dropping away under your feet isn't a hit. Test: stand
@@ -174,7 +180,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 233 checks.
+- `tests/blackwater_test.gd`: 236 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
@@ -210,9 +216,11 @@ Tests, all passing on `main`:
 - A careful hoist can still knock the motor's condition in some runs. The check "careful hoisting costs nothing more" is
   flaky: on 2026-10-29 identical runs gave 41% (FAIL) and 44% (pass). If it fails alone, rerun before suspecting your
   change. Look at it when tuning the hoist.
-- **Rare test failure, not worth chasing (the owner's call, 2026-11-03: this layout is for testing):** one Blackwater run of
-  about eight failed at "its hook reaches the motor down in the wreck of the corridor", and everything after it failed too.
-  If that one check fails first, rerun before suspecting your change. The check prints where the motor and hook were.
+- **Flaky Blackwater checks:** rerun before suspecting your change. Roughly one run in six, a real launch during the collapse
+  leaves a different wreck, and "the hoist lifts the trolley off the floor (y=0.55)" fails later on (seen in the one failing run
+  compared against a clean one; the lift itself is fine). A launch can also set off a second one: putting the motor back can
+  push it into a slab (390 m/s, caught the same way). Also random: "it cracks" (0 cracks), "careful hoisting" (above).
+  The "launched at" warnings for the motor and trolley at z = -16.8 and for the rubble are the tests' own teleports.
 - Sounds were chosen by ear on the listening page, not yet in play. Volume cuts were judged there, not in the game's mix.
 
 ## Next steps (owner's call on order)
