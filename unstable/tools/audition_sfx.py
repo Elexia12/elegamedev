@@ -181,7 +181,7 @@ SLOTS = [
         ("synth: ragged, throat", synth(6.0, 1.5, 0.8, 0.12, 0.5)),
         ("synth: deep gasps", synth(6.0, 0.9, 0.8, 0.1, 0.25, 0.5)),
     ]),
-    ("breath_recover_loop", "loop", "GETTING YOUR BREATH BACK: resting while stamina returns. Fades out as it does.", -24.0, 0.05, [
+    ("breath_recover_loop", "loop", "GETTING YOUR BREATH BACK: resting while stamina returns. Fades out as it does.", -24.0, 0.4, [
         ("recorded: settling A", clean(FS + "breath/33939_breathing-exhausted.mp3", 9.0, 8.0)),
         ("recorded: settling B", clean(FS + "breath/33939_breathing-exhausted.mp3", 13.0, 8.0)),
         ("recorded: running, slowed", lambda: B.pitched(B.highpass(B.cut(L(FS + "breath/456037_breathing-running.mp3"), 30.0, 6.0), 250.0), 0.75)),

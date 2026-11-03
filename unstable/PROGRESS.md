@@ -7,11 +7,10 @@ Nothing is half-built. Everything is committed on `main`, and all four test suit
 both network tests agree).
 
 **The owner's missing steps** (play `main`):
-0. **Pick the three breathing sounds on the listening page** (Claude then wires them in), and hear them in play. Page:
-   `python tools/audition_sfx.py C:/Users/XPC/Documents/Godot/UNSTABLE_sound_packs --only=breath_strain_loop,breath_heavy_loop,breath_recover_loop`.
-   Volumes are `full_db` on `StrainSound`, `HeavyBreathSound`, `CatchBreathSound` under the player's Head. Also judge whether
-   the blur at 15% stamina and below is too much to get out of danger (`Faint From` on the HUD, `max_blur` in
-   `shaders/faint_blur.gdshader`).
+0. **Hear the three breathing sounds in play:** picked by ear on the listening page, but the volumes and the hand-offs between
+   them haven't been heard in the game. Volumes are `full_db` on `StrainSound`, `HeavyBreathSound`, `CatchBreathSound` under the
+   player's Head. Also judge whether the blur at 15% stamina and below is too much to get out of danger (`Faint From` on the
+   HUD, `max_blur` in `shaders/faint_blur.gdshader`).
 1. **Carry things:** a sensor in one hand; the VFD module or a crate in both.
    Check walking and turning, setting something down by looking down, and throwing (now RMB). Judge the upright jack,
    which is tall enough to cross the crosshair, and how much big items block your view (tuning: `Hands`' "In your hands"
@@ -36,9 +35,9 @@ Done 2026-11-03, polish for the game test:
 - **Why volume changes did nothing:** a 3D sound at zero distance from the listener goes to its maximum whatever its volume
   (measured: -9 and -40 dB came out the same). Your own breathing is now a plain sound; other players' stays 3D. Anything else
   placed at the camera would have the same problem.
-- **Sounds:** strain and heavy are the owner's first picks, low-cut at 250 Hz for a car and footsteps. The recovery loop is a
-  synthetic placeholder. `synth_breaths` in `tools/build_sfx.py` makes breaths from filtered noise; the owner is open to trying
-  them, and the page offers both.
+- **Sounds:** the owner's picks, all cut from one CC0 recording (Freesound 33939) so it's one voice, low-cut at 250 Hz for a car
+  behind it. Strain at -20 dB, heavy and recovery at -10 dB. The owner tried synthetic breaths and picked recordings for all
+  three; `synth_breaths` in `tools/build_sfx.py` stays for the listening page.
 - **Fainting blur:** below 35% stamina (`faint_from` on the HUD) the world blurs as the edges darken, drifting a little near
   the end; HUD text stays sharp (`shaders/faint_blur.gdshader`). Checked in screenshots at 30%, 15% and 3%.
 - **End slabs no longer fling you** (`Prop._on_body_entered`): a prop dropping away under your feet isn't a hit. Test: stand

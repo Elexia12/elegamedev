@@ -19,10 +19,7 @@ Every recording here is **CC0** (public domain): free to use, modify and ship, n
 | rumble fx | (OpenGameArt, CC0) | https://opengameart.org/content/rumble-fx | tremors |
 | Big Metal Chain | qubodup (Freesound) | https://freesound.org/s/199282/ | hoist chain |
 | Stone Crumble 2 | Kastenfrosch (Freesound) | https://freesound.org/s/521956/ | the deck settling under weight |
-| Breathing | scarbelly25 (Freesound) | https://freesound.org/s/33939/ | a crew member's strain as stamina drops |
-| heavy breathing while running | florianreichelt (Freesound) | https://freesound.org/s/456037/ | a crew member's heavy breathing, close to passing out |
-
-`breath_recover_loop` is synthesised (`synth_breaths` in `tools/build_sfx.py`), not a recording.
+| Breathing | scarbelly25 (Freesound) | https://freesound.org/s/33939/ | a crew member's strain, heavy breathing and getting their breath back |
 
 To swap a sound: replace its `.wav` (same name), or change the source in `tools/build_sfx.py` and rebuild.
 

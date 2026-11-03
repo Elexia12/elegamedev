@@ -256,10 +256,11 @@ def build():
     a_loop("hoist_motor_loop", pitched(load(LOOPS + "machine_11.ogg"), 1.2), -10.0, 0.3)
     # Heavy links rattling: the steadiest 3 s of a long recording.
     a_loop("chain_loop", cut(load(FS + "199282_big-metal-chain.mp3"), 41.5, 3.0), -18.0, 0.3)
-    # The owner's picks. Low-cut: a car behind the first, footsteps behind the second.
-    a_loop("breath_strain_loop", pitched(highpass(cut(load(FS + "breath/33939_breathing-exhausted.mp3"), 5.0, 5.0), 250.0), 0.85), -24.0, 0.4)
-    a_loop("breath_heavy_loop", pitched(highpass(cut(load(FS + "breath/456037_breathing-running.mp3"), 24.0, 6.0), 250.0), 0.95), -19.0, 0.4)
-    a_loop("breath_recover_loop", synth_breaths(9.0, 0.45, 0.9, 0.04, 0.0, 0.42), -24.0, 0.05)
+    # The owner's picks, all from one recording so it's one voice. Low-cut: a car behind it.
+    breathing = FS + "breath/33939_breathing-exhausted.mp3"
+    a_loop("breath_strain_loop", highpass(cut(load(breathing), 9.0, 8.0), 250.0), -24.0, 0.4)
+    a_loop("breath_heavy_loop", pitched(highpass(cut(load(breathing), 1.0, 5.0), 250.0), 0.95), -19.0, 0.4)
+    a_loop("breath_recover_loop", highpass(cut(load(breathing), 13.0, 8.0), 250.0), -24.0, 0.4)
     a_loop("trolley_roll_loop", pitched(load(LOOPS + "rolling.ogg"), 1.2), -15.0, 0.2)
     a_loop("water_gush_loop", pitched(load(WATER + "loop_water_03.ogg"), 0.8), -15.0, 0.5)
     # A hiss over running water: pressure escaping, not a tap.
