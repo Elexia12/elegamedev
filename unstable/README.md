@@ -82,6 +82,12 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
   turns, backs out and is gone (1 s each on the VFD, 1.5 s on the motor, 0.4 s on a sensor). The item comes free when
   the last bolt is out. One wrench per bolt, so two people on two bolts work in parallel. Keep LMB held and slide onto
   the next bolt to carry on. A tremor knocks the wrench off and undoes part of that bolt.
+- **Stamina.** There's no health, just one bar (it shows when it isn't full). Sprinting, jumping, swimming, tools, heavy
+  loads, a hard trolley push and hits all drain it. Underwater it drains fast and doesn't come back. Empty, your arms give
+  out and you drop everything; hit, underwater or still straining while empty, you pass out where you stand. A teammate
+  revives you with [E] (alone: [R]), or you come round after 30 s. Underwater you respawn at the start after 30 s instead.
+- **Lifting together.** Everyone holding the same thing adds their strength (58 kg each). Let go, and it may be too much
+  for whoever is left.
 - **Debris.** Rubble that hits you hard (60 kg falling from more than ~1.3 m) knocks everything out of your hands: what
   you carry drops, the wrench comes off its bolt, your hands come off the hoist controls and the trolley handle. A light knock only shoves you.
   Debris landing on loose salvage crushes it (it costs condition). Bolted-in salvage is safe from debris, but not from water.

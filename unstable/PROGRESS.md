@@ -3,19 +3,44 @@
 _Last updated 2026-11-03 (see `git log` on `main` for the latest change)._
 
 ## Pick up here (next session)
-Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 182, smoke 29,
+Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 211, smoke 29,
 both network tests agree).
 
-**The owner's missing step** (play `main`): strap the motor on, take it onto the corridor, let the corridor collapse.
-If the motor and trolley still end up somewhere odd, check Godot's Output panel for "fell off the map" and report it.
+**The owner's missing step** (play `main`): feel the stamina numbers solo. Sprint until empty, drag something heavy, push
+the loaded trolley up the tunnel ramp, get hit, go underwater, and press [R] after passing out. Then say what's too
+harsh or too soft (tuning: the `Costs` group on `Vitals`). The off-map fix was confirmed in play ("worked as expected").
 
 **Then (Claude), unless the owner says otherwise:**
-1. **Find out why the strapped pair fell off the map, if it happens again** (open, see below).
-2. **Fix the end slabs flinging the player** (found 2026-11-03, not fixed): standing on an end slab when the corridor
+1. **Test revive and shared lifting over the network:** both are only covered in the single-process test, and the owner
+   plays solo. Extend `tests/blackwater_net_test.gd`.
+2. **The rest of the HUD pass:** trim routine messages from the feed, maybe fade idle tool slots, a heavy-breathing sound
+   when low (no such sound in `audio/sfx/` yet). Dragging a passed-out teammate out of the water was offered and not built.
+3. **Fix the end slabs flinging the player** (found 2026-11-03, not fixed): standing on an end slab when the corridor
    goes knocked the player out at once in 3 of 5 runs, and threw them 4-7 m in two (once into the pump hall).
-3. Close the test gaps from the straps work: a client sees the straps go on (extend `tests/blackwater_net_test.gd`),
-   and a hoist lifts a strapped trolley with its load (`tests/blackwater_test.gd`).
-4. Carry on with "Next steps" below (sound in play, network readiness, the drain pump).
+4. If the off-map warning ever shows up, find out why the strapped pair fell through (see below).
+5. Close the test gaps from the straps work: a client sees the straps go on, and a hoist lifts a strapped trolley.
+6. Carry on with "Next steps" below (sound in play, network readiness, the drain pump).
+
+Done 2026-11-03, the owner's design (one stamina bar, no HP; lifting together; "press R to revive" solo):
+- **Stamina** (`Vitals`) replaces breath. It pays for sprinting (11 s of it), jumps, swimming, working a tool, and real
+  effort: what you carry as a share of what everyone on it can lift, the force your hands put on the trolley. Efforts under
+  40% of your strength are free. A hit costs 0.1 per kg·m/s. Underwater it drains 10/s and doesn't come back (10 s of air
+  when fresh, less when tired). Measured: a pair pushing the motor up the tunnel ramp use about 60 of 100 each.
+- **Empty:** your arms give out: you drop what you carry, let go of the trolley, the tool stops, no sprint or jump until
+  25 is back. The hoist controls take no strength, so you keep those. **You pass out** if hit while empty, underwater
+  when empty, or after 2 s more of straining. The old "flattened by a huge hit" stays.
+- **Passed out:** you stay where you fell. Teammates aim at you and press [E]. Alone in the mission, [R]. By yourself you
+  come round after 30 s, except underwater, where you respawn at the start after 30 s (Claude's default: the owner didn't
+  answer this one). This replaces the old 5 s respawn.
+- **Lifting together** (`Hands`): lifting strength adds up, 58 kg each, tracked by `Prop.carriers` (replicated). Two lift
+  60 kg of rubble; four manage 232 kg, so a 180 kg beam but never the 450 kg motor. If a teammate lets go and you can't
+  hold it alone, it comes down. Only a load you can lift alone can be thrown.
+- **HUD:** a small stamina bar only when not full (red while spent), the view closes in when nearly out, the screen goes
+  dark when you pass out. The breath bar is gone, and the controls line moved to the pause menu. Not run by any test:
+  the pause menu's new label.
+- "Picking things with your hands" was already how carrying works (a physical grab at the point you aim at). Visible
+  hands were not built: **ask the owner if that's what they meant.**
+- Tests keep the player topped up (`fresh`) outside the ramp and stamina sections, so older checks aren't about being tired.
 
 Done 2026-11-03, from the owner's bug report (after a corridor collapse with the motor strapped on, it turned up across
 the corridor or in the corner of the flooding room): **falling off the map no longer flings a strapped load.** The reset
@@ -112,7 +137,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 182 checks.
+- `tests/blackwater_test.gd`: 211 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).

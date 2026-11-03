@@ -8,7 +8,7 @@ extends CharacterBody3D
 ##                              level's Crew roster `loadout` picks which ones
 ##                              this mission hands out.
 ##   Hands                      grab, carry, drag, throw, turn things upright
-##   Vitals                     breath and knockouts
+##   Vitals                     stamina and passing out
 ##   Sync                       replicates transform, aim, tool and knocked
 ## This script does movement, mouse look, aiming and input routing. [E] on a
 ## facility thing (a hoist pendant, a hook, an ignition) asks that thing to
@@ -23,6 +23,8 @@ extends CharacterBody3D
 ## that changes the facility goes to the host through Mission.send().
 
 const AIM_REACH := 6.0
+## How close you must be to revive a teammate (m).
+const REVIVE_REACH := 3.0
 
 @export var walk_speed := 4.5
 @export var sprint_speed := 7.0
@@ -55,6 +57,13 @@ var aim_point := Vector3.ZERO
 ## Tests (and later, bot crew) can drive this crew member: a Vector2 of
 ## movement input (like the move keys). null = read the keyboard.
 var bot_input = null
+## Tests can make this crew member sprint.
+var bot_sprint := false
+## Owner: a passed-out teammate the crosshair is on.
+var revive_target: CrewMember = null
+## Owner: this step's sprinting and swimming (they cost stamina).
+var _sprinting := false
+var _swimming := false
 var _held_button := ""
 ## Owner: the last drive input sent to the machine we operate.
 var _drive_sent := Vector3.ZERO
@@ -112,7 +121,9 @@ func _ready() -> void:
 			elif kind == "hold_ended":
 				_held_button = ""
 				if text != "":
-					toast(text))
+					toast(text)
+			elif kind == "revive":
+				vitals.wake_up())
 
 
 func current_tool() -> CrewTool:
@@ -148,7 +159,7 @@ func helpless() -> bool:
 ## carrying `momentum` (kg·m/s) of lose_grip_momentum or more also knocks
 ## everything out of their hands.
 func knock(impulse: Vector3, stun: float, momentum := 0.0) -> void:
-	_receive_knock.rpc_id(get_multiplayer_authority(), impulse, stun)
+	_receive_knock.rpc_id(get_multiplayer_authority(), impulse, stun, momentum)
 	if momentum >= lose_grip_momentum:
 		_lose_grip()
 
@@ -171,10 +182,11 @@ func _lose_grip() -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _receive_knock(impulse: Vector3, stun: float) -> void:
+func _receive_knock(impulse: Vector3, stun: float, momentum: float) -> void:
 	velocity += impulse
 	_stun = maxf(_stun, stun)
 	_hit_shake = maxf(_hit_shake, clampf(stun, 0.3, 1.0))
+	vitals.take_hit(momentum)
 	if stun >= 2.0 and not vitals.knocked:
 		vitals.knock_out("%s got flattened" % display_name)
 
@@ -188,6 +200,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_release_hold("primary")
 	elif event.is_action_released("tool_secondary"):
 		_release_hold("secondary")
+	if event.is_action_pressed("remove"):
+		revive_self()
 	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and captured:
 		rotate_y(-event.relative.x * mouse_sensitivity)
@@ -233,6 +247,9 @@ func select_tool(i: int) -> void:
 func _interact() -> void:
 	if hands.holding:
 		hands.release()
+		return
+	if revive_target:
+		mission.send("revive", str(revive_target.get_multiplayer_authority()))
 		return
 	var pushed := pushing()
 	if pushed:
@@ -304,6 +321,8 @@ func prompt() -> String:
 		return machine.operator_prompt()
 	if hands.holding:
 		return hands.prompt()
+	if revive_target:
+		return "[E] revive %s" % revive_target.display_name
 	if pushing():
 		return "Pushing the trolley · walk to push, turn to steer · [E] let go"
 	var t := aim_target
@@ -361,6 +380,46 @@ func _on_recovered() -> void:
 	velocity = Vector3.ZERO
 
 
+## Owner: your hands give out: what you carry drops, you let go of the trolley,
+## and the tool stops. (The hoist's controls take no strength: you keep those.)
+func _on_gave_out() -> void:
+	if hands.holding:
+		hands.release()
+	cancel_hold()
+	var pushed := pushing()
+	if pushed:
+		mission.send("use", path_to(pushed))
+	toast("Your arms give out")
+
+
+## Owner: alone in the mission there's nobody to revive you. [R] gets you up.
+func revive_self() -> void:
+	if knocked() and mission.crew.members().size() == 1:
+		vitals.wake_up()
+
+
+## Owner: what you're putting yourself through right now (stamina per second).
+func exertion() -> float:
+	var e := 0.0
+	if _sprinting:
+		e += vitals.sprint_cost
+	if _swimming:
+		e += vitals.swim_cost
+	if _held_button != "":
+		e += vitals.tool_cost
+	if hands.holding:
+		e += _effort_cost(hands.strain(hands.holding), vitals.carry_cost)
+	var pushed := pushing()
+	if pushed:
+		e += _effort_cost((pushed.pull_on(self) as Vector3).length() / pushed.push_force, vitals.push_cost)
+	return e
+
+
+func _effort_cost(share: float, full_cost: float) -> float:
+	var s := minf(share, 1.0)
+	return full_cost * s * s if s >= vitals.easy_share else 0.0
+
+
 # --- Host: holds ---------------------------------------------------------------
 
 ## Host: start/stop a continuous action for this player ("" stops everything).
@@ -410,7 +469,9 @@ func _move(delta: float) -> void:
 		rotate_y(-input.x * deg_to_rad(70.0) * delta)
 		input.x = 0.0
 	var dir := (transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
-	var speed := sprint_speed if Input.is_action_pressed("sprint") else walk_speed
+	var wants_sprint := (Input.is_action_pressed("sprint") or bot_sprint) and not vitals.spent and not helpless()
+	_sprinting = wants_sprint and dir != Vector3.ZERO
+	var speed := sprint_speed if wants_sprint else walk_speed
 	if depth > 0.4:
 		speed *= water_slow
 	if hands.holding:
@@ -433,14 +494,17 @@ func _move(delta: float) -> void:
 	if shake > 0.45 and is_on_floor():
 		velocity += Vector3(randf_range(-1, 1), 0.0, randf_range(-1, 1)) * shake * 9.0 * delta
 
+	_swimming = false
 	if depth > 1.2:
 		velocity.y = maxf(velocity.y - _gravity * 0.3 * delta, -2.0)
 		if can_act and Input.is_action_pressed("jump"):
 			velocity.y = 2.5
+			_swimming = true
 	elif not is_on_floor():
 		velocity.y -= _gravity * delta
-	elif can_act and Input.is_action_just_pressed("jump"):
+	elif can_act and Input.is_action_just_pressed("jump") and not vitals.spent:
 		velocity.y = jump_velocity
+		vitals.spend(vitals.jump_cost)
 	move_and_slide()
 
 	if pushed:
@@ -532,6 +596,21 @@ func _update_aim() -> void:
 		aim_target = interact_ray.get_collider()
 	elif grab_ray.get_collider() is Prop:
 		aim_target = grab_ray.get_collider()
+	revive_target = _downed_teammate_in_aim(body_dist)
+
+
+## Owner: the passed-out teammate we're looking at and close enough to reach.
+## (Crew bodies aren't on the rays' layers, so this looks along the aim itself.)
+func _downed_teammate_in_aim(wall_dist: float) -> CrewMember:
+	var from := camera.global_position
+	var aim := -camera.global_basis.z
+	for c in mission.crew.members():
+		if c == self or not c.knocked():
+			continue
+		var to: Vector3 = c.global_position + Vector3.UP * 0.4 - from
+		if to.length() <= REVIVE_REACH and to.length() <= wall_dist + 0.6 and aim.dot(to.normalized()) >= 0.9:
+			return c
+	return null
 
 
 func _update_visuals() -> void:

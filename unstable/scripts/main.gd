@@ -131,7 +131,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if pause.visible:
 			resume()
 		else:
-			pause.open(multiplayer.is_server())
+			pause.open(multiplayer.is_server(), mission().contract.controls_hint())
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed and not pause.visible and not results.visible \

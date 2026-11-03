@@ -24,6 +24,9 @@ var mark_f := 0.0
 var mark_g := 0.0
 var mark_steps := 0
 var swing := 0.0
+## Most checks aren't about being tired: keep the player fresh, except where set
+## false (the tunnel ramp's cost, the stamina checks).
+var fresh := true
 
 
 func _initialize() -> void:
@@ -611,6 +614,9 @@ func _initialize() -> void:
 			_check(trolley.global_position.y < -1.9, "alone, you can't push the loaded trolley up the steep tunnel ramp (y=%.2f)" % trolley.global_position.y)
 			_check(_n("PumpHall/PumpMotor") in trolley.cargo(), "and the motor stays on it")
 			mark_f = (_n("PumpHall/PumpMotor") as Prop).condition
+			# Fresh for this push: what it costs is checked below.
+			fresh = false
+			p.vitals.stamina = 100.0
 			m.crew.add_member(99)
 			p2 = m.crew.member(99)
 			_place(p2, p.global_position - p.global_basis.x * 0.8, p.rotation.y, 0.0)
@@ -625,6 +631,8 @@ func _initialize() -> void:
 			var trolley := _n("PumpHall/Trolley") as Trolley
 			var motor := _n("PumpHall/PumpMotor") as Prop
 			_check(trolley.global_position.z < -16.0 and trolley.global_position.y > 0.3, "two crew push it up the ramp and out into the bay (%s)" % trolley.global_position.snapped(Vector3.ONE * 0.1))
+			_check(p.vitals.stamina > 10.0 and p.vitals.stamina < 75.0, "and it takes it out of you, but a fresh pair make it (%d left)" % roundi(p.vitals.stamina))
+			fresh = true
 			_check(motor in trolley.cargo() and motor.condition >= mark_f - 0.01, "with the motor still on it, no worse for the climb (%d%%)" % roundi(motor.condition))
 			var shift := trolley.to_local(motor.global_position).x
 			_check(shift < -0.08, "unstrapped, the motor slid back down the deck on the ramp, against the handle (%.2f m)" % -shift)
@@ -792,6 +800,127 @@ func _initialize() -> void:
 			_check(_n("PumpHall/PumpMotor") in (_n("PumpHall/Trolley") as Trolley)._joints, "nor does walking it and stopping dead")
 			_req("use", "PumpHall/Trolley")
 			_trolley_ahead_of(p, true)],
+
+		# --- Stamina, passing out, lifting together ------------------------------------------
+		[0.1, func() -> void:
+			fresh = false
+			_req("hold", "")
+			_place(p, Vector3(-8.0, 0.05, -26.0), 0.0, 0.0)
+			_place(p2, Vector3(-6.4, 0.05, -27.6), PI / 2.0, 0.0)
+			p.vitals.stamina = 100.0
+			p.vitals.spent = false
+			p.bot_input = Vector2(0, -1)
+			p.bot_sprint = true],
+		[2.0, func() -> void:
+			_check(p.vitals.stamina > 78.0 and p.vitals.stamina < 86.0, "sprinting costs stamina (%d left after 2 s)" % roundi(p.vitals.stamina))
+			p.vitals.stamina = 1.0],
+		[0.3, func() -> void:
+			_check(p.vitals.spent and not p._sprinting, "out of stamina, you can't sprint")
+			_check(not p.knocked(), "but running out doesn't drop you by itself")
+			p.bot_input = Vector2.ZERO
+			p.bot_sprint = false],
+		[3.0, func() -> void:
+			_check(p.vitals.stamina > 20.0, "standing still, it comes back (%d)" % roundi(p.vitals.stamina))],
+		[0.5, func() -> void:
+			_check(not p.vitals.spent, "and you can sprint again (%d)" % roundi(p.vitals.stamina))
+			p.vitals.stamina = 100.0
+			mark_f = p.vitals.stamina
+			p.knock(Vector3.ZERO, 0.1, 100.0)],
+		[0.05, func() -> void:
+			_check(p.vitals.stamina < mark_f - 8.0, "a hit takes a bite out of it (%d)" % roundi(p.vitals.stamina))
+			p.vitals.stamina = 100.0
+			_place(p, Vector3(-8.0, 0.05, -26.0), 0.0, 0.0)
+			_drop_rubble(Vector3(-8.0, 0.4, -27.6), 0.0)],
+		[0.8, func() -> void:
+			var r := _n("Rubble/Rubble1") as Prop
+			_check(not p.hands.can_lift(r), "60 kg is too much for one")
+			_req("hold", "grab", "Rubble/Rubble1", Vector3.ZERO, 1.6)
+			p.hands.holding = r],
+		[1.0, func() -> void:
+			var r := _n("Rubble/Rubble1") as Prop
+			_check(r.global_position.y < 0.8, "one crew member only drags it (y=%.2f)" % r.global_position.y)
+			_check(p.exertion() > 5.0, "which is hard work (%.0f/s)" % p.exertion())
+			p2.set_hold("grab", "Rubble/Rubble1", Vector3.ZERO, 1.6)],
+		[1.5, func() -> void:
+			var r := _n("Rubble/Rubble1") as Prop
+			_check(r.carriers == 2 and r.global_position.y > 1.0, "two crew lift it between them (y=%.2f)" % r.global_position.y)
+			_check(p.exertion() < 5.0, "and it's easier shared (%.1f/s)" % p.exertion())
+			p2.set_hold("", "", Vector3.ZERO, 0.0)],
+		[1.0, func() -> void:
+			var r := _n("Rubble/Rubble1") as Prop
+			_check(r.carriers == 1 and r.global_position.y < 0.8, "a teammate lets go and it comes down on your own hands (y=%.2f)" % r.global_position.y)
+			var motor := _n("PumpHall/PumpMotor") as Prop
+			motor.carriers = 3
+			_check(not p.hands.can_lift(motor), "four crew still can't lift the 450 kg motor")
+			motor.carriers = 0
+			p.vitals.stamina = 1.0],
+		[0.3, func() -> void:
+			var r := _n("Rubble/Rubble1") as Prop
+			_check(p.vitals.spent and p.hands.holding == null and r.carriers == 0, "out of stamina, your hands give out and you drop it")
+			_check(not p.knocked(), "you don't pass out yet")
+			p.vitals.stamina = 0.0
+			_req("hold", "grab", "Rubble/Rubble1", Vector3.ZERO, 1.6)
+			p.hands.holding = r],
+		[2.3, func() -> void:
+			_check(p.knocked(), "keep straining with nothing left and you pass out")
+			mark = p.global_position
+			p.revive_self()
+			_check(p.knocked(), "with a teammate in the mission, [R] doesn't get you up")],
+		[0.05, func() -> void:
+			var hud := _n("HUD")
+			_check(hud.blackout.visible and not hud.knocked_label.text.contains("[R]"), "the screen goes dark, and nothing offers [R]")
+			m.incident_log.revive(1)],
+		[0.1, func() -> void:
+			_check(not p.knocked() and p.global_position.distance_to(mark) < 0.2, "a teammate revives you where you fell")
+			_check(is_equal_approx(p.vitals.stamina, p.vitals.wake_stamina), "with some stamina back (%d)" % roundi(p.vitals.stamina))
+			p2.vitals.knocked = true
+			_place(p, Vector3(-6.4, 0.05, -25.6), 0.0, 0.0)
+			_aim_at(p, p2.global_position + Vector3.UP * 0.4)],
+		[0.1, func() -> void:
+			_check(p.revive_target == p2 and p.prompt().contains("revive"), "looking at a teammate who passed out offers to revive them (\"%s\")" % p.prompt())
+			p2.vitals.knocked = false
+			p.vitals.knock_out("test")
+			p.vitals._out_time = p.vitals.wake_time - 0.1
+			mark = p.global_position],
+		[0.3, func() -> void:
+			_check(not p.knocked() and p.global_position.distance_to(mark) < 0.2, "left alone, you come round where you lie")
+			# Alone in the mission.
+			m.crew.remove_member(97)
+			m.crew.remove_member(99)
+			p.vitals.knock_out("test")],
+		[0.05, func() -> void:
+			var hud := _n("HUD")
+			_check(hud.knocked_label.text.contains("[R]"), "playing solo, the screen offers [R]")
+			p.revive_self()
+			_check(not p.knocked(), "and [R] gets you up")
+			# Over your head in the pit.
+			_place(p, Vector3(4.0, -2.95, 3.0), 0.0, 0.0)
+			mark_g = (_n("Water/StationFlood") as FloodZone).level
+			(_n("Water/StationFlood") as FloodZone).level = 3.0
+			p.vitals.stamina = 100.0],
+		[1.0, func() -> void:
+			_check(p.vitals.stamina < 92.0, "underwater it drains and doesn't come back (%d)" % roundi(p.vitals.stamina))
+			p.vitals.stamina = 3.0],
+		[0.5, func() -> void:
+			_check(p.knocked(), "with nothing left you black out")
+			mark_f = p.vitals.drown_time
+			p.vitals.drown_time = p.vitals.wake_time + 10.0
+			p.vitals._out_time = p.vitals.wake_time + 1.0],
+		[0.2, func() -> void:
+			_check(p.knocked(), "and you don't come round underwater")
+			p.vitals.drown_time = mark_f
+			p.vitals._out_time = p.vitals.drown_time - 0.1],
+		[0.3, func() -> void:
+			_check(not p.knocked() and p.global_position.distance_to(m.crew.spawn_position(1)) < 2.0, "nobody gets you out: you respawn at the start")
+			(_n("Water/StationFlood") as FloodZone).level = mark_g
+			p.vitals.stamina = 100.0
+			fresh = true
+			_stow_rubble()
+			_trolley_ahead_of(p, true)
+			# Teammates again, for what follows.
+			m.crew.add_member(99)
+			p2 = m.crew.member(99)
+			_place(p2, Vector3(-3.0, 0.05, -27.0), 0.0, 0.0)],
 
 		# --- Ratchet straps ------------------------------------------------------------------
 		[1.5, func() -> void:
@@ -1075,6 +1204,9 @@ func _unscrew_next(c: CrewMember, path: String) -> void:
 
 func _physics_process(delta: float) -> bool:
 	frame += 1
+	if fresh and p:
+		p.vitals.stamina = p.vitals.stamina_max
+		p.vitals.spent = false
 	for c in walkers:
 		if is_instance_valid(c):
 			c.global_position += walkers[c] * delta

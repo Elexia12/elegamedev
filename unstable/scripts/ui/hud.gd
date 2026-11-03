@@ -27,18 +27,17 @@ var _manifest_open := false
 @onready var banner: Label = %Banner
 @onready var prompt: Label = %Prompt
 @onready var toast: Label = %Toast
-@onready var breath_bar: ProgressBar = %BreathBar
+@onready var stamina_bar: ProgressBar = %StaminaBar
+@onready var exhaustion: Control = %Exhaustion
+@onready var blackout: Control = %Blackout
 @onready var knocked_label: Label = %KnockedLabel
 @onready var tool_slots: Array[Node] = %ToolBar.get_children()
-@onready var help: Label = %Help
 @onready var briefing_panel: Control = %BriefingPanel
 @onready var briefing: Label = %Briefing
 
 
 func _ready() -> void:
 	mission = Mission.of(self)
-	# Mission's @onready refs aren't set yet (children are ready first).
-	help.text = (mission.get_node("%Contract") as Contract).controls_hint()
 
 
 func _process(delta: float) -> void:
@@ -93,9 +92,17 @@ func _update_player(me: CrewMember, delta: float) -> void:
 	_toast_time -= delta
 	toast.visible = _toast_time > 0.0
 	var vitals := me.vitals
-	breath_bar.visible = vitals.breath < vitals.breath_max - 0.05 and not vitals.knocked
-	breath_bar.value = vitals.breath / vitals.breath_max * 100.0
+	var left := vitals.stamina / vitals.stamina_max
+	stamina_bar.visible = left < 0.995 and not vitals.knocked
+	stamina_bar.value = left * 100.0
+	stamina_bar.modulate = Color(1.0, 0.35, 0.25) if vitals.spent else Color(0.85, 0.9, 1.0)
+	# Nearly out, the view closes in.
+	exhaustion.modulate.a = 0.0 if vitals.knocked else clampf(1.0 - left / 0.35, 0.0, 1.0) * 0.9
+	blackout.visible = vitals.knocked
 	knocked_label.visible = vitals.knocked
+	if vitals.knocked:
+		knocked_label.text = "You passed out
+[R] get up" if mission.crew.members().size() == 1 else "You passed out"
 
 
 func _on_client_event(kind: String, text: String) -> void:

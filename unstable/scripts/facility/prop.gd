@@ -45,6 +45,8 @@ var condition := 100.0
 var current_value := 0.0
 var submerged := 0.0
 var secured := false
+## How many crew have their hands on this (host counts them, replicated).
+var carriers := 0
 ## Shown in the aim prompt after the name (set every frame by e.g. a Mounting).
 var note := ""
 var mission: Mission
@@ -312,7 +314,7 @@ func _show_damage() -> void:
 
 
 func net_get() -> Array:
-	return [position, quaternion, dormant, condition, secured, submerged, hits, last_loss, bumps, bump_strength]
+	return [position, quaternion, dormant, condition, secured, submerged, hits, last_loss, bumps, bump_strength, carriers]
 
 
 func net_set(s: Array) -> void:
@@ -331,6 +333,7 @@ func net_set(s: Array) -> void:
 		_heard_bumps = s[8]
 	bumps = s[8]
 	bump_strength = s[9]
+	carriers = s[10]
 	if not _has_net or position.distance_to(_net_pos) > 4.0:
 		position = _net_pos
 		quaternion = _net_rot

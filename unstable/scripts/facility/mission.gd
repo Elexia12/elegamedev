@@ -172,6 +172,10 @@ func request(action: String, a: String, b: String, v: Vector3, f: float, w: Vect
 				extraction.toggle(player.display_name)
 		"report":
 			incident_log.incident(a)
+		"revive":
+			var down := crew.member(a.to_int())
+			if down and down != player and down.knocked() and player.head.global_position.distance_to(down.global_position) <= CrewMember.REVIVE_REACH + 2.0:
+				incident_log.revive(a.to_int())
 	incident_log.tell(sender, reply)
 
 

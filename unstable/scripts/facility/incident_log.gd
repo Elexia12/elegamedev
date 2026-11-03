@@ -7,7 +7,7 @@ extends Node
 
 ## Shown to every player (kinds: info, warn, alert, phase).
 signal message(text: String, kind: String)
-## Private to this peer (kinds: toast, release, hold_ended).
+## Private to this peer (kinds: toast, release, hold_ended, revive).
 signal client_event(kind: String, text: String)
 
 ## Host only: "mm:ss  what happened" lines for the results screen.
@@ -43,6 +43,11 @@ func release_grab(peer_id: int, text: String) -> void:
 ## Host: tell a player the host stopped their held action (a tool slipped).
 func end_hold(peer_id: int, text: String) -> void:
 	_private(peer_id, "hold_ended", text)
+
+
+## Host: a teammate brought this player round.
+func revive(peer_id: int) -> void:
+	_private(peer_id, "revive", "")
 
 
 ## Host: send a private event, skipping peers that aren't connected (any more).

@@ -148,3 +148,8 @@ How the code is organised, and the decisions behind it that should hold. Level l
   briefing hides once you enter the station (`SalvageContract.briefing()`). Teammates' name tags and the `−120 cr`
   damage pop stay. The Reactor (older prototype) still has its labels (`ProximityLabel`, valve `show_label`).
 - Each level's HUD controls line comes from `Contract.controls_hint()`.
+
+## Stamina and passing out
+`Vitals` runs on the owning peer, like movement. It reads effort from replicated state, so a client sees the same costs:
+`Prop.carriers` (the host counts it in `Hands._hold_prop`) and `Trolley.pulls`. Hits reach it through `_receive_knock`. A
+revive is a host-to-owner private event (`IncidentLog.revive`, kind "revive"), checked for reach in `Mission.request`.

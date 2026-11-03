@@ -5,9 +5,10 @@ extends Node
 ##   LMB       throw what you're carrying
 ##   [R]       turn it: free → upright → flat (stand a brace post up, lay a beam down)
 ## Host side: a capped spring pulls the grab point toward a spot in front of
-## your face. Light props get carried. Heavy props only get dragged: a 300 kg
-## reactor core needs two people, or the winch. Grab a long object by its end
-## and it swings.
+## your face. Light props get carried. Heavy props only get dragged, unless
+## enough crew have their hands on it: lifting strength adds up (`lift_share`
+## of grab_force each), and if a teammate lets go and you can't hold it alone,
+## it comes down. Grab a long object by its end and it swings.
 
 enum Align { FREE, UPRIGHT, FLAT }
 const ALIGN_NAMES := ["free", "upright", "flat"]
@@ -16,6 +17,9 @@ const ALIGN_NAMES := ["free", "upright", "flat"]
 @export var reach := 4.0
 ## Max force one crew member applies (N).
 @export var grab_force := 950.0
+## Share of grab_force one crew member can hold up (58 kg each: four people lift
+## 232 kg, so a 180 kg beam but never the 450 kg motor).
+@export_range(0.0, 1.0) var lift_share := 0.6
 @export var stiffness := 60.0
 @export var damping := 12.0
 ## Grab breaks when the prop is this far from where the player holds it.
@@ -53,9 +57,21 @@ func _ready() -> void:
 	crew = get_parent() as CrewMember
 
 
-## Can this player lift `p` off the ground, or only drag it?
+## Can this player, with whoever else has hold of it, lift `p` off the ground,
+## or only drag it?
 func can_lift(p: Prop) -> bool:
-	return p.mass * 9.8 <= grab_force * 0.6
+	return strain(p) <= 1.0
+
+
+## Can this player alone lift (and so throw) `p`?
+func can_lift_alone(p: Prop) -> bool:
+	return p.mass * 9.8 <= grab_force * lift_share
+
+
+## `p`'s weight as a share of what everyone on it (counting us) can hold up.
+func strain(p: Prop) -> float:
+	var n := p.carriers if holding == p or _prop == p else p.carriers + 1
+	return p.mass * 9.8 / (grab_force * lift_share * maxi(n, 1))
 
 
 ## Owner: grab `p` at world point `at`, `dist` metres from the camera.
@@ -77,7 +93,7 @@ func release() -> void:
 func throw() -> void:
 	if holding == null:
 		return
-	if not can_lift(holding):
+	if not can_lift_alone(holding):
 		crew.toast("Too heavy to throw")
 		return
 	_just_threw(holding)
@@ -101,7 +117,7 @@ func on_dropped(msg: String) -> void:
 
 func prompt() -> String:
 	var t := "[E] let go of %s · [R] turn (%s)" % [holding.display_name, ALIGN_NAMES[align]]
-	if can_lift(holding):
+	if can_lift_alone(holding):
 		t += " · LMB throw"
 	if holding.fragility > 0.0:
 		t += "\nFragile: look down before letting go to set it down gently"
@@ -109,14 +125,27 @@ func prompt() -> String:
 
 
 func host_start(path: String, offset: Vector3, distance: float) -> void:
-	_prop = crew.mission.get_node_or_null(path) as Prop
+	_hold_prop(crew.mission.get_node_or_null(path) as Prop)
 	_offset = offset
 	_distance = distance
 	_align = Align.FREE
 
 
 func host_stop() -> void:
-	_prop = null
+	_hold_prop(null)
+
+
+## Host: every change of what we hold goes through here, to keep the count.
+func _hold_prop(p: Prop) -> void:
+	if is_instance_valid(_prop):
+		_prop.carriers -= 1
+	_prop = p
+	if p:
+		p.carriers += 1
+
+
+func _exit_tree() -> void:
+	_hold_prop(null)
 
 
 func host_align(mode: int) -> void:
@@ -125,7 +154,7 @@ func host_align(mode: int) -> void:
 
 ## Host: fling the held prop along the player's aim.
 func host_throw() -> void:
-	if _prop == null or not can_lift(_prop):
+	if _prop == null or not can_lift_alone(_prop):
 		return
 	var p := _prop
 	host_stop()
@@ -176,9 +205,11 @@ func _physics_process(delta: float) -> void:
 	if gp.distance_to(target) > break_distance + (1.0 if _align != Align.FREE else 0.0):
 		_drop("Lost your grip on %s" % _prop.display_name)
 		return
-	var force := ((target - gp) * stiffness - _prop.point_velocity(gp) * damping) * _prop.mass
+	# Everyone on it shares the work (their pulls add up to one spring).
+	var share := _prop.mass / maxi(_prop.carriers, 1)
+	var force := ((target - gp) * stiffness - _prop.point_velocity(gp) * damping) * share
 	if can_lift(_prop):
-		force += Vector3.UP * _prop.mass * 9.8
+		force += Vector3.UP * share * 9.8
 	else:
 		force.y = minf(force.y, 0.0)
 	force = force.limit_length(grab_force)
@@ -210,5 +241,5 @@ func _world_inertia(p: RigidBody3D) -> Basis:
 
 
 func _drop(msg: String) -> void:
-	_prop = null
+	_hold_prop(null)
 	crew.mission.incident_log.release_grab(crew.get_multiplayer_authority(), msg)

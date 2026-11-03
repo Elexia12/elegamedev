@@ -7,10 +7,12 @@ signal restart_requested
 signal leave_requested
 
 @onready var restart_button: Button = %RestartButton
+@onready var controls: Label = %Controls
 
 
-func open(can_restart: bool) -> void:
+func open(can_restart: bool, controls_hint: String) -> void:
 	restart_button.visible = can_restart
+	controls.text = controls_hint
 	visible = true
 
 
