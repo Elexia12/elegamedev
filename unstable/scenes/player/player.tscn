@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/crew_member.gd" id="1_cm"]
 [ext_resource type="Script" path="res://scripts/player/winch_tool.gd" id="2_wt"]
@@ -40,6 +40,20 @@ material = SubResource("Mat_marker")
 radius = 0.12
 height = 0.24
 
+[sub_resource type="StandardMaterial3D" id="Mat_sleeve"]
+albedo_color = Color(0.2, 0.24, 0.3, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_glove"]
+albedo_color = Color(0.72, 0.56, 0.3, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_sleeve"]
+material = SubResource("Mat_sleeve")
+size = Vector3(0.055, 0.055, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_glove"]
+material = SubResource("Mat_glove")
+size = Vector3(0.095, 0.075, 0.14)
+
 [sub_resource type="SceneReplicationConfig" id="Repl_player"]
 properties/0/path = NodePath(".:position")
 properties/0/spawn = true
@@ -56,6 +70,9 @@ properties/3/replication_mode = 2
 properties/4/path = NodePath("Vitals:knocked")
 properties/4/spawn = true
 properties/4/replication_mode = 2
+properties/5/path = NodePath("Hands:held_path")
+properties/5/spawn = true
+properties/5/replication_mode = 2
 
 [node name="Player" type="CharacterBody3D"]
 editor_description = "ONE CREW MEMBER (CrewMember). Movement, mouse look, aiming and input routing.
@@ -101,6 +118,31 @@ collision_mask = 21
 [node name="ToolModel" type="MeshInstance3D" parent="Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, -0.32, -0.75)
 mesh = SubResource("Mesh_tool")
+
+[node name="ArmL" type="Node3D" parent="Head"]
+editor_description = "Posed by Hands: reaches for what you hold. Out of sight when that hand is free."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, -0.42, 0.05)
+visible = false
+
+[node name="Sleeve" type="MeshInstance3D" parent="Head/ArmL"]
+cast_shadow = 0
+mesh = SubResource("Mesh_sleeve")
+
+[node name="Glove" type="MeshInstance3D" parent="Head/ArmL"]
+cast_shadow = 0
+mesh = SubResource("Mesh_glove")
+
+[node name="ArmR" type="Node3D" parent="Head"]
+editor_description = "Posed by Hands: holds the tool, or shares what both hands hold."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -0.42, 0.05)
+
+[node name="Sleeve" type="MeshInstance3D" parent="Head/ArmR"]
+cast_shadow = 0
+mesh = SubResource("Mesh_sleeve")
+
+[node name="Glove" type="MeshInstance3D" parent="Head/ArmR"]
+cast_shadow = 0
+mesh = SubResource("Mesh_glove")
 
 [node name="NameLabel" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
@@ -150,7 +192,7 @@ color = Color(0.2, 0.45, 1, 1)
 model_size = Vector3(0.14, 0.14, 0.1)
 
 [node name="Hands" type="Node" parent="."]
-editor_description = "E grab / let go, LMB throw, R turn upright/flat. grab_force caps what one person moves: the 300 kg core needs two people (or the winch)."
+editor_description = "E grab / let go, RMB throw, R turn upright/flat. What you carry alone sits in your hands (one or two, by size). grab_force caps what one person moves; lifting strength adds up across everyone holding it."
 script = ExtResource("5_ha")
 
 [node name="Vitals" type="Node" parent="."]
@@ -177,7 +219,7 @@ target_position = Vector3(0, -0.35, 0)
 collision_mask = 21
 
 [node name="Sync" type="MultiplayerSynchronizer" parent="."]
-editor_description = "Replicates this player's position, rotation, aim, selected tool and knocked state from its owner to everyone."
+editor_description = "Replicates this player's position, rotation, aim, selected tool, knocked state and what they hold from its owner to everyone."
 replication_config = SubResource("Repl_player")
 
 [connection signal="knocked_out" from="Vitals" to="." method="_on_knocked_out"]

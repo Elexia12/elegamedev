@@ -56,7 +56,7 @@ func briefing() -> String:
 
 
 func controls_hint() -> String:
-	return "WASD move · Shift sprint · Space jump/swim · E grab / use · LMB wrench or throw · R turn held item · Tab manifest · Esc menu"
+	return "WASD move · Shift sprint · Space jump/swim · E grab / use · LMB tool · RMB throw · R turn held item · Tab manifest · Esc menu"
 
 
 func _salvage() -> Array[Prop]:

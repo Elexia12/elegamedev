@@ -74,7 +74,7 @@ func _initialize() -> void:
 			_req("hold", "grab", "ControlRoom/VfdModule", Vector3.ZERO, 1.4)],
 		[1.0, func() -> void:
 			var vfd := _n("ControlRoom/VfdModule") as Prop
-			_check(vfd.global_position.y > 1.2 and p.hands.can_lift(vfd), "one crew member lifts the 38 kg module (y=%.2f)" % vfd.global_position.y)
+			_check(vfd.global_position.y > 0.9 and p.hands.can_lift(vfd), "one crew member lifts the 38 kg module (y=%.2f)" % vfd.global_position.y)
 			walkers[p] = Vector3(1.0, 0, 0)
 			mark_f = vfd.condition],
 		[2.0, func() -> void:
@@ -921,6 +921,82 @@ func _initialize() -> void:
 			m.crew.add_member(99)
 			p2 = m.crew.member(99)
 			_place(p2, Vector3(-3.0, 0.05, -27.0), 0.0, 0.0)],
+
+		# --- In your hands: one or two, and what that leaves for tools ------------------------
+		[0.1, func() -> void:
+			_req("hold", "")
+			p.hands.holding = null
+			p.select_tool(0)
+			var vfd := _n("ControlRoom/VfdModule") as Prop
+			var sensor := _n("Pit/Transmitter4") as Prop
+			_check(p.hands.both_hands(vfd) and not p.hands.both_hands(sensor), "the VFD module takes two hands, a sensor one")
+			_place(p, Vector3(-8.0, 0.05, -26.0), 0.0, 0.0)
+			var crate := _n("Bay/SupportJack1") as Prop
+			crate.linear_velocity = Vector3.ZERO
+			crate.global_transform = Transform3D(Basis(), Vector3(-8.0, 0.6, -27.2))
+			_req("hold", "grab", "Bay/SupportJack1", Vector3.ZERO, 1.4)
+			p.hands.holding = crate],
+		[0.8, func() -> void:
+			var held := _n("Bay/SupportJack1") as Prop
+			var spot := p.hands._hand_spot()
+			_check(held.global_position.distance_to(spot) < 0.15, "what you carry sits in your hands (%.2f m off)" % held.global_position.distance_to(spot))
+			_check(p.head.global_position.distance_to(held.global_position) < 1.2, "close to you, not out in front")
+			_check(p.hands.arm_l.visible and p.hands.arm_r.visible and not p.tool_model.visible, "both arms are on it and the tool is put away")
+			var hud := _n("HUD")
+			_check(hud.tool_slots[0].get_child(0).modulate.a < 0.3, "the tool slots go dim")
+			p.select_tool(1)
+			_check(p.tool == 0, "with both hands full you can't change tools")
+			p.use_primary()
+			_check(not p.is_holding_button(), "or use one")
+			p.bot_input = Vector2(0, 1)],
+		[1.0, func() -> void:
+			var held := _n("Bay/SupportJack1") as Prop
+			var spot := p.hands._hand_spot()
+			_check(held.global_position.distance_to(spot) < 0.25, "walking, it stays in your hands (%.2f m off)" % held.global_position.distance_to(spot))
+			p.bot_input = Vector2.ZERO
+			mark_f = rad_to_deg(held.global_basis.y.angle_to(Vector3.UP))
+			p.rotation.y += PI / 2.0],
+		[0.6, func() -> void:
+			var held := _n("Bay/SupportJack1") as Prop
+			var spot := p.hands._hand_spot()
+			_check(held.global_position.distance_to(spot) < 0.25, "turning round, it comes with you (%.2f m off)" % held.global_position.distance_to(spot))
+			_req("hold", "grab_stop")
+			p.hands.holding = null],
+		[0.5, func() -> void:
+			var held := _n("Bay/SupportJack1") as Prop
+			_check(held.carriers == 0 and p.tool_model.visible and not p.hands.arm_l.visible, "let go: the tool is back, the left hand out of sight")
+			# A sensor in one hand, the wrench in the other.
+			var sensor := _n("Pit/Transmitter4") as Prop
+			sensor.wake()
+			sensor.linear_velocity = Vector3.ZERO
+			var mt := _n("Pit/Transmitter1Mounting") as Mounting
+			var at: Vector3 = mt.global_position
+			_place(p, at + Vector3(0, 0.1, 1.0), 0.0, 0.0)
+			sensor.global_transform = Transform3D(Basis(), p.global_position + Vector3(-0.3, 1.2, -0.6))
+			_req("hold", "grab", "Pit/Transmitter4", Vector3.ZERO, 1.4)
+			p.hands.holding = sensor],
+		[0.5, func() -> void:
+			var sensor := _n("Pit/Transmitter4") as Prop
+			_check(p.hands._prop == sensor and p.tool_model.visible and p.hands.arm_l.visible, "a sensor sits in your left hand, the tool stays in your right")
+			_check(p.can_use_tool(), "and you still have a hand for the tool")
+			p.select_tool(1)
+			_check(p.tool == 1, "you can change tools")
+			p.select_tool(0)
+			var mt := _n("Pit/Transmitter1Mounting") as Mounting
+			for b in mt.bolts:
+				if not b.is_out():
+					_req("hold", "wrench", "Pit/Transmitter1Mounting/Bolts/%s/Point" % b.name, Vector3(-1, 0, 0))
+					break],
+		[0.3, func() -> void:
+			var sensor := _n("Pit/Transmitter4") as Prop
+			_check((p.tools[0] as WrenchTool)._point != null and p.hands._prop == sensor, "unbolting with the wrench doesn't make you drop the sensor")
+			_req("hold", "tool_stop")],
+		[0.1, func() -> void:
+			var sensor := _n("Pit/Transmitter4") as Prop
+			_check((p.tools[0] as WrenchTool)._point == null and p.hands._prop == sensor, "stopping the wrench keeps the sensor in your hand")
+			_req("hold", "grab_stop")
+			p.hands.holding = null
+			_trolley_ahead_of(p, true)],
 
 		# --- Ratchet straps ------------------------------------------------------------------
 		[1.5, func() -> void:

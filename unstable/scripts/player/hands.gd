@@ -2,17 +2,27 @@ class_name Hands
 extends Node
 ## Hands-on physics. Owner side:
 ##   [E]       grab or let go of the aimed Prop (at the exact point you aimed)
-##   LMB       throw what you're carrying
+##   RMB       throw what you're carrying
 ##   [R]       turn it: free → upright → flat (stand a brace post up, lay a beam down)
 ## Host side: a capped spring pulls the grab point toward a spot in front of
 ## your face. Light props get carried. Heavy props only get dragged, unless
 ## enough crew have their hands on it: lifting strength adds up (`lift_share`
 ## of grab_force each), and if a teammate lets go and you can't hold it alone,
 ## it comes down. Grab a long object by its end and it swings.
+##
+## What you carry alone sits in your hands, moving with you: small things in
+## your left hand (the right keeps its tool), anything bigger than
+## `one_hand_size` in both, and then you have no hand for a tool. Heavy things
+## you drag, and things you carry with others, stay at arm's length. The Head's
+## ArmL / ArmR meshes reach for whatever you hold, on every peer (`held_path`).
 
 enum Align { FREE, UPRIGHT, FLAT }
+## Fastest the hands' own movement is passed on (m/s): a respawn isn't a movement.
+const FOLLOW_LIMIT := 15.0
 const ALIGN_NAMES := ["free", "upright", "flat"]
 
+## Longest side (m) of what fits in one hand. Anything bigger takes both.
+@export var one_hand_size := 0.35
 ## Max distance to start a grab.
 @export var reach := 4.0
 ## Max force one crew member applies (N).
@@ -22,6 +32,19 @@ const ALIGN_NAMES := ["free", "upright", "flat"]
 @export_range(0.0, 1.0) var lift_share := 0.6
 @export var stiffness := 60.0
 @export var damping := 12.0
+@export_group("In your hands")
+## How tightly what you carry alone follows your hands.
+@export var hold_stiffness := 220.0
+@export var hold_damping := 30.0
+## Where a one-handed item sits, from your eyes (right, up, back: m).
+@export var one_hand_spot := Vector3(-0.25, -0.25, -0.55)
+## Where a two-handed item sits, plus half its length further out so it clears
+## your face.
+@export var two_hand_spot := Vector3(0.0, -0.5, -0.4)
+## Looking down you reach out and lower it this far from your eyes (m): that's
+## how you set something down gently.
+@export var set_down_reach := 1.3
+@export_group("")
 ## Grab breaks when the prop is this far from where the player holds it.
 @export var break_distance := 3.0
 ## Max throw speed (m/s); heavier things fly slower.
@@ -36,9 +59,17 @@ const ALIGN_NAMES := ["free", "upright", "flat"]
 ## it flies off, and it carried you along (up to 11 m/s).
 @export var throw_grace := 0.6
 @export var throw_clear := 1.2
+## How far your arms reach, drawn (m).
+@export var arm_reach := 0.8
 
 ## Owner: what we asked the host to hold, and how we want it turned.
-var holding: Prop = null
+var holding: Prop = null:
+	set(p):
+		holding = p
+		held_path = crew.path_to(p) if p else ""
+## Replicated from the owner: what this crew member holds, so every peer can
+## pose their arms.
+var held_path := ""
 var align: int = Align.FREE
 var crew: CrewMember
 # Host-side grab state.
@@ -51,6 +82,14 @@ var _ignored: Prop = null
 ## What we just threw, and how much longer it ignores us (host and owner).
 var _thrown: Prop = null
 var _thrown_time := 0.0
+## Host: where the hands were last step, and the held item's turn relative to you.
+var _last_spot := Vector3.ZERO
+var _was_in_hand := false
+var _held_basis := Basis.IDENTITY
+var _last_yaw := 0.0
+
+@onready var arm_l: Node3D = $"../Head/ArmL"
+@onready var arm_r: Node3D = $"../Head/ArmR"
 
 
 func _ready() -> void:
@@ -68,6 +107,12 @@ func can_lift_alone(p: Prop) -> bool:
 	return p.mass * 9.8 <= grab_force * lift_share
 
 
+## Does `p` take both hands (so no tools)? Too big for one, or too heavy to lift
+## alone and you're straining at it with everything you have.
+func both_hands(p: Prop) -> bool:
+	return p.longest_side() > one_hand_size or not can_lift_alone(p)
+
+
 ## `p`'s weight as a share of what everyone on it (counting us) can hold up.
 func strain(p: Prop) -> float:
 	var n := p.carriers if holding == p or _prop == p else p.carriers + 1
@@ -78,6 +123,8 @@ func strain(p: Prop) -> float:
 func grab(p: Prop, at: Vector3, dist: float) -> void:
 	if not p.is_grabbable() or dist > reach:
 		return
+	if both_hands(p):
+		crew.cancel_hold()
 	holding = p
 	align = Align.FREE
 	crew.mission.send("hold", "grab", crew.path_to(p), p.to_local(at), clampf(dist, 1.3, 3.0))
@@ -86,7 +133,7 @@ func grab(p: Prop, at: Vector3, dist: float) -> void:
 ## Owner: let go.
 func release() -> void:
 	holding = null
-	crew.mission.send("hold", "")
+	crew.mission.send("hold", "grab_stop")
 
 
 ## Owner: throw what we're carrying (light things only).
@@ -118,7 +165,7 @@ func on_dropped(msg: String) -> void:
 func prompt() -> String:
 	var t := "[E] let go of %s · [R] turn (%s)" % [holding.display_name, ALIGN_NAMES[align]]
 	if can_lift_alone(holding):
-		t += " · LMB throw"
+		t += " · RMB throw"
 	if holding.fragility > 0.0:
 		t += "\nFragile: look down before letting go to set it down gently"
 	return t
@@ -129,6 +176,7 @@ func host_start(path: String, offset: Vector3, distance: float) -> void:
 	_offset = offset
 	_distance = distance
 	_align = Align.FREE
+	_was_in_hand = false
 
 
 func host_stop() -> void:
@@ -199,15 +247,28 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(_prop) or _prop.freeze:
 		_drop("")
 		return
-	var target := crew.head.global_position - crew.head.global_basis.z * _distance
-	# With the object turned, hold it by its centre so it doesn't swing around.
-	var gp := _prop.to_global(_offset if _align == Align.FREE else Vector3.ZERO)
+	var in_hand := _in_hand()
+	var target := _hand_spot() if in_hand else crew.head.global_position - crew.head.global_basis.z * _distance
+	# The hands move: what's in them follows, instead of trailing behind.
+	var hands_v := Vector3.ZERO
+	var yaw := crew.head.global_rotation.y
+	if in_hand and _was_in_hand:
+		hands_v = ((target - _last_spot) / delta).limit_length(FOLLOW_LIMIT)
+	elif in_hand:
+		_held_basis = Basis(Vector3.UP, yaw).inverse() * _prop.global_basis.orthonormalized()
+		_last_yaw = yaw
+	_was_in_hand = in_hand
+	_last_spot = target
+	# With the object turned, or in your hands, hold it by its centre so it doesn't swing around.
+	var gp := _prop.to_global(_offset if _align == Align.FREE and not in_hand else Vector3.ZERO)
 	if gp.distance_to(target) > break_distance + (1.0 if _align != Align.FREE else 0.0):
 		_drop("Lost your grip on %s" % _prop.display_name)
 		return
 	# Everyone on it shares the work (their pulls add up to one spring).
 	var share := _prop.mass / maxi(_prop.carriers, 1)
-	var force := ((target - gp) * stiffness - _prop.point_velocity(gp) * damping) * share
+	var pull := hold_stiffness if in_hand else stiffness
+	var damp := hold_damping if in_hand else damping
+	var force := ((target - gp) * pull - (_prop.point_velocity(gp) - hands_v) * damp) * share
 	if can_lift(_prop):
 		force += Vector3.UP * share * 9.8
 	else:
@@ -220,7 +281,16 @@ func _physics_process(delta: float) -> void:
 	# slim things like the jack's cylinder about their long axis, and they spin.
 	var inertia := _world_inertia(_prop)
 	var spin_damp := -_prop.angular_velocity * 3.0
-	if _align == Align.FREE:
+	if _align == Align.FREE and in_hand:
+		# It turns with you, the way you picked it up.
+		var want_q := (Basis(Vector3.UP, yaw) * _held_basis).get_rotation_quaternion()
+		var q := want_q * _prop.global_basis.orthonormalized().get_rotation_quaternion().inverse()
+		if q.w < 0.0:
+			q = -q
+		var yaw_rate := angle_difference(_last_yaw, yaw) / delta
+		var turn := Vector3(q.x, q.y, q.z) * 2.0 * 100.0 + (Vector3.UP * yaw_rate - _prop.angular_velocity) * 20.0
+		_prop.apply_torque((inertia * turn).limit_length(grab_force * 1.5))
+	elif _align == Align.FREE:
 		_prop.apply_torque(inertia * spin_damp)
 	else:
 		var want := Vector3.UP if _align == Align.UPRIGHT else crew.head.global_basis.x
@@ -232,6 +302,65 @@ func _physics_process(delta: float) -> void:
 		var k := sqrt(align_strength)
 		var turn := up.cross(want) * k * k - _prop.angular_velocity * 2.0 * k
 		_prop.apply_torque((inertia * turn).limit_length(grab_force * 1.5))
+	_last_yaw = yaw
+
+
+## Host: are we carrying it by ourselves? (Dragged, or shared, it stays out there.)
+func _in_hand() -> bool:
+	return _prop.carriers == 1 and can_lift_alone(_prop)
+
+
+## Host: where our hands hold it right now.
+func _hand_spot() -> Vector3:
+	var spot := one_hand_spot
+	if both_hands(_prop):
+		spot = two_hand_spot + Vector3.FORWARD * _prop.longest_side() * 0.5
+	var down := clampf((-crew.head.rotation.x - 0.5) / 0.95, 0.0, 1.0)
+	spot.z = lerpf(spot.z, minf(spot.z, -set_down_reach), down)
+	return crew.head.global_transform * spot
+
+
+## Every peer: the arms reach for what this crew member holds. The right hand
+## keeps its tool unless both are needed; the left is out of sight when free.
+func _process(_delta: float) -> void:
+	var held := crew.mission.get_node_or_null(held_path) as Prop if crew.mission and held_path != "" else null
+	var pushed := crew.pushing() if crew.mission else null
+	var both := pushed != null or (held != null and both_hands(held))
+	crew.tool_model.visible = not both
+	arm_r.visible = not crew.knocked()
+	arm_l.visible = (held != null or pushed != null) and not crew.knocked()
+	if not arm_r.visible:
+		return
+	var side := crew.head.global_basis.x
+	if pushed:
+		var grip: Vector3 = pushed.handle_for(crew)
+		_pose_arm(arm_l, grip - side * 0.22)
+		_pose_arm(arm_r, grip + side * 0.22)
+	elif held and both:
+		# Up on its near corners: gripped lower down, the hands would be hidden
+		# behind it or below your view.
+		var head_basis := crew.head.global_basis
+		var near := held.global_position + head_basis.z * held.half_width_along(head_basis.z) + head_basis.y * held.half_width_along(head_basis.y) * 0.7
+		var half := held.half_width_along(side)
+		_pose_arm(arm_l, near - side * half)
+		_pose_arm(arm_r, near + side * half)
+	else:
+		if held:
+			_pose_arm(arm_l, held.global_position)
+		_pose_arm(arm_r, crew.tool_model.global_position)
+
+
+## Point `arm` from its shoulder at `at`, as far as the arm reaches.
+func _pose_arm(arm: Node3D, at: Vector3) -> void:
+	var to := crew.head.to_local(at) - arm.position
+	var length := minf(to.length(), arm_reach)
+	if length < 0.01:
+		return
+	arm.basis = Basis.looking_at(to)
+	var sleeve := arm.get_node("Sleeve") as Node3D
+	sleeve.position.z = -length * 0.5
+	sleeve.scale.z = length
+	(arm.get_node("Glove") as Node3D).position.z = -length
 
 
 ## The prop's inertia tensor in world space (kg·m²).

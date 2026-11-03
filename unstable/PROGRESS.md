@@ -3,16 +3,22 @@
 _Last updated 2026-11-03 (see `git log` on `main` for the latest change)._
 
 ## Pick up here (next session)
-Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 211, smoke 29,
+Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 226, smoke 29,
 both network tests agree).
 
-**The owner's missing step** (play `main`): feel the stamina numbers solo. Sprint until empty, drag something heavy, push
-the loaded trolley up the tunnel ramp, get hit, go underwater, and press [R] after passing out. Then say what's too
-harsh or too soft (tuning: the `Costs` group on `Vitals`). The off-map fix was confirmed in play ("worked as expected").
+**The owner's missing steps** (play `main`):
+1. **Carry things:** a sensor in one hand with the wrench still working in the other; the VFD module or a crate in both.
+   Check walking and turning, setting something down by looking down, and throwing (now RMB). Judge the upright jack,
+   which is tall enough to cross the crosshair, and how much big items block your view (tuning: `Hands`' "In your hands"
+   group, `one_hand_size`).
+2. **Feel the stamina numbers solo:** sprint until empty, drag something heavy, push the loaded trolley up the tunnel
+   ramp, get hit, go underwater, press [R] after passing out. Say what's too harsh or too soft (the `Costs` group on
+   `Vitals`). The off-map fix was confirmed in play ("worked as expected").
 
 **Then (Claude), unless the owner says otherwise:**
-1. **Test revive and shared lifting over the network:** both are only covered in the single-process test, and the owner
-   plays solo. Extend `tests/blackwater_net_test.gd`.
+1. **Test revive, shared lifting and held items over the network:** all only covered in the single-process test, and the
+   owner plays solo. On a client a held item comes from the host's position, so it may lag behind the camera: nobody has
+   looked at that yet. Extend `tests/blackwater_net_test.gd`.
 2. **The rest of the HUD pass:** trim routine messages from the feed, maybe fade idle tool slots, a heavy-breathing sound
    when low (no such sound in `audio/sfx/` yet). Dragging a passed-out teammate out of the water was offered and not built.
 3. **Fix the end slabs flinging the player** (found 2026-11-03, not fixed): standing on an end slab when the corridor
@@ -20,6 +26,18 @@ harsh or too soft (tuning: the `Costs` group on `Vitals`). The off-map fix was c
 4. If the off-map warning ever shows up, find out why the strapped pair fell through (see below).
 5. Close the test gaps from the straps work: a client sees the straps go on, and a hoist lifts a strapped trolley.
 6. Carry on with "Next steps" below (sound in play, network readiness, the drain pump).
+
+Done 2026-11-03, the owner's design (see what you carry in your hands; size decides one hand or two; hands full, no tools):
+- What you carry alone now sits in your hands and moves with you (`Hands._hand_spot`, tighter spring, follows the hands'
+  own movement and your turning). Dragged or shared loads stay at arm's length as before. It's still a physics body.
+- **One hand or two by size:** longest side of the collision shapes over `one_hand_size` (0.35 m), or too heavy to lift
+  alone, takes both. In Blackwater only the sensors fit one hand. Both hands: no tool, no changing tools, slots dim.
+- **One-handed item plus tool:** Claude's reading of "hands full". The hold slot split in two: `set_hold` kinds
+  `grab_stop` and `tool_stop` end just one, so a sensor stays in your left hand while the wrench works in your right.
+- **Throw moved from LMB to RMB** (LMB is always the tool now). RMB stays the tool's when it works on your aim (a valve).
+- **Visible arms:** Head/ArmL and ArmR, on every peer via the replicated `Hands.held_path`. They also take the trolley handle.
+- Looking down reaches out to `set_down_reach`, so setting something down gently still works. Salvage labels hide while
+  held. Checked in screenshots: sensor, VFD module, jack. Not looked at: arms on the trolley handle, another player's arms.
 
 Done 2026-11-03, the owner's design (one stamina bar, no HP; lifting together; "press R to revive" solo):
 - **Stamina** (`Vitals`) replaces breath. It pays for sprinting (11 s of it), jumps, swimming, working a tool, and real
@@ -30,16 +48,14 @@ Done 2026-11-03, the owner's design (one stamina bar, no HP; lifting together; "
   25 is back. The hoist controls take no strength, so you keep those. **You pass out** if hit while empty, underwater
   when empty, or after 2 s more of straining. The old "flattened by a huge hit" stays.
 - **Passed out:** you stay where you fell. Teammates aim at you and press [E]. Alone in the mission, [R]. By yourself you
-  come round after 30 s, except underwater, where you respawn at the start after 30 s (Claude's default: the owner didn't
-  answer this one). This replaces the old 5 s respawn.
+  come round after 30 s, except underwater, where you respawn at the start after 30 s (Claude's suggestion; the owner: "leave
+  it like that for now"). This replaces the old 5 s respawn.
 - **Lifting together** (`Hands`): lifting strength adds up, 58 kg each, tracked by `Prop.carriers` (replicated). Two lift
   60 kg of rubble; four manage 232 kg, so a 180 kg beam but never the 450 kg motor. If a teammate lets go and you can't
   hold it alone, it comes down. Only a load you can lift alone can be thrown.
 - **HUD:** a small stamina bar only when not full (red while spent), the view closes in when nearly out, the screen goes
   dark when you pass out. The breath bar is gone, and the controls line moved to the pause menu. Not run by any test:
   the pause menu's new label.
-- "Picking things with your hands" was already how carrying works (a physical grab at the point you aim at). Visible
-  hands were not built: **ask the owner if that's what they meant.**
 - Tests keep the player topped up (`fresh`) outside the ramp and stamina sections, so older checks aren't about being tired.
 
 Done 2026-11-03, from the owner's bug report (after a corridor collapse with the motor strapped on, it turned up across
@@ -137,7 +153,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 211 checks.
+- `tests/blackwater_test.gd`: 226 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).

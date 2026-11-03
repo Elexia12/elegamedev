@@ -153,3 +153,9 @@ How the code is organised, and the decisions behind it that should hold. Level l
 `Vitals` runs on the owning peer, like movement. It reads effort from replicated state, so a client sees the same costs:
 `Prop.carriers` (the host counts it in `Hands._hold_prop`) and `Trolley.pulls`. Hits reach it through `_receive_knock`. A
 revive is a host-to-owner private event (`IncidentLog.revive`, kind "revive"), checked for reach in `Mission.request`.
+
+## Hands and holds
+Carrying and tools are separate holds on the host: `set_hold` kinds "grab_stop" and "tool_stop" end one, "" ends both, and a
+tool won't start while `Hands.both_hands` says the load takes both. A carried item stays a real physics body on a spring
+to `Hands._hand_spot`: never parent it to the player, or it stops colliding with the world. Arms are visual only, posed
+in `Hands._process` from the replicated `held_path`.

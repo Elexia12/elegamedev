@@ -24,7 +24,7 @@ func secured_tag() -> String:
 
 ## HUD, bottom left: the controls for this level's tools.
 func controls_hint() -> String:
-	return "WASD move · Shift sprint · Space jump/swim · E grab · LMB tool or throw · R turn held item / detach cable · 1-2/Q/wheel tools · Esc menu"
+	return "WASD move · Shift sprint · Space jump/swim · E grab · LMB tool · RMB throw · R turn held item / detach cable · 1-2/Q/wheel tools · Esc menu"
 
 
 ## HUD, centre left: a short briefing at the start ("" = hidden).

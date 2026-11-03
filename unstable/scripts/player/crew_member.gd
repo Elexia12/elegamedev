@@ -225,19 +225,36 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("interact"):
 		_interact()
 	elif event.is_action_pressed("tool_primary"):
-		if hands.holding:
-			hands.throw()
-		else:
-			current_tool().primary(aim_target as InteractPoint)
+		use_primary()
 	elif event.is_action_pressed("tool_secondary"):
-		if not hands.holding:
-			current_tool().secondary(aim_target as InteractPoint)
+		use_secondary()
 	elif event.is_action_pressed("remove"):
 		_remove()
 
 
+## Owner: LMB is always the tool, if you have a hand for it.
+func use_primary() -> void:
+	if can_use_tool():
+		current_tool().primary(aim_target as InteractPoint)
+
+
+## Owner: RMB is the tool's other action. Carrying something, it throws, unless
+## the tool works on what you're aiming at (a valve) and you have a hand for it.
+func use_secondary() -> void:
+	var on_tool_target := can_use_tool() and current_tool().handles_point(aim_target as InteractPoint)
+	if hands.holding and not on_tool_target:
+		hands.throw()
+	elif can_use_tool():
+		current_tool().secondary(aim_target as InteractPoint)
+
+
+## Owner: is a hand free for the tool?
+func can_use_tool() -> bool:
+	return hands.holding == null or not hands.both_hands(hands.holding)
+
+
 func select_tool(i: int) -> void:
-	if i == tool:
+	if i == tool or not can_use_tool():
 		return
 	_release_hold(_held_button)
 	current_tool().deselected()
@@ -292,7 +309,7 @@ func start_hold(button: String, kind: String, target: Node, dir: float) -> void:
 func _release_hold(button: String) -> void:
 	if button != "" and _held_button == button:
 		_held_button = ""
-		mission.send("hold", "")
+		mission.send("hold", "tool_stop")
 
 
 ## Owner: stop whatever continuous action is running (e.g. the aim moved off).
@@ -320,7 +337,10 @@ func prompt() -> String:
 	if machine:
 		return machine.operator_prompt()
 	if hands.holding:
-		return hands.prompt()
+		var carrying := hands.prompt()
+		if can_use_tool() and aim_target is InteractPoint and current_tool().handles_point(aim_target):
+			carrying += "\n" + current_tool().prompt(aim_target)
+		return carrying
 	if revive_target:
 		return "[E] revive %s" % revive_target.display_name
 	if pushing():
@@ -424,16 +444,33 @@ func _effort_cost(share: float, full_cost: float) -> float:
 
 ## Host: start/stop a continuous action for this player ("" stops everything).
 ## "grab" goes to Hands; anything else to the tool that runs that hold kind.
+## "grab_stop" and "tool_stop" end just that one: a one-handed item and a tool
+## run side by side.
 func set_hold(kind: String, path: String, v: Vector3, f: float) -> void:
-	hands.host_stop()
-	for t in tools:
-		t.host_stop()
+	if kind == "grab_stop":
+		hands.host_stop()
+		return
 	if kind == "grab":
 		hands.host_start(path, v, f)
+		if hands._prop and hands.both_hands(hands._prop):
+			_stop_tools()
 		return
+	_stop_tools()
+	if kind == "tool_stop":
+		return
+	if kind == "":
+		hands.host_stop()
+		return
+	if hands._prop and hands.both_hands(hands._prop):
+		return  # no hand free
 	for t in tools:
 		if kind in t.hold_kinds():
 			t.host_start(path, v, f)
+
+
+func _stop_tools() -> void:
+	for t in tools:
+		t.host_stop()
 
 
 # --- Simulation ----------------------------------------------------------------

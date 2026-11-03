@@ -59,6 +59,8 @@ var last_loss := 0.0
 var bumps := 0
 var bump_strength := 0.0
 var _home: Transform3D
+var _bounds_box := AABB()
+var _has_bounds := false
 var _net_pos := Vector3.ZERO
 var _net_rot := Quaternion.IDENTITY
 var _has_net := false
@@ -160,6 +162,32 @@ func _fell_off_map() -> void:
 	angular_velocity = Vector3.ZERO
 	_last_velocity = Vector3.ZERO
 	_velocity_history.fill(Vector3.ZERO)
+
+
+## The longest side of its collision shapes (m): decides how many hands it takes.
+func longest_side() -> float:
+	return _bounds().get_longest_axis_size()
+
+
+## How far it extends from its centre along `dir` (world, unit): where hands
+## holding it from both sides go.
+func half_width_along(dir: Vector3) -> float:
+	var half := _bounds().size * 0.5
+	var d := global_basis.orthonormalized().inverse() * dir
+	return absf(d.x) * half.x + absf(d.y) * half.y + absf(d.z) * half.z
+
+
+## Its collision shapes' box, in its own space.
+func _bounds() -> AABB:
+	if not _has_bounds:
+		_has_bounds = true
+		var first := true
+		for c in get_children():
+			if c is CollisionShape3D and c.shape:
+				var b: AABB = c.transform * c.shape.get_debug_mesh().get_aabb()
+				_bounds_box = b if first else _bounds_box.merge(b)
+				first = false
+	return _bounds_box
 
 
 func point_velocity(at: Vector3) -> Vector3:
@@ -277,7 +305,8 @@ func _process(delta: float) -> void:
 			impact_sound.pitch_scale = _impact_pitch * randf_range(0.94, 1.06) * (1.08 - 0.16 * bump_strength)
 			impact_sound.play()
 	if label:
-		label.visible = value > 0 and mission.local_distance(global_position) <= label_range
+		# In someone's hands it's right in their face: the prompt names it instead.
+		label.visible = value > 0 and carriers == 0 and mission.local_distance(global_position) <= label_range
 		if label.visible:
 			label.global_position = global_position + Vector3.UP * (height / 2.0 + 0.6)
 			label.text = _label_text()

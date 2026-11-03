@@ -87,6 +87,8 @@ func _update_player(me: CrewMember, delta: float) -> void:
 		if has_tool:
 			label.text = " %d  %s " % [i + 1, me.tools[i].display_name]
 			label.modulate = me.tools[i].color if i == me.tool else Color(1, 1, 1, 0.45)
+			if not me.can_use_tool():
+				label.modulate.a = 0.2
 	var text := me.prompt()
 	prompt.text = text
 	_toast_time -= delta
