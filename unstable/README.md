@@ -68,6 +68,7 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
 | WASD / Shift / Space | Move / sprint / jump (hold Space to swim up) |
 | E | Grab / let go (light things are carried, heavy things dragged). Use things: the hoist controls, the hook, a support jack, a door, the truck |
 | RMB while holding | Throw it |
+| A tool's number | Take it out; again to put it away. You start with empty hands, and tools need to be out to use them |
 | R while holding | Turn it: free → upright → flat (stand a support jack up) |
 | **Wrench [1]** | Hold LMB on a bolt to unscrew it (stay on it; keep LMB held and move to the next). On a valve wheel: hold LMB to crank it shut, RMB to crank it open |
 | **Straps [2]** | Hold LMB on the trolley or its load for a second to strap the load down; again to undo the straps |

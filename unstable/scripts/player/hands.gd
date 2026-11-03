@@ -347,7 +347,7 @@ func hand_spot_for(p: Prop) -> Vector3:
 
 
 ## Every peer: the arms reach for what this crew member holds. With nothing to
-## hold, the right hand has the tool and the left is out of sight.
+## hold, the right hand has the tool, if it's out; a free hand is out of sight.
 func _process(_delta: float) -> void:
 	# Your own hands don't wait for the network (dragged or shared, it's out there).
 	if is_instance_valid(holding) and not multiplayer.is_server():
@@ -356,8 +356,9 @@ func _process(_delta: float) -> void:
 	var held := crew.mission.get_node_or_null(held_path) as Prop if crew.mission and held_path != "" else null
 	var pushed := crew.pushing() if crew.mission else null
 	var both := pushed != null or (held != null and both_hands(held))
-	crew.tool_model.visible = held == null and pushed == null
-	arm_r.visible = not crew.knocked()
+	crew.tool_model.visible = crew.tool_out and held == null and pushed == null
+	# Nothing in it, the right hand is out of sight too.
+	arm_r.visible = not crew.knocked() and (crew.tool_out or held != null or pushed != null)
 	arm_l.visible = both and not crew.knocked()
 	if not arm_r.visible:
 		return

@@ -168,6 +168,9 @@ properties/6/replication_mode = 2
 properties/7/path = NodePath("Vitals:catching_breath")
 properties/7/spawn = true
 properties/7/replication_mode = 2
+properties/8/path = NodePath(".:tool_out")
+properties/8/spawn = true
+properties/8/replication_mode = 2
 
 [node name="Player" type="CharacterBody3D"]
 editor_description = "ONE CREW MEMBER (CrewMember). Movement, mouse look, aiming and input routing.

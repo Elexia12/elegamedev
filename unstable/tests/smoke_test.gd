@@ -178,6 +178,7 @@ func _initialize() -> void:
 		[0.3, func() -> void:
 			m = main.mission()
 			p = m.crew.local_member()
+			p.select_tool(0)
 			_check(m != null and m.running(), "restart spawns a fresh mission (%s)" % m.name)
 			m.clock.elapsed = m.clock.collapse_time - 0.1],
 		[1.5, func() -> void:
@@ -214,6 +215,7 @@ func _check_spawn() -> void:
 	_check(m != null, "mission spawned")
 	p = m.crew.local_member()
 	_check(p != null, "local crew member spawned")
+	p.select_tool(0)
 	# Keep the scripted test deterministic: no random tremors.
 	m.tremors.calm_interval = 9999.0
 	m.tremors.unstable_interval = 9999.0

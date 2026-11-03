@@ -90,6 +90,7 @@ func _update_pressure() -> void:
 
 
 func _update_player(me: CrewMember, delta: float) -> void:
+	# (A tool taken out or put away shows the bar again, as does filling your hands.)
 	if me.tool != _last_tool or me.can_use_tool() != _last_could_use:
 		_tool_idle = 0.0
 	_last_tool = me.tool
@@ -103,8 +104,8 @@ func _update_player(me: CrewMember, delta: float) -> void:
 		tool_slots[i].visible = has_tool
 		if has_tool:
 			label.text = " %d  %s " % [i + 1, me.tools[i].display_name]
-			label.modulate = me.tools[i].color if i == me.tool else Color(1, 1, 1, 0.45)
-			if not me.can_use_tool():
+			label.modulate = me.tools[i].color if i == me.tool and me.tool_out else Color(1, 1, 1, 0.45)
+			if me.hands.holding:
 				label.modulate.a = 0.2
 	var text := me.prompt()
 	prompt.text = text

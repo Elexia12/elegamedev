@@ -239,7 +239,7 @@ func use_prompt(crew: CrewMember) -> String:
 ## The tool in hand (the STRAPS) can work on the trolley from here too.
 func prompt_for(crew: CrewMember, _target: Node) -> String:
 	var use := use_prompt(crew)
-	var tool_line := crew.current_tool().prop_prompt(self)
+	var tool_line := crew.current_tool().prop_prompt(self) if crew.tool_out else ""
 	if tool_line == "":
 		return use
 	return tool_line if use == "" else use + "   ·   " + tool_line

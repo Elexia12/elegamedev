@@ -46,8 +46,10 @@ const REVIVE_REACH := 3.0
 ## you after it. In the air you can't brace at all.
 @export var foot_grip := 600.0
 
-## Index of the selected tool (replicated).
+## Index of the selected tool, and whether it's out in your hand or put away
+## (replicated). You start with empty hands.
 var tool := 0
+var tool_out := false
 var display_name := ""
 var mission: Mission
 ## Owner: what the crosshair is on (an InteractPoint, a Prop, or null).
@@ -225,11 +227,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	for i in tools.size():
 		if event.is_action_pressed("tool_%d" % (i + 1)):
-			select_tool(i)
+			toggle_tool(i)
 	if event.is_action_pressed("tool_next"):
-		select_tool((tool + 1) % tools.size())
+		select_tool((tool + 1) % tools.size() if tool_out else tool)
 	elif event.is_action_pressed("tool_prev"):
-		select_tool((tool + tools.size() - 1) % tools.size())
+		select_tool((tool + tools.size() - 1) % tools.size() if tool_out else tool)
 	elif event.is_action_pressed("interact"):
 		_interact()
 	elif event.is_action_pressed("tool_primary"):
@@ -254,17 +256,35 @@ func use_secondary() -> void:
 		current_tool().secondary(aim_target as InteractPoint)
 
 
-## Owner: carrying anything, your hands are full: no tools.
+## Owner: is a tool out, with your hands free to use it? Carrying anything, they're
+## full, and it comes back out when you let go.
 func can_use_tool() -> bool:
-	return hands.holding == null
+	return tool_out and hands.holding == null
 
 
+## Owner: take this tool out (putting away whichever is out).
 func select_tool(i: int) -> void:
-	if i == tool or not can_use_tool():
+	if hands.holding or (i == tool and tool_out):
 		return
+	_put_tool_away()
+	tool = i
+	tool_out = true
+
+
+## Owner: a tool's number key: out, or away if it's already out.
+func toggle_tool(i: int) -> void:
+	if hands.holding:
+		return
+	if i == tool and tool_out:
+		_put_tool_away()
+	else:
+		select_tool(i)
+
+
+func _put_tool_away() -> void:
 	_release_hold(_held_button)
 	current_tool().deselected()
-	tool = i
+	tool_out = false
 
 
 func _interact() -> void:
@@ -354,7 +374,7 @@ func prompt() -> String:
 			if mission.extraction.is_rising():
 				return "The lift is rising"
 			return "[E] %s" % ("cancel extraction" if mission.extraction.is_counting() else "call extraction")
-		if current_tool().handles_point(t):
+		if tool_out and current_tool().handles_point(t):
 			return current_tool().prompt(t)
 		var h: Node = t.handler()
 		if h.has_method("prompt_for"):
@@ -363,9 +383,9 @@ func prompt() -> String:
 			if tools[i].handles_point(t):
 				return "%s — switch to %s [%d]" % [t.describe(), tools[i].display_name, i + 1]
 		return ""
-	var surface := current_tool().surface_prompt()
+	var surface := current_tool().surface_prompt() if tool_out else ""
 	if t is Prop:
-		var tool_line := current_tool().prop_prompt(t)
+		var tool_line := current_tool().prop_prompt(t) if tool_out else ""
 		if tool_line != "":
 			surface = tool_line
 		var use: String = t.use_prompt(self) if t.has_method("use_prompt") else ""

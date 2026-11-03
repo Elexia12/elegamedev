@@ -411,6 +411,7 @@ func _initialize() -> void:
 		[0.3, func() -> void:
 			m = main.mission()
 			p = m.crew.local_member()
+			p.select_tool(0)
 			_quiet()
 			_check(m != null and m.running(), "restart spawns a fresh mission (%s)" % m.name)
 			_place(p, Vector3(-4.6, 0.05, -12.2), -PI / 2.0, 0.0)
@@ -929,11 +930,19 @@ func _initialize() -> void:
 			p.hands.holding = null
 			p.select_tool(0)],
 		[0.1, func() -> void:
-			_check(p.tools[0].model.visible and not p.tools[1].model.visible and not p.tool_box.visible, "the wrench shows its own model")
+			_check(p.tool_model.visible and p.tools[0].model.visible and not p.tools[1].model.visible and not p.tool_box.visible, "the wrench shows its own model")
 			p.select_tool(1)],
 		[0.1, func() -> void:
 			_check(p.tools[1].model.visible and not p.tools[0].model.visible and not p.tool_box.visible, "so do the straps")
-			p.select_tool(0)],
+			p.toggle_tool(1)],
+		[0.1, func() -> void:
+			_check(not p.tool_out and not p.tool_model.visible and not p.hands.arm_r.visible, "its number again puts it away: nothing in your hands")
+			p.use_primary()
+			_check(not p.is_holding_button(), "and with no tool out, LMB does nothing")
+			_check(not p.can_use_tool(), "(no tool to use)")
+			p.toggle_tool(0)],
+		[0.1, func() -> void:
+			_check(p.tool_out and p.tool == 0 and p.tool_model.visible and p.hands.arm_r.visible, "a tool's number takes it out")],
 
 		# --- In your hands: one or two, and what that leaves for tools ------------------------
 		[0.1, func() -> void:
@@ -1260,6 +1269,8 @@ func _check_spawn() -> void:
 	m = main.mission()
 	_check(m != null and m.contract is SalvageContract, "Blackwater Station is the default mission")
 	p = m.crew.local_member()
+	_check(not p.tool_out and not p.tool_model.visible and not p.hands.arm_r.visible, "you start with empty hands, no tool out")
+	p.select_tool(0)
 	_check(p != null and p.tools.size() == 2 and p.tools[0] is WrenchTool and p.tools[1] is StrapTool, "the crew gets two tools: the WRENCH and the STRAPS")
 	_check(m.contract.briefing().begins_with("THE JOB"), "a short briefing shows at the start, in the bay")
 	_check(m.contract.status_text() == "", "no countdown on screen: the station coming apart is the clock")
