@@ -3,7 +3,7 @@
 _Last updated 2026-11-03 (see `git log` on `main` for the latest change)._
 
 ## Pick up here (next session)
-Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 263, smoke 29,
+Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 269, smoke 29,
 both network tests agree).
 
 **The owner's missing steps:** none. On 2026-11-03 they played it and said the breathing, the blur, carrying and the stamina
@@ -20,6 +20,10 @@ numbers feel right. The off-map fix was confirmed too. Tuning if that changes: `
 Done 2026-11-03, the owner's ask: the wrench and straps look like what they are. `Head/ToolModel` holds a `WrenchModel` and a
 `StrapsModel` made of primitive meshes (edit them in `scenes/player/player.tscn`); `CrewTool.model` picks one, and tools without
 one (the reactor's winch and pressure tool) still show the coloured `Box`. Checked in screenshots.
+
+Done 2026-11-03: a mirror (`scenes/components/mirror.tscn`, `Mirror`), to check the animations. **The instance at `Bay/Mirror` is
+temporary: delete that node when done, and keep the component**, as the owner asked. Your first-person arms and tool are hidden from
+it (`CrewMember.FIRST_PERSON_LAYER`), so your tool doesn't show in the mirror's hand; another player's does.
 
 Done 2026-11-03, the first player model, from notebook sketches by the owner's girlfriend, who designed the players (`scenes/player/crew_body.tscn`, `CrewBody`): work boots,
 tool belt, collared vest, long thin limbs, fingerless gloves, oval head with wraparound goggles and a breathing valve, hard hat with
@@ -199,7 +203,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 263 checks.
+- `tests/blackwater_test.gd`: 269 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).

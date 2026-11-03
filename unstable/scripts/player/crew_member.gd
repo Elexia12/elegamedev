@@ -23,6 +23,10 @@ extends CharacterBody3D
 ## that changes the facility goes to the host through Mission.send().
 
 const AIM_REACH := 6.0
+## Your first-person arms and tool are on this layer (bit value): your own camera
+## draws it, a Mirror doesn't. Other players' tools sit in their hands, and are
+## normal objects.
+const FIRST_PERSON_LAYER := 4
 ## How close you must be to revive a teammate (m).
 const REVIVE_REACH := 3.0
 
@@ -117,6 +121,7 @@ func _ready() -> void:
 	interact_ray.enabled = mine
 	grab_ray.enabled = mine
 	if mine:
+		_first_person_only([tool_model, hands.arm_l, hands.arm_r])
 		# Your own breathing is at the listener. A 3D sound at zero distance goes
 		# to its maximum whatever its volume is set to (measured: -9 and -40 dB
 		# come out the same), so you hear yours as a plain sound.
@@ -240,6 +245,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		use_secondary()
 	elif event.is_action_pressed("remove"):
 		_remove()
+
+
+func _first_person_only(nodes: Array) -> void:
+	for n: Node in nodes:
+		if n is VisualInstance3D:
+			n.layers = FIRST_PERSON_LAYER
+		_first_person_only(n.get_children())
 
 
 ## Owner: LMB is the tool, unless you're carrying something.

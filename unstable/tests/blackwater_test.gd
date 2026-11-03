@@ -990,6 +990,34 @@ func _initialize() -> void:
 			(_n("Water/StationFlood") as FloodZone).level = mark_g
 			_place(p2, Vector3(-3.0, 0.05, -27.0), 0.0, 0.0)],
 
+		# --- A mirror at the entrance, to see yourself in ---------------------------------------
+		[0.1, func() -> void:
+			var mirror := _n("Bay/Mirror") as Mirror
+			var vest := p.body.find_child("VestFront", true, false) as MeshInstance3D
+			_check(mirror.camera.cull_mask & vest.layers != 0, "a mirror shows your own body")
+			var glove := p.hands.arm_r.find_child("Glove", true, false) as MeshInstance3D
+			_check(mirror.camera.cull_mask & glove.layers == 0 and p.camera.cull_mask & glove.layers != 0, "but not your first-person arms, which you still see")
+			_place(p, mirror.to_global(Vector3(0.3, 0.0, 2.0)), 0.0, 0.0)],
+		[0.2, func() -> void:
+			var mirror := _n("Bay/Mirror") as Mirror
+			var eye := mirror.to_local(p.camera.global_position)
+			var seen := mirror.to_local(mirror.camera.global_position)
+			_check(seen.distance_to(Vector3(eye.x, eye.y, -eye.z)) < 0.05, "its camera stands behind the glass as far as you stand in front (%.2f m off)" % seen.distance_to(Vector3(eye.x, eye.y, -eye.z)))
+			_check(mirror.viewport.render_target_update_mode == SubViewport.UPDATE_ALWAYS, "and it renders while you're near")
+			# Where something in front of it must appear on the glass, by the geometry of
+			# a reflection, against where its picture really has it (left stays left).
+			var thing := Vector3(0.25, 1.0, 1.0)
+			var hit := eye.z / (eye.z + thing.z)
+			var want := Vector2(eye.x + (thing.x - eye.x) * hit, eye.y + (thing.y - eye.y) * hit)
+			var px := mirror.camera.unproject_position(mirror.to_global(thing)) / Vector2(mirror.viewport.size)
+			var glass_size: Vector2 = (mirror.glass.mesh as QuadMesh).size
+			var shown := Vector2((0.5 - px.x) * glass_size.x, (0.5 - px.y) * glass_size.y + mirror.glass.position.y)
+			_check(shown.distance_to(want) < 0.03, "the reflection is where it should be, the right way round (%.3f m off)" % shown.distance_to(want))
+			_place(p, mirror.to_global(Vector3(0.0, 0.0, -2.0)), 0.0, 0.0)],
+		[0.2, func() -> void:
+			var mirror := _n("Bay/Mirror") as Mirror
+			_check(mirror.viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED, "and not from behind")],
+
 		# --- The tool in your hand looks like it --------------------------------------------
 		[0.1, func() -> void:
 			_req("hold", "")
