@@ -829,6 +829,34 @@ func _initialize() -> void:
 		[0.5, func() -> void:
 			_check(_n("PumpHall/PumpMotor") in (_n("PumpHall/Trolley") as Trolley)._joints, "grabbing a strapped load doesn't pull it free of the trolley")
 			_req("hold", "")],
+		# Off the map: the reset mustn't drag the other one along through the walls.
+		[0.2, func() -> void:
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			var motor := _n("PumpHall/PumpMotor") as Prop
+			mark = trolley.global_position
+			motor.global_position.y = -21.0],
+		[0.3, func() -> void:
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			var motor := _n("PumpHall/PumpMotor") as Prop
+			_check(motor.global_position.distance_to(motor._home.origin) < 0.6, "a strapped motor that falls off the map goes back to its start")
+			_check(trolley.strapped.is_empty() and trolley.global_position.distance_to(mark) < 0.3, "and the trolley doesn't get dragged after it (moved %.2f m)" % trolley.global_position.distance_to(mark))
+			_trolley_ahead_of(p, true)],
+		[1.0, func() -> void:
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			trolley.work_straps(2.0)
+			_check(not trolley.strapped.is_empty(), "(strapped again)")],
+		[0.2, func() -> void:
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			mark = (_n("PumpHall/PumpMotor") as Node3D).global_position
+			trolley.global_position.y = -21.0],
+		[0.3, func() -> void:
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			var motor := _n("PumpHall/PumpMotor") as Prop
+			_check(trolley.global_position.distance_to(trolley._home.origin) < 0.6 and trolley.strapped.is_empty(), "the same for the trolley: it goes back, unstrapped")
+			_check(motor.global_position.distance_to(mark) < 1.5, "and the motor stays near where it was (moved %.2f m)" % motor.global_position.distance_to(mark))
+			_trolley_ahead_of(p, true)],
+		[1.0, func() -> void:
+			(_n("PumpHall/Trolley") as Trolley).work_straps(2.0)],
 		[0.2, func() -> void:
 			_aim_at(p, (_n("PumpHall/PumpMotor") as Node3D).global_position)
 			_req("hold", "strap", "PumpHall/Trolley")],

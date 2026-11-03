@@ -126,9 +126,7 @@ func wake() -> void:
 ## Host: hand this over for good (a deposit zone). It's moved to `where`,
 ## frozen, and its value is locked in.
 func lock_secured(where: Transform3D) -> void:
-	# Let go of anything carrying it first (a trolley's grip on its cargo).
-	for t in get_tree().get_nodes_in_group("pushables"):
-		t.release_cargo(self)
+	_leave_trolleys()
 	_locked = true
 	secured = true
 	dormant = true
@@ -140,6 +138,26 @@ func lock_secured(where: Transform3D) -> void:
 
 func is_locked() -> bool:
 	return _locked
+
+
+## Let go of anything carrying this (a trolley's grip on its cargo, its straps).
+## Before moving it by hand: a joint would snap the two back together, through
+## whatever is between them.
+func _leave_trolleys() -> void:
+	for t in get_tree().get_nodes_in_group("pushables"):
+		t.release_cargo(self)
+
+
+## Host: it dropped out of the world. Back to where it started, at rest (its
+## fall isn't an impact there).
+func _fell_off_map() -> void:
+	push_warning("%s fell off the map at %v: back to its start" % [display_name, global_position])
+	_leave_trolleys()
+	transform = _home
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	_last_velocity = Vector3.ZERO
+	_velocity_history.fill(Vector3.ZERO)
 
 
 func point_velocity(at: Vector3) -> Vector3:
@@ -165,9 +183,7 @@ func _physics_process(delta: float) -> void:
 	_impact_cooldown -= delta
 	_damage_window -= delta
 	if global_position.y < -20.0:
-		transform = _home
-		linear_velocity = Vector3.ZERO
-		angular_velocity = Vector3.ZERO
+		_fell_off_map()
 	var surface := mission.water_surface_at(global_position)
 	var bottom := global_position.y - height / 2.0
 	submerged = clampf((surface - bottom) / height, 0.0, 1.0) if surface > -1e9 else 0.0

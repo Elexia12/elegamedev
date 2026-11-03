@@ -417,6 +417,13 @@ func release_cargo(b: Node) -> void:
 		j.free()
 
 
+## Host: the load stays behind, wherever the trolley fell from.
+func _fell_off_map() -> void:
+	for b in _joints.keys():
+		release_cargo(b)
+	super._fell_off_map()
+
+
 ## Mass and yaw inertia of the trolley plus everything stuck to it: what the
 ## pushers and the wheels actually move (kg, kg·m²).
 func _rigid_mass() -> float:
