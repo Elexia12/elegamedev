@@ -344,7 +344,7 @@ material = SubResource("M_Frame")
 size = Vector3(0.075, 0.018, 0.05)
 
 [node name="CrewBody" type="Node3D" node_paths=PackedStringArray("hips", "head", "arm_l", "arm_r")]
-editor_description = "A crew member's body, from the owner's sketches: work boots, tool belt, collared vest, long thin arms in fingerless gloves, oval head with wraparound goggles and a breathing valve, hard hat with a peak, ridge, lamp and chin strap.
+editor_description = "A crew member's body, from the sketches of the player design by the owner's girlfriend: work boots, tool belt, collared vest, long thin arms in fingerless gloves, oval head with wraparound goggles and a breathing valve, hard hat with a peak, ridge, lamp and chin strap.
 Origin at the feet, 1.8 m tall (the collision capsule). Every joint is a Node3D pivot, so it can be animated: hips, knees, ankles, spine, shoulders, elbows, wrists, neck. Only the vest takes the crew member's colour."
 script = ExtResource("1_cb")
 hips = NodePath("Hips")

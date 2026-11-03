@@ -21,13 +21,13 @@ Done 2026-11-03, the owner's ask: the wrench and straps look like what they are.
 `StrapsModel` made of primitive meshes (edit them in `scenes/player/player.tscn`); `CrewTool.model` picks one, and tools without
 one (the reactor's winch and pressure tool) still show the coloured `Box`. Checked in screenshots.
 
-Done 2026-11-03, the first player model, from the owner's notebook sketches (`scenes/player/crew_body.tscn`, `CrewBody`): work boots,
+Done 2026-11-03, the first player model, from notebook sketches by the owner's girlfriend, who designed the players (`scenes/player/crew_body.tscn`, `CrewBody`): work boots,
 tool belt, collared vest, long thin limbs, fingerless gloves, oval head with wraparound goggles and a breathing valve, hard hat with
 peak, ridge, lamp and chin strap. Primitive meshes on Node3D pivots at every joint, ready to animate. Only the vest takes the crew
 colour. Fixed on the way: **nobody could see anyone else's body**, because all bodies sat on the layer every camera hides; now only
 your own does. Other players' arms are the body's own and point straight at what they hold (no elbow bend yet). **Next: animations**
 (walking, a proper arm pose, passing out): nothing moves yet except the arms and looking up and down. Skin tone is a placeholder.
-A note on the sketch page is still open for the owner: do crews already have their tools, buy them, or have a base?
+Her questions on the sketch page, not answered yet: do crews already have their tools, buy them, or have a base, and which tools?
 
 Done 2026-11-03, the owner's ask: tools only show when taken out. You start with empty hands (`CrewMember.tool_out`, replicated).
 A tool's number takes it out and again puts it away; the scroll wheel takes one out and cycles. With no tool out there's no tool
