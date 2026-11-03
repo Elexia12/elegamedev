@@ -3,7 +3,7 @@
 _Last updated 2026-11-03 (see `git log` on `main` for the latest change)._
 
 ## Pick up here (next session)
-Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 250, smoke 29,
+Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 263, smoke 29,
 both network tests agree).
 
 **The owner's missing steps:** none. On 2026-11-03 they played it and said the breathing, the blur, carrying and the stamina
@@ -25,8 +25,11 @@ Done 2026-11-03, the first player model, from notebook sketches by the owner's g
 tool belt, collared vest, long thin limbs, fingerless gloves, oval head with wraparound goggles and a breathing valve, hard hat with
 peak, ridge, lamp and chin strap. Primitive meshes on Node3D pivots at every joint, ready to animate. Only the vest takes the crew
 colour. Fixed on the way: **nobody could see anyone else's body**, because all bodies sat on the layer every camera hides; now only
-your own does. Other players' arms are the body's own and point straight at what they hold (no elbow bend yet). **Next: animations**
-(walking, a proper arm pose, passing out): nothing moves yet except the arms and looking up and down. Skin tone is a placeholder.
+your own does. Other players' arms are the body's own. Skin tone is a placeholder.
+**Animated** (`CrewBody.animate`, procedural, from the replicated position and state, so nothing extra is sent): legs and arms swing
+to the real speed at the Footsteps' pace, walking or running, with lean and hip bob; legs tuck in the air; arms out and slow legs
+wading, a slow kick treading water; arms reach for what's held with elbows bending; folds down when passing out, and gets back up.
+Tuning: the exports on the `Body` node. Not seen with a real second player, and the owner can only see it with one.
 Her questions on the sketch page, not answered yet: do crews already have their tools, buy them, or have a base, and which tools?
 
 Done 2026-11-03, the owner's ask: tools only show when taken out. You start with empty hands (`CrewMember.tool_out`, replicated).
@@ -196,7 +199,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 250 checks.
+- `tests/blackwater_test.gd`: 263 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).

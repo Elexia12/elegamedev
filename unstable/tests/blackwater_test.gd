@@ -934,6 +934,62 @@ func _initialize() -> void:
 			_check(mine.material_override != theirs.material_override and (mine.material_override as StandardMaterial3D).albedo_color != (theirs.material_override as StandardMaterial3D).albedo_color, "and their vest is a different colour")
 			_check(not p2.hands.arm_r.visible and not p2.hands.arm_l.visible, "(first-person arms are only for their owner)")],
 
+		# --- The body moves: it animates from what it's actually doing -------------------------
+		[0.1, func() -> void:
+			_place(p2, Vector3(-3.0, 0.05, -27.0), 0.0, 0.0)
+			p2.tool_out = false],
+		[0.6, func() -> void:
+			_check(absf(p2.body.hip_l.rotation.x) < 0.05 and absf(p2.body.hip_r.rotation.x) < 0.05, "standing still, a teammate's legs are still")
+			mark_f = 0.0
+			mark_g = 0.0
+			mark_steps = 0
+			walkers[p2] = Vector3(0, 0, -4.5)
+			tick = func() -> void:
+				mark_f = maxf(mark_f, absf(p2.body.hip_l.rotation.x))
+				mark_g = minf(mark_g, p2.body.knee_l.rotation.x)
+				if signf(p2.body.hip_l.rotation.x) != signf(p2.body.hip_r.rotation.x):
+					mark_steps += 1],
+		[1.0, func() -> void:
+			tick = Callable()
+			walkers.erase(p2)
+			_check(mark_f > 0.3, "walking, their legs swing (%.2f rad)" % mark_f)
+			_check(mark_g < -0.2, "and the knees bend (%.2f rad)" % mark_g)
+			_check(mark_steps > 30, "one forward, one back")],
+		[0.8, func() -> void:
+			_check(absf(p2.body.hip_l.rotation.x) < 0.1, "they stop when the teammate stops")
+			_place(p2, Vector3(-3.0, 1.5, -27.0), 0.0, 0.0)],
+		[0.1, func() -> void:
+			pass],
+		[0.2, func() -> void:
+			_check(p2.body.knee_l.rotation.x < -0.3, "in the air, they tuck their legs (%.2f rad)" % p2.body.knee_l.rotation.x)
+			_place(p2, Vector3(-3.0, 0.05, -27.0), 0.0, 0.0)
+			p2.tool_out = true],
+		[0.6, func() -> void:
+			var hand: Node3D = p2.body.forearm_r
+			_check(p2.body.palm(true).distance_to(p2.tool_model.global_position) < 0.02, "a tool out, it's in their hand")
+			_check(p2.body.palm(true).distance_to(p2.head.global_transform * p2.hands.body_tool_spot) < 0.1, "which reaches where it holds it (%.2f m off)" % p2.body.palm(true).distance_to(p2.head.global_transform * p2.hands.body_tool_spot))
+			_check(hand.rotation.x > 0.3, "with the elbow bent (%.2f rad)" % hand.rotation.x)
+			p2.tool_out = false
+			p2.vitals.knocked = true],
+		[0.8, func() -> void:
+			_check(absf(p2.body.rotation.z - PI / 2.0) < 0.05, "passing out, they fold down flat on the floor")
+			p2.vitals.knocked = false],
+		[0.3, func() -> void:
+			_check(p2.body.rotation.z > 0.2, "getting up takes a moment")],
+		[0.7, func() -> void:
+			_check(absf(p2.body.rotation.z) < 0.02 and p2.body.position.length() < 0.02, "and they're back on their feet")
+			_place(p2, Vector3(2.0, -2.95, 4.0), -PI / 2.0, 0.0)
+			mark_g = (_n("Water/StationFlood") as FloodZone).level
+			(_n("Water/StationFlood") as FloodZone).level = 2.4
+			mark_f = 0.0
+			tick = func() -> void:
+				mark_f = maxf(mark_f, absf(p2.body.hip_l.rotation.x))],
+		[1.5, func() -> void:
+			tick = Callable()
+			_check(mark_f > 0.15, "over their head in water, they tread it, legs kicking (%.2f rad)" % mark_f)
+			(_n("Water/StationFlood") as FloodZone).level = mark_g
+			_place(p2, Vector3(-3.0, 0.05, -27.0), 0.0, 0.0)],
+
 		# --- The tool in your hand looks like it --------------------------------------------
 		[0.1, func() -> void:
 			_req("hold", "")

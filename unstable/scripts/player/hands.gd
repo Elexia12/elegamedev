@@ -61,6 +61,9 @@ const ALIGN_NAMES := ["free", "upright", "flat"]
 @export var throw_clear := 1.2
 ## How far your arms reach, drawn (m).
 @export var arm_reach := 1.1
+## Where other players see a tool held, from the eyes (right, up, back: m). Your
+## own view holds it further out than a real arm reaches.
+@export var body_tool_spot := Vector3(0.22, -0.52, -0.42)
 
 ## Owner: what we asked the host to hold, and how we want it turned.
 var holding: Prop = null:
@@ -348,7 +351,7 @@ func hand_spot_for(p: Prop) -> Vector3:
 
 ## Every peer: the arms reach for what this crew member holds. With nothing to
 ## hold, the right hand has the tool, if it's out; a free hand is out of sight.
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	# Your own hands don't wait for the network (dragged or shared, it's out there).
 	if is_instance_valid(holding) and not multiplayer.is_server():
 		holding.has_local_hold = holding.carriers == 1 and can_lift_alone(holding)
@@ -365,12 +368,14 @@ func _process(delta: float) -> void:
 	arm_r.visible = right and mine
 	arm_l.visible = left and mine
 	var at_r := crew.tool_model.global_position
+	var body_at_r := crew.head.global_transform * body_tool_spot
 	var at_l := Vector3.ZERO
 	var side := crew.head.global_basis.x
 	if pushed:
 		var grip: Vector3 = pushed.grip_for(crew)
 		at_l = grip - side * 0.22
 		at_r = grip + side * 0.22
+		body_at_r = at_r
 	elif held and both:
 		# Up on its near corners: gripped lower down, the hands would be hidden
 		# behind it or below your view.
@@ -379,17 +384,22 @@ func _process(delta: float) -> void:
 		var half := held.half_width_along(side)
 		at_l = near - side * half
 		at_r = near + side * half
+		body_at_r = at_r
 	elif held:
 		# On the near side, where you can see the hand.
 		var head_z := crew.head.global_basis.z
 		at_r = held.global_position + head_z * held.half_width_along(head_z)
+		body_at_r = at_r
 	if arm_r.visible:
 		_pose_arm(arm_r, at_r)
 	if arm_l.visible:
 		_pose_arm(arm_l, at_l)
 	# What everyone else sees: the body's own arms.
-	crew.body.reach(true, right, at_r, delta)
-	crew.body.reach(false, left, at_l, delta)
+	crew.body.reach(true, right, body_at_r)
+	crew.body.reach(false, left, at_l)
+	# On another player, the tool is in their body's hand.
+	if not mine and crew.tool_model.visible:
+		crew.tool_model.global_position = crew.body.palm(true)
 
 
 ## Point `arm` from its shoulder at `at`, as far as the arm reaches.

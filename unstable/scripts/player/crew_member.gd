@@ -86,6 +86,8 @@ var tools: Array[CrewTool] = []
 @onready var heavy_sound: LoopSound = $Head/HeavyBreathSound
 @onready var catch_breath_sound: LoopSound = $Head/CatchBreathSound
 @onready var body: CrewBody = $Body
+@onready var footsteps: Footsteps = $Footsteps
+@onready var floor_ray: RayCast3D = $Footsteps/FloorRay
 @onready var name_label: Label3D = $NameLabel
 @onready var hands: Hands = $Hands
 @onready var vitals: Vitals = $Vitals
@@ -648,8 +650,10 @@ func _downed_teammate_in_aim(wall_dist: float) -> CrewMember:
 func _update_visuals() -> void:
 	heavy_sound.level = vitals.heavy
 	catch_breath_sound.level = vitals.catching_breath
-	body.lie_down(knocked())
 	body.head.rotation.x = head.rotation.x * 0.8
+	if mission:
+		var surface := mission.water_surface_at(global_position + Vector3.UP * 0.1)
+		body.animate(get_physics_process_delta_time(), floor_ray.is_colliding(), surface - global_position.y, knocked(), footsteps.stride_base, footsteps.stride_per_speed)
 	var t := current_tool()
 	_tool_mat.albedo_color = t.color
 	_tool_mat.emission = t.color * 0.3
