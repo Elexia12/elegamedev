@@ -196,7 +196,7 @@ editor_description = "E grab / let go, RMB throw, R turn upright/flat. What you 
 script = ExtResource("5_ha")
 
 [node name="Vitals" type="Node" parent="."]
-editor_description = "Stamina (no health: exertion, hits and being underwater all drain it) and passing out. Signals: knocked_out / recovered / gave_out -> Player."
+editor_description = "Stamina (no health: exertion, hits and being underwater all drain it) and passing out. At zero you pass out. Signals: knocked_out / recovered -> Player."
 script = ExtResource("6_vi")
 
 [node name="Footsteps" type="AudioStreamPlayer3D" parent="."]
@@ -224,4 +224,3 @@ replication_config = SubResource("Repl_player")
 
 [connection signal="knocked_out" from="Vitals" to="." method="_on_knocked_out"]
 [connection signal="recovered" from="Vitals" to="." method="_on_recovered"]
-[connection signal="gave_out" from="Vitals" to="." method="_on_gave_out"]

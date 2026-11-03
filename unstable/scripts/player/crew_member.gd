@@ -395,18 +395,6 @@ func _on_recovered() -> void:
 	velocity = Vector3.ZERO
 
 
-## Owner: your hands give out: what you carry drops, you let go of the trolley,
-## and the tool stops. (The hoist's controls take no strength: you keep those.)
-func _on_gave_out() -> void:
-	if hands.holding:
-		hands.release()
-	cancel_hold()
-	var pushed := pushing()
-	if pushed:
-		mission.send("use", path_to(pushed))
-	toast("Your arms give out")
-
-
 ## Owner: alone in the mission there's nobody to revive you. [R] gets you up.
 func revive_self() -> void:
 	if knocked() and mission.crew.members().size() == 1:
@@ -487,7 +475,7 @@ func _move(delta: float) -> void:
 		rotate_y(-input.x * deg_to_rad(70.0) * delta)
 		input.x = 0.0
 	var dir := (transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
-	var wants_sprint := (Input.is_action_pressed("sprint") or bot_sprint) and not vitals.spent and not helpless()
+	var wants_sprint := (Input.is_action_pressed("sprint") or bot_sprint) and not helpless()
 	_sprinting = wants_sprint and dir != Vector3.ZERO
 	var speed := sprint_speed if wants_sprint else walk_speed
 	if depth > 0.4:
@@ -520,7 +508,7 @@ func _move(delta: float) -> void:
 			_swimming = true
 	elif not is_on_floor():
 		velocity.y -= _gravity * delta
-	elif can_act and Input.is_action_just_pressed("jump") and not vitals.spent:
+	elif can_act and Input.is_action_just_pressed("jump"):
 		velocity.y = jump_velocity
 		vitals.spend(vitals.jump_cost)
 	move_and_slide()

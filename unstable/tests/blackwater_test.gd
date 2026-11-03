@@ -808,26 +808,29 @@ func _initialize() -> void:
 			_place(p, Vector3(-8.0, 0.05, -26.0), 0.0, 0.0)
 			_place(p2, Vector3(-6.4, 0.05, -27.6), PI / 2.0, 0.0)
 			p.vitals.stamina = 100.0
-			p.vitals.spent = false
 			p.bot_input = Vector2(0, -1)
 			p.bot_sprint = true],
 		[2.0, func() -> void:
 			_check(p.vitals.stamina > 78.0 and p.vitals.stamina < 86.0, "sprinting costs stamina (%d left after 2 s)" % roundi(p.vitals.stamina))
 			p.vitals.stamina = 1.0],
 		[0.3, func() -> void:
-			_check(p.vitals.spent and not p._sprinting, "out of stamina, you can't sprint")
-			_check(not p.knocked(), "but running out doesn't drop you by itself")
+			_check(p.knocked(), "sprint until it's gone and you pass out")
 			p.bot_input = Vector2.ZERO
-			p.bot_sprint = false],
+			p.bot_sprint = false
+			m.incident_log.revive(1)],
 		[3.0, func() -> void:
-			_check(p.vitals.stamina > 20.0, "standing still, it comes back (%d)" % roundi(p.vitals.stamina))],
-		[0.5, func() -> void:
-			_check(not p.vitals.spent, "and you can sprint again (%d)" % roundi(p.vitals.stamina))
+			_check(p.vitals.stamina > p.vitals.wake_stamina + 10.0, "standing still, it comes back (%d)" % roundi(p.vitals.stamina))
 			p.vitals.stamina = 100.0
 			mark_f = p.vitals.stamina
 			p.knock(Vector3.ZERO, 0.1, 100.0)],
 		[0.05, func() -> void:
-			_check(p.vitals.stamina < mark_f - 8.0, "a hit takes a bite out of it (%d)" % roundi(p.vitals.stamina))
+			_check(p.vitals.stamina < mark_f - 8.0 and not p.knocked(), "a hit takes a bite out of it (%d)" % roundi(p.vitals.stamina))
+			p.vitals.stamina = 5.0
+			p.knock(Vector3.ZERO, 0.1, 100.0)],
+		[0.05, func() -> void:
+			_check(p.knocked(), "and a hit you don't have the stamina for puts you out")
+			m.incident_log.revive(1)],
+		[0.1, func() -> void:
 			p.vitals.stamina = 100.0
 			_place(p, Vector3(-8.0, 0.05, -26.0), 0.0, 0.0)
 			_drop_rubble(Vector3(-8.0, 0.4, -27.6), 0.0)],
@@ -856,13 +859,7 @@ func _initialize() -> void:
 			p.vitals.stamina = 1.0],
 		[0.3, func() -> void:
 			var r := _n("Rubble/Rubble1") as Prop
-			_check(p.vitals.spent and p.hands.holding == null and r.carriers == 0, "out of stamina, your hands give out and you drop it")
-			_check(not p.knocked(), "you don't pass out yet")
-			p.vitals.stamina = 0.0
-			_req("hold", "grab", "Rubble/Rubble1", Vector3.ZERO, 1.6)
-			p.hands.holding = r],
-		[2.3, func() -> void:
-			_check(p.knocked(), "keep straining with nothing left and you pass out")
+			_check(p.knocked() and p.hands.holding == null and r.carriers == 0, "strain until it's gone and you pass out, and drop what you held")
 			mark = p.global_position
 			p.revive_self()
 			_check(p.knocked(), "with a teammate in the mission, [R] doesn't get you up")],
@@ -1278,7 +1275,6 @@ func _physics_process(delta: float) -> bool:
 	frame += 1
 	if fresh and p:
 		p.vitals.stamina = p.vitals.stamina_max
-		p.vitals.spent = false
 	for c in walkers:
 		if is_instance_valid(c):
 			c.global_position += walkers[c] * delta

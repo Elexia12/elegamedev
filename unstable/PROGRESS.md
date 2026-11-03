@@ -3,7 +3,7 @@
 _Last updated 2026-11-03 (see `git log` on `main` for the latest change)._
 
 ## Pick up here (next session)
-Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 226, smoke 29,
+Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 223, smoke 29,
 both network tests agree).
 
 **The owner's missing steps** (play `main`):
@@ -44,16 +44,16 @@ Done 2026-11-03, the owner's design (one stamina bar, no HP; lifting together; "
   effort: what you carry as a share of what everyone on it can lift, the force your hands put on the trolley. Efforts under
   40% of your strength are free. A hit costs 0.1 per kg·m/s. Underwater it drains 10/s and doesn't come back (10 s of air
   when fresh, less when tired). Measured: a pair pushing the motor up the tunnel ramp use about 60 of 100 each.
-- **Empty:** your arms give out: you drop what you carry, let go of the trolley, the tool stops, no sprint or jump until
-  25 is back. The hoist controls take no strength, so you keep those. **You pass out** if hit while empty, underwater
-  when empty, or after 2 s more of straining. The old "flattened by a huge hit" stays.
+- **At zero you pass out, whatever took it there** (the owner's call, 2026-11-03: stamina is the health bar, as in
+  LOCKDOWN Protocol; an "arms give out first" stage was tried and removed). Sprinting flat out empties it in 11 s, so
+  watch that in play. The old "flattened by a huge hit" stays.
 - **Passed out:** you stay where you fell. Teammates aim at you and press [E]. Alone in the mission, [R]. By yourself you
   come round after 30 s, except underwater, where you respawn at the start after 30 s (Claude's suggestion; the owner: "leave
   it like that for now"). This replaces the old 5 s respawn.
 - **Lifting together** (`Hands`): lifting strength adds up, 58 kg each, tracked by `Prop.carriers` (replicated). Two lift
   60 kg of rubble; four manage 232 kg, so a 180 kg beam but never the 450 kg motor. If a teammate lets go and you can't
   hold it alone, it comes down. Only a load you can lift alone can be thrown.
-- **HUD:** a small stamina bar only when not full (red while spent), the view closes in when nearly out, the screen goes
+- **HUD:** a small stamina bar only when not full (red under 25%), the view closes in when nearly out, the screen goes
   dark when you pass out. The breath bar is gone, and the controls line moved to the pause menu. Not run by any test:
   the pause menu's new label.
 - Tests keep the player topped up (`fresh`) outside the ramp and stamina sections, so older checks aren't about being tired.
@@ -153,7 +153,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 226 checks.
+- `tests/blackwater_test.gd`: 223 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).

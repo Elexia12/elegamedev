@@ -97,7 +97,7 @@ func _update_player(me: CrewMember, delta: float) -> void:
 	var left := vitals.stamina / vitals.stamina_max
 	stamina_bar.visible = left < 0.995 and not vitals.knocked
 	stamina_bar.value = left * 100.0
-	stamina_bar.modulate = Color(1.0, 0.35, 0.25) if vitals.spent else Color(0.85, 0.9, 1.0)
+	stamina_bar.modulate = Color(1.0, 0.35, 0.25) if left < 0.25 else Color(0.85, 0.9, 1.0)
 	# Nearly out, the view closes in.
 	exhaustion.modulate.a = 0.0 if vitals.knocked else clampf(1.0 - left / 0.35, 0.0, 1.0) * 0.9
 	blackout.visible = vitals.knocked

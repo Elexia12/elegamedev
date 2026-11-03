@@ -82,9 +82,9 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
   turns, backs out and is gone (1 s each on the VFD, 1.5 s on the motor, 0.4 s on a sensor). The item comes free when
   the last bolt is out. One wrench per bolt, so two people on two bolts work in parallel. Keep LMB held and slide onto
   the next bolt to carry on. A tremor knocks the wrench off and undoes part of that bolt.
-- **Stamina.** There's no health, just one bar (it shows when it isn't full). Sprinting, jumping, swimming, tools, heavy
-  loads, a hard trolley push and hits all drain it. Underwater it drains fast and doesn't come back. Empty, your arms give
-  out and you drop everything; hit, underwater or still straining while empty, you pass out where you stand. A teammate
+- **Stamina.** It's your health: one bar that shows when it isn't full. Sprinting, jumping, swimming, tools, heavy loads, a
+  hard trolley push and hits all drain it. Underwater it drains fast and doesn't come back. At zero, whatever took it
+  there, you pass out where you stand and drop everything. A teammate
   revives you with [E] (alone: [R]), or you come round after 30 s. Underwater you respawn at the start after 30 s instead.
 - **In your hands.** What you carry alone sits in your hands: small things (the sensors) in one, bigger or heavier things in
   both. Carrying anything, you can't use or change tools. Look down before letting go to set something down gently.
