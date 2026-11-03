@@ -88,7 +88,7 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
   there, you pass out where you stand and drop everything. A teammate
   revives you with [E] (alone: [R]), or you come round after 30 s. Underwater you respawn at the start after 30 s instead.
 - **In your hands.** What you carry alone sits in your hands: small things (the sensors) in one, bigger or heavier things in
-  both. Carrying anything, you can't use or change tools. Look down before letting go to set something down gently.
+  both, turning with you. Carrying anything, you can't use or change tools. Look down before letting go to set something down gently.
 - **Lifting together.** Everyone holding the same thing adds their strength (58 kg each). Let go, and it may be too much
   for whoever is left.
 - **Debris.** Rubble that hits you hard (60 kg falling from more than ~1.3 m) knocks everything out of your hands: what

@@ -961,6 +961,16 @@ func _initialize() -> void:
 			var held := _n("Bay/SupportJack1") as Prop
 			var spot := p.hands._hand_spot()
 			_check(held.global_position.distance_to(spot) < 0.25, "turning round, it comes with you (%.2f m off)" % held.global_position.distance_to(spot))
+			_req("align", "", "", Vector3.ZERO, Hands.Align.UPRIGHT)],
+		[1.0, func() -> void:
+			var held := _n("Bay/SupportJack1") as Prop
+			_check(held.global_basis.y.dot(Vector3.UP) > 0.98, "[R] stands it upright in your hands")
+			mark_f = _facing_you(held)
+			p.rotation.y += PI / 2.0],
+		[1.0, func() -> void:
+			var held := _n("Bay/SupportJack1") as Prop
+			_check(held.global_basis.y.dot(Vector3.UP) > 0.98, "it stays upright as you turn")
+			_check(absf(angle_difference(mark_f, _facing_you(held))) < 0.15, "and turns with you, facing you the same way (%.2f rad off)" % absf(angle_difference(mark_f, _facing_you(held))))
 			_req("hold", "")
 			p.hands.holding = null],
 		[0.5, func() -> void:
@@ -1279,6 +1289,12 @@ func _trolley_ahead_of(c: CrewMember, loaded: bool) -> void:
 		motor.angular_velocity = Vector3.ZERO
 		motor.global_transform = Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(-6.0, 1.05, -24.5))
 	_place(c, Vector3(-6.0, 0.05, -22.7), 0.0, -0.75)
+
+
+## Which way `prop` faces, relative to the player (radians about the vertical).
+func _facing_you(prop: Node3D) -> float:
+	var x := prop.global_basis.x
+	return angle_difference(p.global_rotation.y, atan2(-x.z, x.x))
 
 
 ## Where the motor sits on the trolley's deck (trolley space).

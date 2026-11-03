@@ -86,6 +86,10 @@ var _thrown_time := 0.0
 var _last_spot := Vector3.ZERO
 var _was_in_hand := false
 var _held_basis := Basis.IDENTITY
+## Host: which way round it stands relative to you, once you've turned it upright
+## in your hands (needs working out again when false).
+var _upright_basis := Basis.IDENTITY
+var _upright_known := false
 var _last_yaw := 0.0
 
 @onready var arm_l: Node3D = $"../Head/ArmL"
@@ -175,6 +179,7 @@ func host_start(path: String, offset: Vector3, distance: float) -> void:
 	_distance = distance
 	_align = Align.FREE
 	_was_in_hand = false
+	_upright_known = false
 
 
 func host_stop() -> void:
@@ -196,6 +201,7 @@ func _exit_tree() -> void:
 
 func host_align(mode: int) -> void:
 	_align = mode
+	_upright_known = false
 
 
 ## Host: fling the held prop along the player's aim.
@@ -279,9 +285,15 @@ func _physics_process(delta: float) -> void:
 	# slim things like the jack's cylinder about their long axis, and they spin.
 	var inertia := _world_inertia(_prop)
 	var spin_damp := -_prop.angular_velocity * 3.0
-	if _align == Align.FREE and in_hand:
-		# It turns with you, the way you picked it up.
-		var want_q := (Basis(Vector3.UP, yaw) * _held_basis).get_rotation_quaternion()
+	if in_hand and _align != Align.FLAT:
+		# It turns with you: the way you picked it up, or standing upright.
+		var relative := _held_basis
+		if _align == Align.UPRIGHT:
+			if not _upright_known:
+				_upright_basis = Basis(Vector3.UP, yaw).inverse() * _standing_basis(_prop.global_basis)
+				_upright_known = true
+			relative = _upright_basis
+		var want_q := (Basis(Vector3.UP, yaw) * relative).get_rotation_quaternion()
 		var q := want_q * _prop.global_basis.orthonormalized().get_rotation_quaternion().inverse()
 		if q.w < 0.0:
 			q = -q
@@ -301,6 +313,15 @@ func _physics_process(delta: float) -> void:
 		var turn := up.cross(want) * k * k - _prop.angular_velocity * 2.0 * k
 		_prop.apply_torque((inertia * turn).limit_length(grab_force * 1.5))
 	_last_yaw = yaw
+
+
+## `b` stood up: its Y axis straight up, facing as near as it can to how it faces now.
+func _standing_basis(b: Basis) -> Basis:
+	var front := b.orthonormalized().z.slide(Vector3.UP)
+	if front.length() < 0.2:
+		front = b.orthonormalized().x.slide(Vector3.UP)
+	var z := front.normalized()
+	return Basis(Vector3.UP.cross(z), Vector3.UP, z)
 
 
 ## Host: are we carrying it by ourselves? (Dragged, or shared, it stays out there.)

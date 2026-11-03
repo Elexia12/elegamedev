@@ -3,7 +3,7 @@
 _Last updated 2026-11-03 (see `git log` on `main` for the latest change)._
 
 ## Pick up here (next session)
-Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 236, smoke 29,
+Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 239, smoke 29,
 both network tests agree).
 
 **The owner's missing steps** (play `main`):
@@ -63,6 +63,8 @@ Done 2026-11-03, the owner's design (see what you carry in your hands; size deci
   tool is put away, you can't use or change tools, the slots dim. The host refuses a tool hold too.
 - **Throw moved from LMB to RMB** (LMB does nothing while you carry).
 - **Visible arms:** Head/ArmL and ArmR, on every peer via the replicated `Hands.held_path`. They also take the trolley handle.
+- Turned upright with [R] in your hands, it stays vertical and turns with you too (the owner's call): it looks the same from
+  your view. Free already did; Flat is unchanged. Dragged or shared, it only stays vertical.
 - Looking down reaches out to `set_down_reach`, so setting something down gently still works. Salvage labels hide while
   held. Checked in screenshots: sensor, VFD module, jack. Not looked at: arms on the trolley handle, another player's arms.
 
@@ -180,7 +182,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 236 checks.
+- `tests/blackwater_test.gd`: 239 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
