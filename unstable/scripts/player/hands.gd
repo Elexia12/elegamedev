@@ -21,6 +21,10 @@ enum Align { FREE, UPRIGHT, FLAT }
 ## the body's arm.
 const PALM := 0.06
 const FOREARM := 0.27
+## Half a palm's thickness: how far the middle of the hand sits off a surface (m).
+const PALM_THICKNESS := 0.015
+## How far outside something the search for its surface starts (m).
+const REACH_IN := 0.25
 ## Fastest the hands' own movement is passed on (m/s): a respawn isn't a movement.
 const FOLLOW_LIMIT := 15.0
 const ALIGN_NAMES := ["free", "upright", "flat"]
@@ -42,7 +46,7 @@ const ALIGN_NAMES := ["free", "upright", "flat"]
 @export var hold_damping := 30.0
 ## Where a one-handed item sits, from your eyes (right, up, back: m).
 @export var one_hand_spot := Vector3(0.25, -0.25, -0.55)
-## Where a two-handed item sits, plus half its length further out so it clears
+## Where a two-handed item sits, plus however deep it is from here, so it clears
 ## your face.
 @export var two_hand_spot := Vector3(0.0, -0.5, -0.4)
 ## Looking down you reach out and lower it this far from your eyes (m): that's
@@ -101,12 +105,21 @@ var _upright_basis := Basis.IDENTITY
 var _upright_known := false
 var _last_yaw := 0.0
 
+## Where each hand lies on what's held ("at", "normal" in the item's space; empty
+## without one).
+var _grip_l := {}
+var _grip_r := {}
+var _hand_rest_l := Basis.IDENTITY
+var _hand_rest_r := Basis.IDENTITY
+
 @onready var arm_l: Node3D = $"../Head/ArmL"
 @onready var arm_r: Node3D = $"../Head/ArmR"
 
 
 func _ready() -> void:
 	crew = get_parent() as CrewMember
+	_hand_rest_l = (arm_l.get_node("Hand") as Node3D).basis
+	_hand_rest_r = (arm_r.get_node("Hand") as Node3D).basis
 
 
 ## Can this player, with whoever else has hold of it, lift `p` off the ground,
@@ -255,6 +268,7 @@ func _physics_process(delta: float) -> void:
 		if not is_instance_valid(_thrown) or _thrown.global_position.distance_to(crew.global_position + Vector3.UP * 0.9) > throw_clear:
 			_thrown_time = 0.0
 	_sync_collision_exception()
+	_find_grips()
 	if _prop == null:
 		return
 	if not is_instance_valid(_prop) or _prop.freeze:
@@ -347,7 +361,8 @@ func _hand_spot() -> Vector3:
 func hand_spot_for(p: Prop) -> Vector3:
 	var spot := one_hand_spot
 	if both_hands(p):
-		spot = two_hand_spot + Vector3.FORWARD * p.longest_side() * 0.5
+		# As far out as it's deep from here: a tall thin thing comes in close.
+		spot = two_hand_spot + Vector3.FORWARD * p.half_width_along(crew.head.global_basis.z)
 	var down := clampf((-crew.head.rotation.x - 0.5) / 0.95, 0.0, 1.0)
 	spot.z = lerpf(spot.z, minf(spot.z, -set_down_reach), down)
 	return crew.head.global_transform * spot
@@ -360,7 +375,7 @@ func _process(_delta: float) -> void:
 	if is_instance_valid(holding) and not multiplayer.is_server():
 		holding.has_local_hold = holding.carriers == 1 and can_lift_alone(holding)
 		holding.local_hold = hand_spot_for(holding)
-	var held := crew.mission.get_node_or_null(held_path) as Prop if crew.mission and held_path != "" else null
+	var held := _shown_prop()
 	var pushed := crew.pushing() if crew.mission else null
 	var both := pushed != null or (held != null and both_hands(held))
 	crew.tool_model.visible = crew.tool_out and held == null and pushed == null
@@ -374,48 +389,122 @@ func _process(_delta: float) -> void:
 	var at_r := crew.tool_model.global_position
 	var body_at_r := crew.head.global_transform * body_tool_spot
 	var at_l := Vector3.ZERO
-	var side := crew.head.global_basis.x
+	var hand_r: Variant = null
+	var hand_l: Variant = null
+	var head_basis := crew.head.global_basis
 	if pushed:
+		# Palms down on the bar.
 		var grip: Vector3 = pushed.grip_for(crew)
-		at_l = grip - side * 0.22
-		at_r = grip + side * 0.22
+		var up: Vector3 = pushed.global_basis.y
+		var top: Vector3 = grip + up * (pushed.handle_bar_radius as float)
+		var pose_l := _palm_on(top - head_basis.x * 0.22, up, -head_basis.z)
+		var pose_r := _palm_on(top + head_basis.x * 0.22, up, -head_basis.z)
+		at_l = pose_l[0]
+		hand_l = pose_l[1]
+		at_r = pose_r[0]
+		hand_r = pose_r[1]
 		body_at_r = at_r
 	elif held and both:
-		# High on its sides, a little towards you: lower down the hands would be below
-		# your view, and right on the near corners they fill the screen.
-		var head_basis := crew.head.global_basis
-		var near := held.global_position + head_basis.z * held.half_width_along(head_basis.z) * 0.25 + head_basis.y * held.half_width_along(head_basis.y) * 0.75
-		var half := held.half_width_along(side)
-		at_l = near - side * half
-		at_r = near + side * half
+		# Flat on its sides, fingers forward.
+		if not _grip_l.is_empty():
+			var pose_l := _palm_on(held.to_global(_grip_l.at), held.global_basis.orthonormalized() * _grip_l.normal, -head_basis.z)
+			at_l = pose_l[0]
+			hand_l = pose_l[1]
+		if not _grip_r.is_empty():
+			var pose_r := _palm_on(held.to_global(_grip_r.at), held.global_basis.orthonormalized() * _grip_r.normal, -head_basis.z)
+			at_r = pose_r[0]
+			hand_r = pose_r[1]
 		body_at_r = at_r
-	elif held:
-		# On the near side, where you can see the hand.
-		var head_z := crew.head.global_basis.z
-		at_r = held.global_position + head_z * held.half_width_along(head_z)
+	elif held and not _grip_r.is_empty():
+		# Flat on the side facing you, fingers up.
+		var pose_r := _palm_on(held.to_global(_grip_r.at), held.global_basis.orthonormalized() * _grip_r.normal, head_basis.y)
+		at_r = pose_r[0]
+		hand_r = pose_r[1]
 		body_at_r = at_r
 	if arm_r.visible:
-		_pose_arm(arm_r, at_r)
+		_pose_arm(arm_r, at_r, hand_r, false)
 	if arm_l.visible:
-		_pose_arm(arm_l, at_l)
+		_pose_arm(arm_l, at_l, hand_l, true)
 	# What everyone else sees: the body's own arms.
-	crew.body.reach(true, right, body_at_r)
-	crew.body.reach(false, left, at_l)
+	crew.body.reach(true, right, body_at_r, hand_r)
+	crew.body.reach(false, left, at_l, hand_l)
 	# On another player, the tool is in their body's hand.
 	if not mine and crew.tool_model.visible:
 		crew.tool_model.global_position = crew.body.palm(true)
 
 
-## Point `arm` from its shoulder at `at`, as far as the arm reaches.
-func _pose_arm(arm: Node3D, at: Vector3) -> void:
+## What these hands hold, on every peer.
+func _shown_prop() -> Prop:
+	return crew.mission.get_node_or_null(held_path) as Prop if crew.mission and held_path != "" else null
+
+
+## A hand lying flat on a surface: where its wrist goes, and how it's turned (a
+## right hand; fingers down -Y, palm facing -Z). `fingers` is roughly the way they point.
+func _palm_on(at: Vector3, normal: Vector3, fingers: Vector3) -> Array:
+	var along := fingers.slide(normal)
+	if along.length() < 0.01:
+		along = Vector3.FORWARD.slide(normal)
+	along = along.normalized()
+	var turned := Basis(-along.cross(normal), -along, normal)
+	return [at + normal * PALM_THICKNESS - along * PALM, turned]
+
+
+## Every physics step: find the real surface under each hand on what's held (the
+## collision shapes, so a hand closes on a jack's shaft, not its bounding box). Kept
+## in the item's own space, so the hands stay on it between steps.
+func _find_grips() -> void:
+	_grip_l = {}
+	_grip_r = {}
+	var held := _shown_prop()
+	if held == null or crew.mission == null:
+		return
+	var head_basis := crew.head.global_basis
+	if both_hands(held):
+		# High on the sides, a little towards you: lower down the hands would be
+		# below your view, and right on the near corners they fill the screen.
+		var height := head_basis.y * held.half_width_along(head_basis.y) * 0.6
+		var toward := head_basis.z * held.half_width_along(head_basis.z) * 0.25
+		var half := held.half_width_along(head_basis.x) + REACH_IN
+		var mid := held.global_position + height + toward
+		_grip_l = _surface(held, mid - head_basis.x * half, mid)
+		_grip_r = _surface(held, mid + head_basis.x * half, mid)
+	else:
+		var near := held.half_width_along(head_basis.z) + REACH_IN
+		_grip_r = _surface(held, held.global_position + head_basis.z * near, held.global_position)
+
+
+## The first point of `p` on the way `from` -> `to`, in `p`'s space. Something else in
+## the way, or nothing there: its bounding box stands in.
+func _surface(p: Prop, from: Vector3, to: Vector3) -> Dictionary:
+	var query := PhysicsRayQueryParameters3D.create(from, to, p.collision_layer)
+	query.exclude = [crew.get_rid()]
+	var hit := crew.get_world_3d().direct_space_state.intersect_ray(query)
+	var world_at := from + (to - from).normalized() * REACH_IN
+	var world_normal := (from - to).normalized()
+	if not hit.is_empty() and hit.collider == p:
+		world_at = hit.position
+		world_normal = hit.normal
+	return {"at": p.to_local(world_at), "normal": p.global_basis.orthonormalized().inverse() * world_normal}
+
+
+## Your own view of an arm: from its shoulder to `at`, as far as the arm reaches.
+## With a `hand` turn, `at` is the wrist and the hand lies as told. Without, the hand
+## just carries on along the arm, and `at` is its palm (around a tool).
+func _pose_arm(arm: Node3D, at: Vector3, hand: Variant, left: bool) -> void:
 	var to := crew.head.to_local(at) - arm.position
 	var length := minf(to.length(), arm_reach)
 	if length < 0.01:
 		return
 	arm.basis = Basis.looking_at(to)
-	# Palm on the spot, the forearm behind it, the sleeve for whatever's left of the arm.
-	var wrist := length - PALM
-	(arm.get_node("Hand") as Node3D).position.z = -wrist
+	var wrist := length if hand != null else length - PALM
+	var hand_node := arm.get_node("Hand") as Node3D
+	hand_node.position = Vector3(0, 0, -wrist)
+	if hand != null:
+		var turned: Basis = hand
+		# A left hand is the right one mirrored (see crew_hand.tscn).
+		hand_node.global_basis = Basis(-turned.x, turned.y, turned.z) if left else turned
+	else:
+		hand_node.basis = _hand_rest_l if left else _hand_rest_r
 	(arm.get_node("Forearm") as Node3D).position.z = -(wrist - FOREARM * 0.5)
 	var upper := maxf(wrist - FOREARM, 0.01)
 	var sleeve := arm.get_node("Sleeve") as Node3D

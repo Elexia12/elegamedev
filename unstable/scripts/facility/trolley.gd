@@ -213,6 +213,9 @@ func push_speed_factor() -> float:
 
 
 ## The point on the handle this crew member holds (two pushers share it).
+## Half the bar's thickness (m): palms rest on top of it.
+@export var handle_bar_radius := 0.03
+
 ## Where this crew member's hands go on the bar you can see (handle_for is at the
 ## height the push acts).
 func grip_for(crew: CrewMember) -> Vector3:

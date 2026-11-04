@@ -3,7 +3,7 @@
 _Last updated 2026-11-03 (see `git log` on `main` for the latest change)._
 
 ## Pick up here (next session)
-Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 272, smoke 29,
+Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 276, smoke 29,
 both network tests agree).
 
 **The owner's missing steps:** none. On 2026-11-03 they played it and said the breathing, the blur, carrying and the stamina
@@ -24,6 +24,12 @@ one (the reactor's winch and pressure tool) still show the coloured `Box`. Check
 Done 2026-11-03, the owner's ask: your first-person hand is the one others see. `scenes/player/crew_hand.tscn` is one shared scene
 used by the body and by `Head/ArmL`, `ArmR`, with the same sleeve and forearm, so change it once. Two-handed grips moved back from
 the item's near corners, where the gloves filled the screen.
+
+Done 2026-11-03, the owner's ask: palms touch what they hold. `Hands._find_grips` rays each physics step against the item's collision
+shapes and keeps the spot in the item's space; `_palm_on` lays the hand flat on it (`Hands`, and `CrewBody` through `reach`'s `hand`).
+On the sides of a two-handed item, on the side facing you of a one-handed one, palms down on the trolley bar. Fingers don't curl yet.
+Items are now held as far out as they're deep from where you stand, not by their longest side, so a tall thin one comes in within an
+arm's reach. Dragged, shared or very long items: the arm still stops at its reach, so a hand can fall short.
 
 Done 2026-11-03: a mirror (`scenes/components/mirror.tscn`, `Mirror`), to check the animations. **The instance at `Bay/Mirror` is
 temporary: delete that node when done, and keep the component**, as the owner asked. Your first-person arms and tool are hidden from
@@ -207,7 +213,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 272 checks.
+- `tests/blackwater_test.gd`: 276 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).

@@ -15,6 +15,8 @@ const HIDDEN_LAYER := 2
 ## Shoulder to elbow, and elbow to the middle of the palm (m).
 const UPPER_ARM := 0.3
 const FOREARM := 0.33
+## Elbow to the wrist, when the hand is posed separately (m).
+const FOREARM_TO_WRIST := 0.27
 
 ## How quickly the arms get to where they're going (1/s).
 @export var arm_response := 12.0
@@ -65,6 +67,9 @@ var _reach_l := false
 var _reach_r := false
 var _at_l := Vector3.ZERO
 var _at_r := Vector3.ZERO
+## How each hand lies, if it's on something (null: straight on from the arm).
+var _hand_l: Variant = null
+var _hand_r: Variant = null
 var _elbow_l := 0.15
 var _elbow_r := 0.15
 
@@ -77,6 +82,8 @@ var _elbow_r := 0.15
 @onready var ankle_r: Node3D = $Hips/HipR/Knee/Ankle
 @onready var forearm_l: Node3D = $Hips/Spine/ShoulderL/Elbow
 @onready var forearm_r: Node3D = $Hips/Spine/ShoulderR/Elbow
+@onready var wrist_l: Node3D = $Hips/Spine/ShoulderL/Elbow/Wrist
+@onready var wrist_r: Node3D = $Hips/Spine/ShoulderR/Elbow/Wrist
 
 
 func _ready() -> void:
@@ -107,14 +114,17 @@ func _setup_meshes(n: Node, vest: Material, mine: bool) -> void:
 		_setup_meshes(c, vest, mine)
 
 
-## Which arms reach for what (world), from what the crew member holds.
-func reach(right: bool, reaching: bool, at: Vector3) -> void:
+## Which arms reach for what (world), from what the crew member holds. With a `hand`
+## turn, `at` is the wrist and the hand lies as told; without, `at` is the palm.
+func reach(right: bool, reaching: bool, at: Vector3, hand: Variant = null) -> void:
 	if right:
 		_reach_r = reaching
 		_at_r = at
+		_hand_r = hand
 	else:
 		_reach_l = reaching
 		_at_l = at
+		_hand_l = hand
 
 
 ## Every physics step, on every peer. `stride` is how far one step goes at a speed
@@ -195,7 +205,7 @@ func _pose_arm(arm: Node3D, elbow: Node3D, right: bool, delta: float) -> void:
 	var bend := 0.15
 	var awake := 1.0 - _down
 	if reaching and _down < 0.01:
-		var solved := _solve_arm(arm, at, right)
+		var solved := _solve_arm(arm, at, right, FOREARM_TO_WRIST if (_hand_r if right else _hand_l) != null else FOREARM)
 		want = solved[0]
 		bend = solved[1]
 	else:
@@ -214,21 +224,27 @@ func _pose_arm(arm: Node3D, elbow: Node3D, right: bool, delta: float) -> void:
 	else:
 		_elbow_l = lerpf(_elbow_l, bend, t)
 		elbow.rotation.x = _elbow_l
+	var wrist := wrist_r if right else wrist_l
+	var hand: Variant = _hand_r if right else _hand_l
+	if reaching and hand != null and _down < 0.01:
+		wrist.global_basis = hand
+	else:
+		wrist.basis = Basis.IDENTITY
 
 
 ## Two joints reaching a point: the shoulder's turn and the elbow's bend. The elbow
 ## drops down, back and a little outward.
-func _solve_arm(arm: Node3D, at: Vector3, right: bool) -> Array:
+func _solve_arm(arm: Node3D, at: Vector3, right: bool, forearm: float) -> Array:
 	var to: Vector3 = (arm.get_parent() as Node3D).to_local(at) - arm.position
-	var dist := clampf(to.length(), absf(UPPER_ARM - FOREARM) + 0.02, UPPER_ARM + FOREARM - 0.005)
+	var dist := clampf(to.length(), absf(UPPER_ARM - forearm) + 0.02, UPPER_ARM + forearm - 0.005)
 	var dir := to.normalized()
 	var pole := Vector3(0.45 if right else -0.45, -1.0, 0.4)
 	var back := (pole - dir * pole.dot(dir)).normalized()
 	var axis_y := -dir
 	var axis_x := axis_y.cross(back).normalized()
 	var aimed := Basis(axis_x, axis_y, back).orthonormalized()
-	var at_shoulder := acos(clampf((UPPER_ARM * UPPER_ARM + dist * dist - FOREARM * FOREARM) / (2.0 * UPPER_ARM * dist), -1.0, 1.0))
-	var at_elbow := acos(clampf((UPPER_ARM * UPPER_ARM + FOREARM * FOREARM - dist * dist) / (2.0 * UPPER_ARM * FOREARM), -1.0, 1.0))
+	var at_shoulder := acos(clampf((UPPER_ARM * UPPER_ARM + dist * dist - forearm * forearm) / (2.0 * UPPER_ARM * dist), -1.0, 1.0))
+	var at_elbow := acos(clampf((UPPER_ARM * UPPER_ARM + forearm * forearm - dist * dist) / (2.0 * UPPER_ARM * forearm), -1.0, 1.0))
 	return [(aimed * Basis(Vector3.RIGHT, -at_shoulder)).get_rotation_quaternion(), PI - at_elbow]
 
 

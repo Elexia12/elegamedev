@@ -1030,6 +1030,35 @@ func _initialize() -> void:
 			var palm := p.hands.arm_r.get_node("Hand/Palm") as Node3D
 			_check(palm.global_position.distance_to(p.tool_model.global_position) < 0.03, "with its palm on the tool (%.2f m off)" % palm.global_position.distance_to(p.tool_model.global_position))],
 
+		# --- Palms on what you hold -----------------------------------------------------------
+		[0.1, func() -> void:
+			_req("hold", "")
+			p.hands.holding = null
+			_place(p, Vector3(-8.0, 0.05, -26.0), 0.0, 0.0)
+			var v := _n("Bay/SupportJack1") as Prop
+			v.wake()
+			v.linear_velocity = Vector3.ZERO
+			v.global_transform = Transform3D(Basis(), Vector3(-8.0, 1.1, -27.0))
+			_req("hold", "grab", "Bay/SupportJack1", Vector3.ZERO, 1.4)
+			p.hands.holding = v],
+		[0.8, func() -> void:
+			var v := _n("Bay/SupportJack1") as Prop
+			_check_palm(p.hands.arm_r.get_node("Hand/Palm"), v, "your right palm is on the surface of what you carry")
+			_check_palm(p.hands.arm_l.get_node("Hand/Palm"), v, "and your left")
+			_check_palm(p.body.find_child("HandR", true, false).get_node("Palm"), v, "and so is your body's, as others see it")
+			_req("hold", "")
+			p.hands.holding = null
+			_trolley_ahead_of(p, false)],
+		[0.5, func() -> void:
+			_req("use", "PumpHall/Trolley")],
+		[0.3, func() -> void:
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			var bar := trolley.handle_bar.global_position
+			var palm := p.hands.arm_r.get_node("Hand/Palm") as Node3D
+			var off := trolley.to_local(palm.global_position) - trolley.to_local(bar)
+			_check(p.pushing() != null and absf(off.x) < 0.04 and off.y > 0.0 and off.y < 0.09, "pushing the trolley, your palms rest on the bar (%.2f above it, %.2f off)" % [off.y, absf(off.x)])
+			_req("use", "PumpHall/Trolley")],
+
 		# --- The tool in your hand looks like it --------------------------------------------
 		[0.1, func() -> void:
 			_req("hold", "")
@@ -1418,6 +1447,15 @@ func _trolley_ahead_of(c: CrewMember, loaded: bool) -> void:
 		motor.angular_velocity = Vector3.ZERO
 		motor.global_transform = Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(-6.0, 1.05, -24.5))
 	_place(c, Vector3(-6.0, 0.05, -22.7), 0.0, -0.75)
+
+
+## Is this palm touching `what`? A short look out of the palm's inside face.
+func _check_palm(palm: Node3D, what: Prop, text: String) -> void:
+	var inward := -palm.global_basis.z.normalized()
+	var query := PhysicsRayQueryParameters3D.create(palm.global_position - inward * 0.05, palm.global_position + inward * 0.1, what.collision_layer)
+	var hit := palm.get_world_3d().direct_space_state.intersect_ray(query)
+	var gap: float = palm.global_position.distance_to(hit.position) if not hit.is_empty() else INF
+	_check(not hit.is_empty() and hit.collider == what and gap < 0.04, "%s (%.3f m away)" % [text, gap])
 
 
 ## Which way `prop` faces, relative to the player (radians about the vertical).
