@@ -1,21 +1,61 @@
 # UNSTABLE — progress
 
-_Last updated 2026-11-03 (see `git log` on `main` for the latest change)._
+_Last updated 2026-11-03, at the end of a long session. `git log` on `main` has the detail. This file is written for a fresh
+session with no memory of the conversation: read this section, then `ARCHITECTURE.md` before changing code._
 
-## Pick up here (next session)
-Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 294, smoke 29,
-both network tests agree).
+## Start here
 
-**The owner's missing steps:** none. On 2026-11-03 they played it and said the breathing, the blur, carrying and the stamina
-numbers feel right. The off-map fix was confirmed too. Tuning if that changes: `Hands`' "In your hands" group and
-`one_hand_size`; the `Costs` group on `Vitals`; `Faint From` on the HUD and `max_blur` in `shaders/faint_blur.gdshader`.
+**State:** nothing is half-built. Everything is committed on `main`, and the working tree is clean apart from `../.claude/` and
+`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 294 checks, smoke 29, both network
+tests agree. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
 
-**Then (Claude), unless the owner says otherwise:**
-1. Network readiness: a lag/packet-loss test, and a player disconnecting mid-run ("Next steps" 3).
-2. Dragging a passed-out teammate out of the water was offered and not built.
-3. If a "launched at" or "fell off the map" warning shows up with no crew member in what it was touching, there's a second cause to find.
-4. Close the test gaps from the straps work: a client sees the straps go on, and a hoist lifts a strapped trolley.
-5. Carry on with "Next steps" below (sound in play, network readiness, the drain pump).
+**What this session built, all played and approved by the owner unless noted:** stamina as the health bar, passing out and reviving,
+lifting together, carried items in visible hands, tools you take out, the crew model and its procedural animation (from the
+owner's girlfriend's design), a mirror, a limp ragdoll, real hands with curling fingers, breathing sounds, a fainting blur, a fix for
+heavy loads being launched off crew members, and a repeatable Blackwater test. Details are in the log below.
+
+**What the owner has said is good:** hands ("they're good!"), stamina numbers, carrying, breathing sounds and volumes, the blur, the
+trolley's feel, debris rules, the hoist unhook. All played solo: **nobody has played any of this with a real second person.**
+
+### Waiting on the owner (ask, don't assume)
+1. **What's next?** Claude's recommendation was network readiness (below). The owner hadn't picked when the session ended.
+2. **Her questions, on the sketch page:** the owner's girlfriend designed the players, and she asks: do crews already have their
+   tools, do they buy them, or do they have a base, and which tools would they be? The game hands tools out per mission
+   (`Crew.loadout`), with no buying or base. Her answer could shape a lot.
+3. **Her view of the model:** the proportions, colours and skin tone (a placeholder) are Claude's guesses. The breathing valve and
+   chin strap from her sketches were removed at the owner's request: only the goggles stay on the face.
+4. **A two-player look:** run two copies (Debug > Customize Run Instances, or Play twice; Host in one, Join in the other) to judge
+   what solo can't show: the ragdoll falling (your own screen goes dark), wading, other players' tools and arms.
+5. **Things offered, not asked for yet:** a copy of your own tool in the mirror (it's hidden there, see the mirror's entry); working
+   motions for the tools (the wrench turning, the ratchet pumping); dragging a passed-out teammate out of the water; limp from big
+   hits (ragdoll option B).
+
+### Next, in the order Claude would do them (the owner decides)
+1. **Network readiness:** a lag and packet-loss test, and a player disconnecting mid-run. Biggest remaining risk before anyone plays
+   online. Check especially: a disconnect while carrying or pushing (`Hands._exit_tree` handles the carrier count; `Trolley.pushers`
+   drops missing crew), and whether `net_state` (one reliable snapshot) holds up under loss.
+2. **"Careful hoisting costs nothing more"** (fails on seed 5, 38% lost; the owner hasn't seen this). Players may lose value for doing
+   everything right. Look when tuning the hoist.
+3. **Test gaps:** a client seeing straps go on, and a hoist lifting a strapped trolley; a wall holding back a client's carried item;
+   a prop landing on a limp body; the pause menu's controls label (no test opens it, and nobody has looked at it).
+4. Then "Next steps" further down: sound in play, the playtest, the drain pump, art, and making new levels easier.
+
+### Known problems, not fixed
+- **First-person wrench grip:** the back of the hand shows nearly edge-on, so you see the cuff and thumb, not a clear fist. Three
+  attempts, then stopped: stills can't judge it, and the owner then said the hands are good. From outside it looks right. Tuning:
+  `Hands.TOOL_FINGERS`, `TOOL_HAND_BACK`, and `Head/ToolModel`, `Head/ArmR` in the player scene.
+- **The straps hide your hand** in first person: the roll is in the way.
+- **Getting up after passing out** swings up fairly stiffly, without really getting its feet under it.
+- **Feet aren't locked to the ground** while walking, so they may slide. The animation hasn't been judged in motion with a second player.
+- **A load launched off a crew member** can still set off a second launch when it's put back (caught the same way, see the log).
+- **Other seeds:** the default seed is clean, but seeds 2, 5 and 8 each fail a check that depends on chance (see "Blockers / risks").
+
+### Temporary things to remove
+- **`Bay/Mirror` in `blackwater_station.tscn`** is only there to check animations: delete that node when the owner's done, and keep
+  the component (`scenes/components/mirror.tscn`), as they asked. The "A mirror at the entrance" checks in `tests/blackwater_test.gd`
+  use it and go with it.
+
+## Log, newest first
 
 Done 2026-11-03, the owner's ask: the wrench and straps look like what they are. `Head/ToolModel` holds a `WrenchModel` and a
 `StrapsModel` made of primitive meshes (edit them in `scenes/player/player.tscn`); `CrewTool.model` picks one, and tools without
@@ -52,9 +92,8 @@ colour. Fixed on the way: **nobody could see anyone else's body**, because all b
 your own does. Other players' arms are the body's own. Skin tone is a placeholder.
 **Animated** (`CrewBody.animate`, procedural, from the replicated position and state, so nothing extra is sent): legs and arms swing
 to the real speed at the Footsteps' pace, walking or running, with lean and hip bob; legs tuck in the air; arms out and slow legs
-wading, a slow kick treading water; arms reach for what's held with elbows bending; folds down when passing out, and gets back up.
-Tuning: the exports on the `Body` node. Not seen with a real second player, and the owner can only see it with one.
-Her questions on the sketch page, not answered yet: do crews already have their tools, buy them, or have a base, and which tools?
+wading, a slow kick treading water; arms reach for what's held with elbows bending. Passing out is the ragdoll now (above).
+Tuning: the exports on the `Body` node. Not seen with a real second player; solo, only the mirror shows it.
 
 Done 2026-11-03, the owner's ask: tools only show when taken out. You start with empty hands (`CrewMember.tool_out`, replicated).
 A tool's number takes it out and again puts it away; the scroll wheel takes one out and cycles. With no tool out there's no tool
@@ -107,7 +146,7 @@ Done 2026-11-03, the owner's design (see what you carry in your hands; size deci
 - Turned upright with [R] in your hands, it stays vertical and turns with you too (the owner's call): it looks the same from
   your view. Free already did; Flat is unchanged. Dragged or shared, it only stays vertical.
 - Looking down reaches out to `set_down_reach`, so setting something down gently still works. Salvage labels hide while
-  held. Checked in screenshots: sensor, VFD module, jack. Not looked at: arms on the trolley handle, another player's arms.
+  held. Checked in screenshots: sensor, VFD module, jack, trolley handle, and a test teammate's arms.
 
 Done 2026-11-03, the owner's design (one stamina bar, no HP; lifting together; "press R to revive" solo):
 - **Stamina** (`Vitals`) replaces breath. It pays for sprinting (11 s of it), jumps, swimming, working a tool, and real
@@ -115,8 +154,8 @@ Done 2026-11-03, the owner's design (one stamina bar, no HP; lifting together; "
   40% of your strength are free. A hit costs 0.1 per kg·m/s. Underwater it drains 10/s and doesn't come back (10 s of air
   when fresh, less when tired). Measured: a pair pushing the motor up the tunnel ramp use about 60 of 100 each.
 - **At zero you pass out, whatever took it there** (the owner's call, 2026-11-03: stamina is the health bar, as in
-  LOCKDOWN Protocol; an "arms give out first" stage was tried and removed). Sprinting flat out empties it in 11 s, so
-  watch that in play. The old "flattened by a huge hit" stays.
+  LOCKDOWN Protocol; an "arms give out first" stage was tried and removed). Sprinting flat out empties it in 11 s, dragging in 9 s,
+  pushing at full force in 16 s, carrying the VFD alone in 21 s. The owner says the numbers feel right. "Flattened by a huge hit" stays.
 - **Passed out:** you stay where you fell. Teammates aim at you and press [E]. Alone in the mission, [R]. By yourself you
   come round after 30 s, except underwater, where you respawn at the start after 30 s (Claude's suggestion; the owner: "leave
   it like that for now"). This replaces the old 5 s respawn.
@@ -124,8 +163,7 @@ Done 2026-11-03, the owner's design (one stamina bar, no HP; lifting together; "
   60 kg of rubble; four manage 232 kg, so a 180 kg beam but never the 450 kg motor. If a teammate lets go and you can't
   hold it alone, it comes down. Only a load you can lift alone can be thrown.
 - **HUD:** a small stamina bar only when not full (red under 25%), the view closes in when nearly out, the screen goes
-  dark when you pass out. The breath bar is gone, and the controls line moved to the pause menu. Not run by any test:
-  the pause menu's new label.
+  dark when you pass out. The breath bar is gone, and the controls line moved to the pause menu.
 - Tests keep the player topped up (`fresh`) outside the ramp and stamina sections, so older checks aren't about being tired.
 
 Done 2026-11-03, from the owner's bug report (after a corridor collapse with the motor strapped on, it turned up across
@@ -134,10 +172,8 @@ the corridor or in the corner of the flooding room): **falling off the map no lo
 together through the walls: forcing it, the motor dragged the trolley ~20 m to the pit's east end, and the trolley flew
 through the corridor walls. Now the reset undoes the straps first, so each goes back to its own start or stays put.
 Landing back there no longer counts as an impact.
-**Still open:** how they fell off the map in the owner's run. About 45 headless collapses never went through a floor (on
-and off the trolley, strapped, offset, jacked, pushed, flooded, tremors), so the fling was only reproduced by forcing the
-reset, and that it caused the owner's case is the best fit, not proven. The floors are CSG, so a squeezed pile getting
-pushed through one is a guess. The reset now prints a `push_warning` with the name and position.
+Why they fell off the map at all was found later: the launch bug, above. The owner confirmed this fix in play ("worked as expected"). The
+reset prints a `push_warning` with the name and position.
 
 The owner's verdicts, 2026-11-03: the hoist unhook, the trolley's feel (sliding cargo, losing the handle, righting it,
 the runaway pull) and the debris rules all "feel ok". Hooking strapped cargo lifting the whole trolley is right ("as it'd
@@ -158,7 +194,7 @@ Done 2026-10-29, ratchet straps (the owner's design: a tool, 1 s, the hoist can 
   Checked in a screenshot: they hug the round motor from deck edge to deck edge.
 - Fixed on the way: clients couldn't see the trolley's load (their props are frozen copies), so remote pushers always
   walked at the empty-trolley speed. The load mass is replicated now.
-- Not covered by a test: a client seeing straps go on (the net test runs the replication with nothing strapped), and a
+- Not covered by a test (still): a client seeing straps go on (the net test runs the replication with nothing strapped), and a
   hoist actually lifting a strapped trolley.
 
 Done 2026-10-29, cargo slides again, balanced (owner's ask): `Trolley._grip_needed` works out the grip each load needs,
@@ -175,8 +211,8 @@ ramp while pushing didn't make you let go):
 - **On its side** the trolley drops all its cargo, can't be pushed, and can be grabbed like a heavy prop: [E], then [R]
   upright, and one person stands the empty trolley back on its wheels (the aim prompt says "then [R] to stand it up").
 - Test: "The trolley over a ledge" in `tests/blackwater_test.gd` pushes it through the pit railing gap.
-- For the owner to judge: should righting it take two people? Is 0.7 m / 45° right? A loaded trolley that tips loses
-  its cargo; the motor then has to be hoisted back on.
+- The owner played this and said it feels ok, so one person righting it, 0.7 m and 45° stand. A loaded trolley that tips loses its
+  cargo; the motor then has to be hoisted back on.
 - **A runaway trolley pulls you** (the owner asked: pull before the link breaks, based on the trolley and its load).
   The host's hold force on the trolley, reversed, is replicated per pusher (`Trolley.pulls`). Your feet brace up to
   `CrewMember.foot_grip` (600 N, none in the air), and the rest drags you toward it (`body_mass` 80 kg). Only pulls
@@ -239,7 +275,7 @@ Tests, all passing on `main`:
   layout (idea for later: a station map you can buy before a run).
 - The trolley's feel is final:
   - held rigidly like a shopping cart, steered with the mouse or A/D (A/D turns, it doesn't side-step)
-  - cargo sticks to the deck
+  - cargo sticks to the deck, until something breaks it loose; straps hold it for good
   - `push_torque` 1400 (`deck_friction` was 0.85 here; on 2026-10-29 it became 0.36 static / 0.25 sliding)
   - additions the owner asked for (2026-10-29): you lose the handle over a ledge or when it tips, you can right it
     by hand, and a runaway pulls you after it
@@ -248,6 +284,16 @@ Tests, all passing on `main`:
 - Blackwater is meant for a group: hard solo (hooking needs someone at the hook, the tunnel ramp needs two pushers) is
   accepted.
 - The corridor's warnings and `overload_rate` 18 (~3.5 s to back off with a loaded trolley): the owner said "better".
+- Stamina is the health bar: no HP, and at zero you pass out, whatever took it there (as in LOCKDOWN Protocol).
+- Carrying anything blocks tools, even a one-handed item. Size only decides one hand or two. Throw is RMB; LMB is the tool.
+- You start empty-handed: a tool's number takes it out and puts it away.
+- Upright with [R] in your hands turns with you. Hooking strapped cargo lifts the whole trolley ("as it'd be in real life").
+- Underwater and passed out: you respawn at the start after 30 s unless someone reaches you ("leave it like that for now"). Solo: [R].
+- Only the goggles on the face. The body's design is the owner's girlfriend's: her sketches are the reference
+  (`C:\Users\XPC\Downloads\WhatsApp Image 2026-11-03 at 3.33.14 PM.jpeg`).
+- Ragdoll is option A: limp only when passed out, cosmetic and local to each peer. Not a physics-driven body (it would risk the
+  approved movement, and it's a different game feel).
+- Blackwater's layout is for testing: don't chase edge cases specific to it. Bugs in the reusable systems still matter.
 - Sound: real recordings, not synthesised (the owner found the synth "lo-fi").
 - Sound picks made by ear on the listening page (`tools/audition_sfx.py`, picks in
   `UNSTABLE_sound_packs/_audition/picks.json`). Kept as they were: concrete impacts, brake clunk, tremor, truck engine
@@ -257,14 +303,15 @@ Tests, all passing on `main`:
 - No hard blockers.
 - Never tested on two real machines or with 3–4 players (localhost only). Remote-player smoothing is untested.
 - A careful hoist can still knock the motor's condition in some seeds (41% vs 44% lost on 2026-10-29). Look at it when tuning the hoist.
-- **Blackwater's test runs one fixed seed, with no random tremors** (fixed 2026-11-04). The flaky "sudden jolt" check: the tremor that
+- **Blackwater's test runs one fixed seed, with no random tremors** (fixed 2026-11-03). The flaky "sudden jolt" check: the tremor that
   starts each phase ignored `_quiet()` and fired at clock 135 s, kicking the motor in a random direction toward the handle, which stops
   its slide at about -0.15 m. `_quiet()` now stops phase tremors too, and the motor is re-seated before the jolt. A failure on the
   default seed now means something changed, so don't rerun it away.
   Other seeds find rare physics such as the launch bug: `-- --seed=N`, worth a few after physics changes. Of seeds 1-10, seven pass. Still
   depending on chance there: seed 2 "it cracks" (warning cracks are chance within the window), seed 5 "careful hoisting" (38% lost), seed 8
   "standing on a slab when it goes" (the motor can land on you, fair in play; the next check, the corridor hoist's prompt, fails with it).
-- Sounds were chosen by ear on the listening page, not yet in play. Volume cuts were judged there, not in the game's mix.
+- Most sounds were chosen by ear on the listening page and not yet judged in the game's mix. The breathing sounds were judged in play.
+- The crew's body, ragdoll and arms have only been seen with simulated teammates. Each peer's ragdoll lands differently by design.
 
 ## Next steps (owner's call on order)
 1. **Debris and trolley feel: the owner says they feel ok (2026-11-03).** If that changes, the tuning is
@@ -281,7 +328,7 @@ Tests, all passing on `main`:
    - new `.wav` files need `compress/mode=0` (and `edit/loop_mode=2` for `*_loop`) in their `.import`;
    - volume/pitch per node: `full_db`, `pitch_low`/`pitch_high` (LoopSound), `pitch_scale` (one-shots).
    Not covered yet: the swing door, the reactor's pressure network.
-3. Network readiness: a lag/packet-loss test, and a player disconnecting mid-run.
+3. **Network readiness** (recommended next, see "Start here"): a lag/packet-loss test, and a player disconnecting mid-run.
 4. Playtest Blackwater (ideally online) and tune from feel:
    - the new layout: hoisting from the booth, the tunnel route's difficulty (debris, ramp, flooding)
    - hoist braking and swing
@@ -298,6 +345,7 @@ Tests, all passing on `main`:
    - the off-map limit (y < -20 in `Prop` and `CrewMember`) becomes an editable value.
 
 ## Sources
+- Player design: the owner's girlfriend's notebook sketches (path under "Recently settled").
 - GDD v0.1: `C:\Users\XPC\Downloads\UNSTABLE_Game_Design_Document.pdf`.
 - Codecks backlog pack: `C:\Users\XPC\Downloads\UNSTABLE_Codecks_Import_Pack\`.
 - Blackwater Station spec: the owner's ChatGPT conversation

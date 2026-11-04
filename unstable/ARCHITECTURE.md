@@ -17,7 +17,7 @@ How the code is organised, and the decisions behind it that should hold. Level l
   hint, how the run ends, and the results data. The HUD (`scripts/ui/hud.gd`) and the results screen only display
   what the Contract returns. New levels add a Contract; they don't touch Mission.
 - Some systems are optional (`%PressureNetwork`, `%Toolkit`, `%ExtractionZone`: reactor only). Code guards for null.
-  `Crew.loadout` picks which of the player's tools a level hands out (Blackwater: Wrench only).
+  `Crew.loadout` picks which of the player's tools a level hands out (Blackwater: Wrench and Straps).
 - **Decision:** systems are editor-visible nodes, with tuning in `@export`s and reactions as signal connections in the
   `.tscn`. The owner reads the game through the scene tree.
 
@@ -54,6 +54,12 @@ How the code is organised, and the decisions behind it that should hold. Level l
   more, the host ends their grab and tool hold, releases any machine they operate and takes them off the trolley handle
   (`Trolley.release_pusher`), through the usual "release" / "hold_ended" events and the replicated `pushers`.
 - A `DepositZone` secures salvage exactly once (`lock_secured`: frozen, moved onto the truck, value locked).
+- **Falling off the map** (`Prop._fell_off_map`, y < -20): lets go of any trolley first, or the strap joint snaps the two together
+  through the walls, then returns it to its start at rest. A `push_warning` names what fell and where.
+- **Launches** (`Prop._undo_launch`, above `max_speed`, 30 m/s): crew can't be pushed, so a load forced into a crew member is shot out
+  at up to Jolt's 500 m/s. It's put back at its last sane position and lets that crew member through until they're clear
+  (`_forget_cleared_crew`), and a launch doesn't count as a hit (`_on_body_entered`). A "launched at" warning lists what it touched.
+  Test teleports trigger it on purpose: the motor and trolley at z = -16.8 and the rubble are expected in the log.
 
 ## Physics rules learned the hard way
 - **Size a force's gain by the body it's applied to.** Cargo is a separate rigid body, so a force on the 70 kg trolley
@@ -70,6 +76,7 @@ How the code is organised, and the decisions behind it that should hold. Level l
   caught the side of the next floor piece (corridor slabs) and stopped dead, flinging the motor off.
 - Pieces that fall into a gap must be able to: a collapsing `DamagedCorridor` shortens its slabs by `crumble` (shape and
   mesh), or they wedge between each other and the floor edges like an arch.
+- **Don't push rigid bodies into crew or teleport one body of a jointed pair:** both make Jolt throw things (see Launches).
 - Jolt areas don't detect **static**-frozen bodies: anything an Area must still see while frozen uses
   `FREEZE_MODE_KINEMATIC` (`support_jack.gd`).
 
@@ -137,6 +144,10 @@ How the code is organised, and the decisions behind it that should hold. Level l
   water depth at the feet (dry / wet / wading). It rolls its own random pitch: cosmetic randomness must not draw from
   the global sequence, or it shifts tremors and impacts (and the tests' outcomes).
 - The Master bus has a light reverb (`default_bus_layout.tres`): concrete rooms.
+- **A 3D sound at zero distance from the listener goes to its maximum whatever its volume** (measured: -9 and -40 dB came out the
+  same). Anything played at the camera must be a plain sound for its owner: `CrewMember._ready` disables attenuation on your own
+  breathing; other players' stays 3D.
+- Breathing (`Vitals.heavy`, `catching_breath`, replicated in steps): one sound at a time, from replicated state like the rest.
 - Sound files are slots with stable names (`audio/sfx/<slot>.wav`, or `<slot>.tres` = an `AudioStreamRandomizer` of
   variations). Scenes reference slots, so swapping or rebuilding a sound never touches a scene. All import uncompressed.
 
@@ -147,16 +158,49 @@ How the code is organised, and the decisions behind it that should hold. Level l
   rising, the wheel turning, the corridor's warnings) or the aim prompt. No gauges, no stress or kN readouts. The
   briefing hides once you enter the station (`SalvageContract.briefing()`). Teammates' name tags and the `−120 cr`
   damage pop stay. The Reactor (older prototype) still has its labels (`ProximityLabel`, valve `show_label`).
-- Each level's HUD controls line comes from `Contract.controls_hint()`.
+- The pause menu's controls line comes from `Contract.controls_hint()`.
+- The HUD's `FaintBlur` (`shaders/faint_blur.gdshader`, reads the screen's mipmaps) sits below the rest of the HUD, so text stays sharp.
 
 ## Stamina and passing out
 `Vitals` runs on the owning peer, like movement. It reads effort from replicated state, so a client sees the same costs:
 `Prop.carriers` (the host counts it in `Hands._hold_prop`) and `Trolley.pulls`. Hits reach it through `_receive_knock`. A
-revive is a host-to-owner private event (`IncidentLog.revive`, kind "revive"), checked for reach in `Mission.request`.
+revive is a host-to-owner private event (`IncidentLog.revive`, kind "revive"), checked for reach in `Mission.request`. At zero
+stamina you pass out, whatever took it there. `knocked` is replicated by the player's `Sync`.
 
 ## Hands and holds
 A player has one hold on the host at a time (`set_hold`): carrying, or a tool. A tool won't start while you carry anything.
+`CrewMember.tool_out` (replicated) says whether a tool is out at all: you start empty-handed.
 `Hands.both_hands` only decides where the item sits and which arms show. A carried item stays a real physics body on a spring
 to `Hands._hand_spot`: never parent it to the player, or it stops colliding with the world. On a client only, the owner draws
-their own carried item at their hands (`Prop.local_hold`) instead of waiting for the host's position. Arms are visual only, posed
-in `Hands._process` from the replicated `held_path`.
+their own carried item at their hands (`Prop.local_hold`) instead of waiting for the host's position, which trailed by 0.6 m.
+Lifting strength adds up across `Prop.carriers`.
+
+## The crew's body and hands
+Two views of one crew member, both visual only, posed in `Hands._process` from replicated state (`held_path`, `tool_out`, `pushers`):
+- **Your own view:** `Head/ArmL`, `ArmR`, `Head/ToolModel`, on `CrewMember.FIRST_PERSON_LAYER` (value 4). Only for their owner; the
+  arm is stretched to fit (`arm_reach`), since it starts off screen. The tool sits further out than a real arm reaches.
+- **What others see:** `Body` (`scenes/player/crew_body.tscn`, `CrewBody`), primitive meshes on a Node3D pivot at every joint. Your own
+  is on `CrewBody.HIDDEN_LAYER` (2), which player cameras hide; a `Mirror` camera shows it and hides layer 3. Keep it this way round:
+  all bodies once sat on layer 2, so nobody could see anybody. Another player's tool is moved into their body's hand.
+- **One hand scene** (`scenes/player/crew_hand.tscn`, `CrewHand`) serves both, so they can't drift apart. Origin at the wrist, fingers
+  down -Y, palm facing -Z, thumb on +X: a right hand. A left hand is the same scene with X scale -1. `curl` closes it.
+- **Grips:** `Hands._find_grips` rays each physics step against the item's collision shapes and keeps the spot in the item's space, so
+  hands stay on it between steps. `_palm_on` lays a hand flat on a surface; `_curl_around` feels at the fingertips for how far to close.
+  Rays need physics state, so they run in `_physics_process`, and `_process` only reads the result.
+- **Animation is procedural** (`CrewBody.animate`, called from `CrewMember._update_visuals`): from how far the body really moved, so a
+  remote player, who's only a replicated position, animates the same with nothing extra sent. `_solve_arm` is two-bone reaching.
+- **Ragdoll** (`scenes/player/crew_ragdoll.tscn`, `CrewRagdoll`): when passed out, 11 light parts (under 8 kg) joined at the body's joints,
+  and the pivots follow them. Cosmetic and local to each peer, on collision layer 6 (value 32), which nothing else reads, so it's no
+  corridor load or cargo. It collides with world and props, but it's too light to shove a prop or start a launch. Hinges turn about
+  their Z, set to the limb's X; a hinge's angle is minus the joint's `rotation.x`, so knee limits are positive and elbow limits negative.
+  Getting up (`_end_ragdoll`, `_blend_rise`): the walking pose only turns joints, so anything it doesn't set must be restored
+  explicitly: pivots go back to `_pivot_homes`, and the head is posed from scratch. Forgetting this left the head down.
+
+## Mirror
+`scenes/components/mirror.tscn`, `Mirror`: a reusable real mirror. A camera in a `SubViewport`, reflected behind the glass, using an
+off-axis frustum through the glass's edges, starting at the glass. The picture is flipped on the quad's UVs. It renders only while
+someone is within `active_distance` in front of it, since it draws the scene twice.
+
+## Collision layers (values)
+1 world, 2 crew, 4 props, 8 interact points, 16 the reactor's gate, 32 ragdoll parts (set in `CrewRagdoll`; the scene's parts say 0). Render layers: 2 your own body (hidden from player
+cameras), 4 your own first-person arms and tool (hidden from mirrors).

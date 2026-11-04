@@ -66,7 +66,8 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
 | Input | Action |
 |---|---|
 | WASD / Shift / Space | Move / sprint / jump (hold Space to swim up) |
-| E | Grab / let go (light things are carried, heavy things dragged). Use things: the hoist controls, the hook, a support jack, a door, the truck |
+| E | Grab / let go (light things are carried, heavy things dragged). Use things: the hoist controls, the hook, a support jack, a door, the truck. On a teammate who passed out: revive them |
+| R when you've passed out | Get up, when you're alone in the mission |
 | RMB while holding | Throw it |
 | A tool's number | Take it out; again to put it away. You start with empty hands, and tools need to be out to use them |
 | R while holding | Turn it: free → upright → flat (stand a support jack up) |
@@ -201,7 +202,7 @@ BlackwaterStation (Mission)
 ├─ Pit                    InletValve, InletGush, Transmitter1-4 + their Mountings
 ├─ Tunnel                 Debris1-3 (60 kg crates in the passage: drag them aside)
 ├─ Bay                    DepositZone (truck_bed = Truck/TruckBed), Truck (TruckDeparture: Ignition, yard = the bay,
-│                         departed → Mission), SupportJack1-2
+│                         departed → Mission), SupportJack1-2, Mirror (temporary, to check animations)
 └─ Rubble
 ```
 Tune it in the Inspector:
@@ -212,6 +213,26 @@ Tune it in the Inspector:
 - Water main: `inlet_flow`; the zone's `inflow`.
 - Mountings: `bolt_time` (per bolt), `bolt_aim_radius`, `slip_loss`. Each `Bolt`: `backout`, `turns`.
 - Text: `label_range` on props (salvage only); `show_label` on valves (off here).
+
+**`scenes/player/player.tscn`** (one crew member)
+```
+Player (CrewMember)
+├─ Body (CrewBody)        what others see: crew_body.tscn, a pivot at every joint, Ragdoll (crew_ragdoll.tscn), HandL/HandR (crew_hand.tscn)
+├─ Head
+│  ├─ Camera3D            InteractRay, GrabRay
+│  ├─ ToolModel           Box (a tool with no model), WrenchModel, StrapsModel
+│  ├─ ArmL, ArmR          what you see of your own arms: Sleeve, Forearm, Hand (crew_hand.tscn)
+│  └─ HeavyBreathSound, CatchBreathSound
+├─ Tools                  Winch, Pressure, Wrench, Straps (the level's loadout picks them)
+├─ Hands                  grab, carry, throw, turn; poses the arms
+├─ Vitals                 stamina (the Costs group), passing out, breathing
+├─ Footsteps (FloorRay), NameLabel, Sync
+```
+Tune it in the Inspector:
+- Stamina: the `Costs` and `Passed Out` groups on `Vitals`.
+- Carrying: `one_hand_size` and the "In your hands" group on `Hands`.
+- Animation: `Body`'s `Walking` and `Passing Out` groups. Fingers: `crew_hand.tscn`. Ragdoll: each part's mass and each joint's limits.
+- Blur: `Faint From` on the HUD, `max_blur` in `shaders/faint_blur.gdshader`.
 
 ---
 
@@ -278,6 +299,12 @@ follows the spec's acceptance tests:
 - the second chance: the corridor hoist lifts the motor out of the collapsed corridor onto the trolley
 - the service tunnel: one pusher can't get the loaded trolley up its ramp, two can
 - station failure with a rescue fee
+- stamina, passing out and reviving; lifting together; carrying in your hands and what that blocks; tools taken out and put away
+- the crew's body: seeing it, walking, the elbow, hands the right way round, fingers closing, palms on surfaces; the ragdoll and getting up
+- breathing, the blur, the mirror, a launched load put back
+
+It runs one fixed random seed with no random tremors, so a failure means something changed. Add `-- --seed=N` to try others, which is
+worth doing after physics changes (rare physics shows up there, and a few checks depend on chance).
 
 `smoke_test.gd` covers the Flooded Reactor.
 
@@ -285,8 +312,8 @@ follows the spec's acceptance tests:
 godot --headless --path . -s res://tests/blackwater_net_test.gd -- --role=host   # then, in a second terminal:
 godot --headless --path . -s res://tests/blackwater_net_test.gd -- --role=client
 ```
-These check over real ENet sockets that a remote player can unbolt salvage, take the hoist pendant and drive it, and that
-both machines see the same hoist position and the same salvage condition. `net_test.gd` does the same for the reactor.
+These check over real ENet sockets that a remote player can unbolt salvage, take the hoist pendant and drive it, carry something, lift
+rubble with the host and be revived by them, and that both machines see the same hoist position and salvage condition. `net_test.gd` does the same for the reactor.
 
 ## Status and next steps
 
