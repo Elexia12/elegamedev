@@ -7,8 +7,9 @@ extends Node3D
 ## It animates itself from what the crew member is doing: the same replicated
 ## position and state on every peer, so nothing extra goes over the network.
 ## Legs and arms swing to how fast it's actually moving, a step per Footsteps
-## stride; it tucks its legs in the air, holds its arms out in deep water, folds
-## down when it passes out. Arms reach for what it holds, elbows bending.
+## stride; it tucks its legs in the air, holds its arms out in deep water, goes
+## limp when it passes out (CrewRagdoll) and blends back up. Arms reach for what it
+## holds, elbows bending.
 
 ## On this layer, the player cameras don't draw it.
 const HIDDEN_LAYER := 2
@@ -39,10 +40,11 @@ const FOREARM_TO_WRIST := 0.27
 ## How far the legs kick treading water (radians).
 @export var tread_swing := 0.3
 @export_group("Passing out")
-## Seconds to fold down to the floor.
-@export var fall_time := 0.55
-## Seconds to get back up.
+## Seconds to get back up from wherever the limp body lay.
 @export var rise_time := 0.8
+## Further than this from its feet when it gets up (m), it just stands there: it
+## was respawned, not helped up.
+@export var respawn_distance := 3.0
 
 @export var hips: Node3D
 @export var head: Node3D
@@ -61,7 +63,11 @@ var _side := 0.0
 var _air := 0.0
 var _wade := 0.0
 var _tread := 0.0
-var _down := 0.0
+## Getting up: each pivot's pose when the limp body ended, blending out to the
+## walking pose as this falls from 1 to 0.
+var _rise := 0.0
+var _rise_from := {}
+var _pivots: Array[Node3D] = []
 ## What each arm is reaching for, this frame.
 var _reach_l := false
 var _reach_r := false
@@ -86,12 +92,15 @@ var _elbow_r := 0.15
 @onready var wrist_r: Node3D = $Hips/Spine/ShoulderR/Elbow/Wrist
 @onready var hand_l: CrewHand = $Hips/Spine/ShoulderL/Elbow/Wrist/HandL
 @onready var hand_r: CrewHand = $Hips/Spine/ShoulderR/Elbow/Wrist/HandR
+@onready var ragdoll: CrewRagdoll = $Ragdoll
 
 
 func _ready() -> void:
 	_rest_l = arm_l.quaternion
 	_rest_r = arm_r.quaternion
 	_hips_y = hips.position.y
+	_pivots = [hips, spine, head, arm_l, forearm_l, arm_r, forearm_r, hip_l, knee_l, hip_r, knee_r]
+	ragdoll.bind(self)
 
 
 ## Where the middle of a hand is (world), for putting something in it.
@@ -155,12 +164,17 @@ func animate(delta: float, on_ground: bool, depth: float, knocked: bool, stride_
 	_phase = wrapf(_phase + signf(along if absf(along) > 0.1 else 1.0) * speed / stride * PI * delta, 0.0, TAU)
 	# Treading water: a slow kick even when still.
 	_phase = wrapf(_phase + 3.0 * _tread * delta, 0.0, TAU)
-	_down = move_toward(_down, 1.0 if knocked else 0.0, delta / (fall_time if knocked else rise_time))
+	if knocked:
+		ragdoll.start(move)
+		ragdoll.drive_pivots()
+		return
+	if ragdoll.active:
+		_end_ragdoll(now)
 	_pose_legs()
 	_pose_torso()
 	_pose_arm(arm_l, forearm_l, false, delta)
 	_pose_arm(arm_r, forearm_r, true, delta)
-	_pose_fall()
+	_blend_rise(delta)
 
 
 func _swing() -> float:
@@ -170,7 +184,6 @@ func _swing() -> float:
 
 func _pose_legs() -> void:
 	var swing := _swing()
-	var awake := 1.0 - _down
 	for i in 2:
 		var hip := hip_l if i == 0 else hip_r
 		var knee := knee_l if i == 0 else knee_r
@@ -185,19 +198,16 @@ func _pose_legs() -> void:
 		knee_x = lerpf(knee_x, -0.9, _air)
 		# Wading, the legs push slowly through it.
 		hip_x *= lerpf(1.0, 0.7, _wade)
-		hip.rotation.x = hip_x * awake
-		hip.rotation.z = -forward * 0.12 * _side * awake
-		knee.rotation.x = knee_x * awake
+		hip.rotation = Vector3(hip_x, 0.0, -forward * 0.12 * _side)
+		knee.rotation = Vector3(knee_x, 0.0, 0.0)
 		# Keep the foot about flat through the step.
-		ankle.rotation.x = -(hip_x + knee_x) * 0.6 * awake
+		ankle.rotation.x = -(hip_x + knee_x) * 0.6
 
 
 func _pose_torso() -> void:
-	var awake := 1.0 - _down
-	spine.rotation.x = (-run_lean * _gait * _gait - 0.15 * _wade) * awake
-	# Twist against the legs, and the hips dip twice a cycle.
-	spine.rotation.y = sin(_phase) * 0.12 * _swing() * awake
-	hips.position.y = _hips_y - absf(cos(_phase)) * hip_bob * _gait * awake - 0.05 * _air * awake
+	# Lean; twist against the legs; the hips dip twice a cycle.
+	spine.rotation = Vector3(-run_lean * _gait * _gait - 0.15 * _wade, sin(_phase) * 0.12 * _swing(), 0.0)
+	hips.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, _hips_y - absf(cos(_phase)) * hip_bob * _gait - 0.05 * _air, 0.0))
 
 
 func _pose_arm(arm: Node3D, elbow: Node3D, right: bool, delta: float) -> void:
@@ -205,8 +215,7 @@ func _pose_arm(arm: Node3D, elbow: Node3D, right: bool, delta: float) -> void:
 	var at := _at_r if right else _at_l
 	var want := _rest_r if right else _rest_l
 	var bend := 0.15
-	var awake := 1.0 - _down
-	if reaching and _down < 0.01:
+	if reaching:
 		var solved := _solve_arm(arm, at, right, FOREARM_TO_WRIST if (_hand_r if right else _hand_l) != null else FOREARM)
 		want = solved[0]
 		bend = solved[1]
@@ -216,19 +225,19 @@ func _pose_arm(arm: Node3D, elbow: Node3D, right: bool, delta: float) -> void:
 		# Swinging against the leg on that side; out to the sides to balance in water.
 		var swing := sin(opposite) * _swing() * arm_swing
 		var out := sgn * (0.1 + 0.25 * _air + 0.75 * _wade)
-		want = Quaternion(Vector3.BACK, out) * Quaternion(Vector3.RIGHT, swing * awake)
-		bend = (0.2 + 0.7 * _gait + 0.5 * _wade) * awake
+		want = Quaternion(Vector3.BACK, out) * Quaternion(Vector3.RIGHT, swing)
+		bend = 0.2 + 0.7 * _gait + 0.5 * _wade
 	var t := 1.0 - exp(-arm_response * delta)
 	arm.quaternion = arm.quaternion.slerp(want, t)
 	if right:
 		_elbow_r = lerpf(_elbow_r, bend, t)
-		elbow.rotation.x = _elbow_r
+		elbow.rotation = Vector3(_elbow_r, 0.0, 0.0)
 	else:
 		_elbow_l = lerpf(_elbow_l, bend, t)
-		elbow.rotation.x = _elbow_l
+		elbow.rotation = Vector3(_elbow_l, 0.0, 0.0)
 	var wrist := wrist_r if right else wrist_l
 	var hand: Variant = _hand_r if right else _hand_l
-	if reaching and hand != null and _down < 0.01:
+	if reaching and hand != null:
 		wrist.global_basis = hand
 	else:
 		wrist.basis = Basis.IDENTITY
@@ -250,9 +259,25 @@ func _solve_arm(arm: Node3D, at: Vector3, right: bool, forearm: float) -> Array:
 	return [(aimed * Basis(Vector3.RIGHT, -at_shoulder)).get_rotation_quaternion(), PI - at_elbow]
 
 
-## Going down: gravity takes it slowly at first, then all at once. Getting up is
-## the same move, backwards.
-func _pose_fall() -> void:
-	var f := _down * _down
-	rotation.z = PI / 2.0 * f
-	position = Vector3(0.9, 0.12, 0.0) * f
+## The limp body is done: remember how it lay, to get up from there. Unless it was
+## moved away (a respawn), when there's nothing to get up from.
+func _end_ragdoll(feet: Vector3) -> void:
+	ragdoll.stop()
+	_rise_from.clear()
+	if hips.global_position.distance_to(feet) > respawn_distance:
+		_rise = 0.0
+		return
+	for pivot in _pivots:
+		_rise_from[pivot] = pivot.transform
+	_rise = 1.0
+
+
+## Getting up: from how it lay to whatever the walking pose is by now.
+func _blend_rise(delta: float) -> void:
+	if _rise <= 0.0:
+		return
+	_rise = maxf(0.0, _rise - delta / rise_time)
+	var t := 1.0 - _rise
+	t = t * t * (3.0 - 2.0 * t)
+	for pivot in _pivots:
+		pivot.transform = (_rise_from[pivot] as Transform3D).interpolate_with(pivot.transform, t)

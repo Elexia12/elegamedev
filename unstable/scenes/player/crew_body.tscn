@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/player/crew_body.gd" id="1_cb"]
 [ext_resource type="PackedScene" path="res://scenes/player/crew_hand.tscn" id="2_hand"]
+[ext_resource type="PackedScene" path="res://scenes/player/crew_ragdoll.tscn" id="3_rag"]
 
 [sub_resource type="StandardMaterial3D" id="M_Skin"]
 albedo_color = Color(0.72, 0.56, 0.46, 1)
@@ -241,21 +242,6 @@ outer_radius = 0.11
 rings = 16
 ring_segments = 8
 
-[sub_resource type="CylinderMesh" id="R39"]
-material = SubResource("M_Frame")
-top_radius = 0.022
-bottom_radius = 0.026
-height = 0.02
-radial_segments = 10
-rings = 1
-
-[sub_resource type="TorusMesh" id="R40"]
-material = SubResource("M_Steel")
-inner_radius = 0.012
-outer_radius = 0.02
-rings = 16
-ring_segments = 8
-
 [sub_resource type="SphereMesh" id="R41"]
 material = SubResource("M_Hat")
 radius = 0.14
@@ -316,16 +302,8 @@ height = 0.018
 radial_segments = 10
 rings = 1
 
-[sub_resource type="BoxMesh" id="R53"]
-material = SubResource("M_Frame")
-size = Vector3(0.012, 0.2, 0.012)
-
-[sub_resource type="BoxMesh" id="R54"]
-material = SubResource("M_Frame")
-size = Vector3(0.075, 0.018, 0.05)
-
 [node name="CrewBody" type="Node3D" node_paths=PackedStringArray("hips", "head", "arm_l", "arm_r")]
-editor_description = "A crew member's body, from the sketches of the player design by the owner's girlfriend: work boots, tool belt, collared vest, long thin arms in fingerless gloves, oval head with wraparound goggles and a breathing valve, hard hat with a peak, ridge, lamp and chin strap.
+editor_description = "A crew member's body, from the sketches of the player design by the owner's girlfriend: work boots, tool belt, collared vest, long thin arms in fingerless gloves, oval head with wraparound goggles (nothing else on the face: the owner's call), hard hat with a peak, ridge and lamp.
 Origin at the feet, 1.8 m tall (the collision capsule). Every joint is a Node3D pivot, so it can be animated: hips, knees, ankles, spine, shoulders, elbows, wrists, neck. Only the vest takes the crew member's colour."
 script = ExtResource("1_cb")
 hips = NodePath("Hips")
@@ -565,14 +543,6 @@ mesh = SubResource("R37")
 transform = Transform3D(1, 0, 0, 0, 0.35, 0, 0, 0, 1.05, 0, 0.205, -0.005)
 mesh = SubResource("R38")
 
-[node name="Valve" type="MeshInstance3D" parent="Hips/Spine/Neck"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.118, -0.114)
-mesh = SubResource("R39")
-
-[node name="ValveRing" type="MeshInstance3D" parent="Hips/Spine/Neck"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.118, -0.126)
-mesh = SubResource("R40")
-
 [node name="Hat" type="Node3D" parent="Hips/Spine/Neck"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.245, 0)
 
@@ -624,19 +594,9 @@ mesh = SubResource("R51")
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.05, -0.16)
 mesh = SubResource("R52")
 
-[node name="ChinStrapL" type="MeshInstance3D" parent="Hips/Spine/Neck"]
-transform = Transform3D(0.92718, 0.36348, -0.09063, -0.37461, 0.89964, -0.22431, 0, 0.24192, 0.9703, -0.078, 0.14, -0.03)
-mesh = SubResource("R53")
-
-[node name="ChinStrapR" type="MeshInstance3D" parent="Hips/Spine/Neck"]
-transform = Transform3D(0.92718, -0.36348, 0.09063, 0.37461, 0.89964, -0.22431, 0, 0.24192, 0.9703, 0.078, 0.14, -0.03)
-mesh = SubResource("R53")
-
-[node name="ChinCup" type="MeshInstance3D" parent="Hips/Spine/Neck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.052, -0.055)
-mesh = SubResource("R54")
-
 [node name="HandL" parent="Hips/Spine/ShoulderL/Elbow/Wrist" instance=ExtResource("2_hand")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="HandR" parent="Hips/Spine/ShoulderR/Elbow/Wrist" instance=ExtResource("2_hand")]
+
+[node name="Ragdoll" parent="." instance=ExtResource("3_rag")]

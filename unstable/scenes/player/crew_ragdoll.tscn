@@ -1,0 +1,253 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/crew_ragdoll.gd" id="1_rag"]
+
+[sub_resource type="BoxShape3D" id="S1"]
+size = Vector3(0.3, 0.18, 0.19)
+
+[sub_resource type="BoxShape3D" id="S2"]
+size = Vector3(0.3, 0.42, 0.17)
+
+[sub_resource type="SphereShape3D" id="S3"]
+radius = 0.14
+
+[sub_resource type="CapsuleShape3D" id="S4"]
+radius = 0.045
+height = 0.3
+
+[sub_resource type="CapsuleShape3D" id="S5"]
+radius = 0.04
+height = 0.36
+
+[sub_resource type="CapsuleShape3D" id="S6"]
+radius = 0.065
+height = 0.42
+
+[sub_resource type="CapsuleShape3D" id="S7"]
+radius = 0.058
+height = 0.5
+
+[sub_resource type="CapsuleShape3D" id="S8"]
+radius = 0.045
+height = 0.3
+
+[sub_resource type="CapsuleShape3D" id="S9"]
+radius = 0.04
+height = 0.36
+
+[sub_resource type="CapsuleShape3D" id="S10"]
+radius = 0.065
+height = 0.42
+
+[sub_resource type="CapsuleShape3D" id="S11"]
+radius = 0.058
+height = 0.5
+
+[node name="Ragdoll" type="Node3D"]
+editor_description = "The limp body when a crew member passes out (CrewRagdoll): light physics parts joined at the body's joints. Only for show, on every peer separately. Tuning: each part's mass and damping, each joint's limits."
+script = ExtResource("1_rag")
+
+[node name="Pelvis" type="RigidBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+mass = 1.6
+linear_damp = 0.2
+angular_damp = 4.0
+freeze = true
+
+[node name="Shape" type="CollisionShape3D" parent="Pelvis"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+shape = SubResource("S1")
+
+[node name="Torso" type="RigidBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+mass = 1.8
+linear_damp = 0.2
+angular_damp = 4.0
+freeze = true
+
+[node name="Shape" type="CollisionShape3D" parent="Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+shape = SubResource("S2")
+
+[node name="HeadPart" type="RigidBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+mass = 0.7
+linear_damp = 0.2
+angular_damp = 4.0
+freeze = true
+
+[node name="Shape" type="CollisionShape3D" parent="HeadPart"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0)
+shape = SubResource("S3")
+
+[node name="UpperArmL" type="RigidBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+mass = 0.3
+linear_damp = 0.2
+angular_damp = 4.0
+freeze = true
+
+[node name="Shape" type="CollisionShape3D" parent="UpperArmL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+shape = SubResource("S4")
+
+[node name="ForearmL" type="RigidBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+mass = 0.25
+linear_damp = 0.2
+angular_damp = 4.0
+freeze = true
+
+[node name="Shape" type="CollisionShape3D" parent="ForearmL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, 0)
+shape = SubResource("S5")
+
+[node name="ThighL" type="RigidBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+mass = 0.5
+linear_damp = 0.2
+angular_damp = 4.0
+freeze = true
+
+[node name="Shape" type="CollisionShape3D" parent="ThighL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.21, 0)
+shape = SubResource("S6")
+
+[node name="ShinL" type="RigidBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+mass = 0.4
+linear_damp = 0.2
+angular_damp = 4.0
+freeze = true
+
+[node name="Shape" type="CollisionShape3D" parent="ShinL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24, 0)
+shape = SubResource("S7")
+
+[node name="UpperArmR" type="RigidBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+mass = 0.3
+linear_damp = 0.2
+angular_damp = 4.0
+freeze = true
+
+[node name="Shape" type="CollisionShape3D" parent="UpperArmR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+shape = SubResource("S8")
+
+[node name="ForearmR" type="RigidBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+mass = 0.25
+linear_damp = 0.2
+angular_damp = 4.0
+freeze = true
+
+[node name="Shape" type="CollisionShape3D" parent="ForearmR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, 0)
+shape = SubResource("S9")
+
+[node name="ThighR" type="RigidBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+mass = 0.5
+linear_damp = 0.2
+angular_damp = 4.0
+freeze = true
+
+[node name="Shape" type="CollisionShape3D" parent="ThighR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.21, 0)
+shape = SubResource("S10")
+
+[node name="ShinR" type="RigidBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+mass = 0.4
+linear_damp = 0.2
+angular_damp = 4.0
+freeze = true
+
+[node name="Shape" type="CollisionShape3D" parent="ShinR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24, 0)
+shape = SubResource("S11")
+
+[node name="Joints" type="Node3D" parent="."]
+
+[node name="Waist" type="ConeTwistJoint3D" parent="Joints"]
+swing_span = 0.4363
+twist_span = 0.2618
+metadata/parent = "Pelvis"
+metadata/child = "Torso"
+metadata/along = 1
+
+[node name="Neck" type="ConeTwistJoint3D" parent="Joints"]
+swing_span = 0.6109
+twist_span = 0.5236
+metadata/parent = "Torso"
+metadata/child = "HeadPart"
+metadata/along = 1
+
+[node name="ShoulderL" type="ConeTwistJoint3D" parent="Joints"]
+swing_span = 1.3963
+twist_span = 0.6981
+metadata/parent = "Torso"
+metadata/child = "UpperArmL"
+metadata/along = -1
+
+[node name="ElbowL" type="HingeJoint3D" parent="Joints"]
+angular_limit/enable = true
+angular_limit/upper = 0.0000
+angular_limit/lower = -2.4435
+metadata/parent = "UpperArmL"
+metadata/child = "ForearmL"
+
+[node name="HipL" type="ConeTwistJoint3D" parent="Joints"]
+swing_span = 1.2217
+twist_span = 0.3491
+metadata/parent = "Pelvis"
+metadata/child = "ThighL"
+metadata/along = -1
+
+[node name="KneeL" type="HingeJoint3D" parent="Joints"]
+angular_limit/enable = true
+angular_limit/upper = 2.4435
+angular_limit/lower = 0.0000
+metadata/parent = "ThighL"
+metadata/child = "ShinL"
+
+[node name="ShoulderR" type="ConeTwistJoint3D" parent="Joints"]
+swing_span = 1.3963
+twist_span = 0.6981
+metadata/parent = "Torso"
+metadata/child = "UpperArmR"
+metadata/along = -1
+
+[node name="ElbowR" type="HingeJoint3D" parent="Joints"]
+angular_limit/enable = true
+angular_limit/upper = 0.0000
+angular_limit/lower = -2.4435
+metadata/parent = "UpperArmR"
+metadata/child = "ForearmR"
+
+[node name="HipR" type="ConeTwistJoint3D" parent="Joints"]
+swing_span = 1.2217
+twist_span = 0.3491
+metadata/parent = "Pelvis"
+metadata/child = "ThighR"
+metadata/along = -1
+
+[node name="KneeR" type="HingeJoint3D" parent="Joints"]
+angular_limit/enable = true
+angular_limit/upper = 2.4435
+angular_limit/lower = 0.0000
+metadata/parent = "ThighR"
+metadata/child = "ShinR"
+

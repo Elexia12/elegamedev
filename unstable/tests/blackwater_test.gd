@@ -971,13 +971,18 @@ func _initialize() -> void:
 			_check(hand.rotation.x > 0.3, "with the elbow bent (%.2f rad)" % hand.rotation.x)
 			p2.tool_out = false
 			p2.vitals.knocked = true],
-		[0.8, func() -> void:
-			_check(absf(p2.body.rotation.z - PI / 2.0) < 0.05, "passing out, they fold down flat on the floor")
+		[1.8, func() -> void:
+			_check(p2.body.ragdoll.active, "passing out, they go limp")
+			_check(p2.body.hips.global_position.y < 0.4 and p2.body.head.global_position.y < 0.5, "and collapse on the floor (hips at %.2f, head at %.2f)" % [p2.body.hips.global_position.y, p2.body.head.global_position.y])
+			_check(p2.body.hips.global_position.y > 0.0, "(on it, not through it)")
+			_check(p2.global_position.distance_to(Vector3(-3.0, 0.05, -27.0)) < 0.3, "while their real position stays put")
+			var cor := _n("DamagedCorridor") as DamagedCorridor
+			_check((p2.body.ragdoll.get_node("Pelvis") as CollisionObject3D).collision_layer & cor.load_area.collision_mask == 0, "(and a limp body weighs nothing on a floor that counts load)")
 			p2.vitals.knocked = false],
 		[0.3, func() -> void:
-			_check(p2.body.rotation.z > 0.2, "getting up takes a moment")],
+			_check(not p2.body.ragdoll.active and p2.body.hips.global_position.y < 0.9, "getting up takes a moment (hips at %.2f)" % p2.body.hips.global_position.y)],
 		[0.7, func() -> void:
-			_check(absf(p2.body.rotation.z) < 0.02 and p2.body.position.length() < 0.02, "and they're back on their feet")
+			_check(absf(p2.body.hips.global_position.y - 0.99) < 0.1 and p2.body.hip_l.global_position.y > 0.8, "and they're back on their feet (hips at %.2f)" % p2.body.hips.global_position.y)
 			_place(p2, Vector3(2.0, -2.95, 4.0), -PI / 2.0, 0.0)
 			mark_g = (_n("Water/StationFlood") as FloodZone).level
 			(_n("Water/StationFlood") as FloodZone).level = 2.4
@@ -1213,7 +1218,7 @@ func _initialize() -> void:
 			p.bot_sprint = true
 			p.vitals.stamina = 45.0],
 		[0.5, func() -> void:
-			_check(not p.heavy_sound.playing and not _n("HUD").faint_blur.visible, "exerting yourself, halfway down: still quiet, still clear")
+			_check(not p.heavy_sound.playing and not _n("HUD").faint_blur.visible, "exerting yourself, halfway down: still quiet, still clear (stamina %d, heavy %.1f, knocked %s, stun %.2f)" % [roundi(p.vitals.stamina), p.vitals.heavy, p.knocked(), p._stun])
 			p.vitals.stamina = 22.0],
 		[0.5, func() -> void:
 			_check(p.heavy_sound.playing, "lower, heavy breathing starts (%.1f)" % p.vitals.heavy)
