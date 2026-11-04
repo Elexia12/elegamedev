@@ -1,6 +1,7 @@
 [gd_scene load_steps=70 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/crew_body.gd" id="1_cb"]
+[ext_resource type="PackedScene" path="res://scenes/player/crew_hand.tscn" id="2_hand"]
 
 [sub_resource type="StandardMaterial3D" id="M_Skin"]
 albedo_color = Color(0.72, 0.56, 0.46, 1)
@@ -193,26 +194,6 @@ bottom_radius = 0.032
 height = 0.27
 radial_segments = 10
 rings = 1
-
-[sub_resource type="CylinderMesh" id="R26"]
-material = SubResource("M_Glove")
-top_radius = 0.04
-bottom_radius = 0.04
-height = 0.045
-radial_segments = 10
-rings = 1
-
-[sub_resource type="BoxMesh" id="R27"]
-material = SubResource("M_Glove")
-size = Vector3(0.075, 0.085, 0.03)
-
-[sub_resource type="BoxMesh" id="R28"]
-material = SubResource("M_Skin")
-size = Vector3(0.015, 0.05, 0.015)
-
-[sub_resource type="BoxMesh" id="R29"]
-material = SubResource("M_Skin")
-size = Vector3(0.016, 0.042, 0.016)
 
 [sub_resource type="CylinderMesh" id="R30"]
 material = SubResource("M_Skin")
@@ -528,34 +509,6 @@ mesh = SubResource("R25")
 [node name="Wrist" type="Node3D" parent="Hips/Spine/ShoulderL/Elbow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
 
-[node name="Cuff" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/Elbow/Wrist"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.005, 0)
-mesh = SubResource("R26")
-
-[node name="Palm" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/Elbow/Wrist"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0)
-mesh = SubResource("R27")
-
-[node name="Finger1" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/Elbow/Wrist"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.027, -0.125, 0)
-mesh = SubResource("R28")
-
-[node name="Finger2" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/Elbow/Wrist"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.009, -0.125, 0)
-mesh = SubResource("R28")
-
-[node name="Finger3" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/Elbow/Wrist"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009, -0.125, 0)
-mesh = SubResource("R28")
-
-[node name="Finger4" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/Elbow/Wrist"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.027, -0.125, 0)
-mesh = SubResource("R28")
-
-[node name="Thumb" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/Elbow/Wrist"]
-transform = Transform3D(0.86603, -0.5, 0, 0.5, 0.86603, 0, 0, 0, 1, 0.047, -0.05, -0.012)
-mesh = SubResource("R29")
-
 [node name="ShoulderR" type="Node3D" parent="Hips/Spine"]
 transform = Transform3D(0.99452, -0.10453, 0, 0.10453, 0.99452, 0, 0, 0, 1, 0.195, 0.385, 0)
 
@@ -572,34 +525,6 @@ mesh = SubResource("R25")
 
 [node name="Wrist" type="Node3D" parent="Hips/Spine/ShoulderR/Elbow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
-
-[node name="Cuff" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/Elbow/Wrist"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.005, 0)
-mesh = SubResource("R26")
-
-[node name="Palm" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/Elbow/Wrist"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0)
-mesh = SubResource("R27")
-
-[node name="Finger1" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/Elbow/Wrist"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.027, -0.125, 0)
-mesh = SubResource("R28")
-
-[node name="Finger2" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/Elbow/Wrist"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.009, -0.125, 0)
-mesh = SubResource("R28")
-
-[node name="Finger3" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/Elbow/Wrist"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009, -0.125, 0)
-mesh = SubResource("R28")
-
-[node name="Finger4" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/Elbow/Wrist"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.027, -0.125, 0)
-mesh = SubResource("R28")
-
-[node name="Thumb" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/Elbow/Wrist"]
-transform = Transform3D(0.86603, 0.5, 0, -0.5, 0.86603, 0, 0, 0, 1, -0.047, -0.05, -0.012)
-mesh = SubResource("R29")
 
 [node name="Neck" type="Node3D" parent="Hips/Spine"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43, 0)
@@ -711,3 +636,7 @@ mesh = SubResource("R53")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.052, -0.055)
 mesh = SubResource("R54")
 
+[node name="HandL" parent="Hips/Spine/ShoulderL/Elbow/Wrist" instance=ExtResource("2_hand")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="HandR" parent="Hips/Spine/ShoulderR/Elbow/Wrist" instance=ExtResource("2_hand")]

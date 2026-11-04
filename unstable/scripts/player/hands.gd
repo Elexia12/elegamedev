@@ -17,6 +17,10 @@ extends Node
 ## whatever you hold, on every peer (`held_path`).
 
 enum Align { FREE, UPRIGHT, FLAT }
+## From the wrist to the middle of the palm, and the forearm's length (m): as on
+## the body's arm.
+const PALM := 0.06
+const FOREARM := 0.27
 ## Fastest the hands' own movement is passed on (m/s): a respawn isn't a movement.
 const FOLLOW_LIMIT := 15.0
 const ALIGN_NAMES := ["free", "upright", "flat"]
@@ -377,10 +381,10 @@ func _process(_delta: float) -> void:
 		at_r = grip + side * 0.22
 		body_at_r = at_r
 	elif held and both:
-		# Up on its near corners: gripped lower down, the hands would be hidden
-		# behind it or below your view.
+		# High on its sides, a little towards you: lower down the hands would be below
+		# your view, and right on the near corners they fill the screen.
 		var head_basis := crew.head.global_basis
-		var near := held.global_position + head_basis.z * held.half_width_along(head_basis.z) + head_basis.y * held.half_width_along(head_basis.y) * 0.7
+		var near := held.global_position + head_basis.z * held.half_width_along(head_basis.z) * 0.25 + head_basis.y * held.half_width_along(head_basis.y) * 0.75
 		var half := held.half_width_along(side)
 		at_l = near - side * half
 		at_r = near + side * half
@@ -409,10 +413,14 @@ func _pose_arm(arm: Node3D, at: Vector3) -> void:
 	if length < 0.01:
 		return
 	arm.basis = Basis.looking_at(to)
+	# Palm on the spot, the forearm behind it, the sleeve for whatever's left of the arm.
+	var wrist := length - PALM
+	(arm.get_node("Hand") as Node3D).position.z = -wrist
+	(arm.get_node("Forearm") as Node3D).position.z = -(wrist - FOREARM * 0.5)
+	var upper := maxf(wrist - FOREARM, 0.01)
 	var sleeve := arm.get_node("Sleeve") as Node3D
-	sleeve.position.z = -length * 0.5
-	sleeve.scale.z = length
-	(arm.get_node("Glove") as Node3D).position.z = -length
+	sleeve.position.z = -upper * 0.5
+	sleeve.scale.z = upper
 
 
 ## The prop's inertia tensor in world space (kg·m²).

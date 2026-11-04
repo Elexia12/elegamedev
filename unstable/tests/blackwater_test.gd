@@ -995,7 +995,7 @@ func _initialize() -> void:
 			var mirror := _n("Bay/Mirror") as Mirror
 			var vest := p.body.find_child("VestFront", true, false) as MeshInstance3D
 			_check(mirror.camera.cull_mask & vest.layers != 0, "a mirror shows your own body")
-			var glove := p.hands.arm_r.find_child("Glove", true, false) as MeshInstance3D
+			var glove := p.hands.arm_r.find_child("Palm", true, false) as MeshInstance3D
 			_check(mirror.camera.cull_mask & glove.layers == 0 and p.camera.cull_mask & glove.layers != 0, "but not your first-person arms, which you still see")
 			_place(p, mirror.to_global(Vector3(0.3, 0.0, 2.0)), 0.0, 0.0)],
 		[0.2, func() -> void:
@@ -1017,6 +1017,18 @@ func _initialize() -> void:
 		[0.2, func() -> void:
 			var mirror := _n("Bay/Mirror") as Mirror
 			_check(mirror.viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED, "and not from behind")],
+
+		# --- Your hand is the one everyone else sees ------------------------------------------
+		[0.1, func() -> void:
+			var mine: Node = p.hands.arm_r.get_node("Hand")
+			var body_hand: Node = p.body.find_child("HandR", true, false)
+			_check(mine.scene_file_path == body_hand.scene_file_path and mine.scene_file_path != "", "your first-person hand and your body's are the same hand")
+			var palm := mine.get_node("Palm") as MeshInstance3D
+			_check(palm.layers == CrewMember.FIRST_PERSON_LAYER, "(yours is only drawn for you)")
+			p.select_tool(0)],
+		[0.1, func() -> void:
+			var palm := p.hands.arm_r.get_node("Hand/Palm") as Node3D
+			_check(palm.global_position.distance_to(p.tool_model.global_position) < 0.03, "with its palm on the tool (%.2f m off)" % palm.global_position.distance_to(p.tool_model.global_position))],
 
 		# --- The tool in your hand looks like it --------------------------------------------
 		[0.1, func() -> void:

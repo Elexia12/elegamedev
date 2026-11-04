@@ -1,0 +1,60 @@
+[gd_scene load_steps=8 format=3]
+
+[sub_resource type="StandardMaterial3D" id="M_Glove"]
+albedo_color = Color(0.72, 0.56, 0.3, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="M_Skin"]
+albedo_color = Color(0.72, 0.56, 0.46, 1)
+roughness = 0.8
+
+[sub_resource type="CylinderMesh" id="Mesh_cuff"]
+material = SubResource("M_Glove")
+top_radius = 0.04
+bottom_radius = 0.04
+height = 0.045
+radial_segments = 10
+rings = 1
+
+[sub_resource type="BoxMesh" id="Mesh_palm"]
+material = SubResource("M_Glove")
+size = Vector3(0.075, 0.085, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_finger"]
+material = SubResource("M_Skin")
+size = Vector3(0.015, 0.05, 0.015)
+
+[sub_resource type="BoxMesh" id="Mesh_thumb"]
+material = SubResource("M_Skin")
+size = Vector3(0.016, 0.042, 0.016)
+
+[node name="CrewHand" type="Node3D"]
+editor_description = "A crew member's right hand in a fingerless work glove, from the player design. Origin at the wrist, fingers down -Y. The same scene is the hand other players see (on the body) and the one you see in first person. A left hand is this with its X scale at -1."
+
+[node name="Cuff" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.005, 0)
+mesh = SubResource("Mesh_cuff")
+
+[node name="Palm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0)
+mesh = SubResource("Mesh_palm")
+
+[node name="Finger1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.027, -0.125, 0)
+mesh = SubResource("Mesh_finger")
+
+[node name="Finger2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.009, -0.125, 0)
+mesh = SubResource("Mesh_finger")
+
+[node name="Finger3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009, -0.125, 0)
+mesh = SubResource("Mesh_finger")
+
+[node name="Finger4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.027, -0.125, 0)
+mesh = SubResource("Mesh_finger")
+
+[node name="Thumb" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.86603, 0.5, 0, -0.5, 0.86603, 0, 0, 0, 1, -0.047, -0.05, -0.012)
+mesh = SubResource("Mesh_thumb")

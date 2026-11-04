@@ -3,7 +3,7 @@
 _Last updated 2026-11-03 (see `git log` on `main` for the latest change)._
 
 ## Pick up here (next session)
-Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 269, smoke 29,
+Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 272, smoke 29,
 both network tests agree).
 
 **The owner's missing steps:** none. On 2026-11-03 they played it and said the breathing, the blur, carrying and the stamina
@@ -20,6 +20,10 @@ numbers feel right. The off-map fix was confirmed too. Tuning if that changes: `
 Done 2026-11-03, the owner's ask: the wrench and straps look like what they are. `Head/ToolModel` holds a `WrenchModel` and a
 `StrapsModel` made of primitive meshes (edit them in `scenes/player/player.tscn`); `CrewTool.model` picks one, and tools without
 one (the reactor's winch and pressure tool) still show the coloured `Box`. Checked in screenshots.
+
+Done 2026-11-03, the owner's ask: your first-person hand is the one others see. `scenes/player/crew_hand.tscn` is one shared scene
+used by the body and by `Head/ArmL`, `ArmR`, with the same sleeve and forearm, so change it once. Two-handed grips moved back from
+the item's near corners, where the gloves filled the screen.
 
 Done 2026-11-03: a mirror (`scenes/components/mirror.tscn`, `Mirror`), to check the animations. **The instance at `Bay/Mirror` is
 temporary: delete that node when done, and keep the component**, as the owner asked. Your first-person arms and tool are hidden from
@@ -203,7 +207,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 269 checks.
+- `tests/blackwater_test.gd`: 272 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
@@ -242,7 +246,7 @@ Tests, all passing on `main`:
 - **Flaky Blackwater checks:** rerun before suspecting your change. Roughly one run in six, a real launch during the collapse
   leaves a different wreck, and "the hoist lifts the trolley off the floor (y=0.55)" fails later on (seen in the one failing run
   compared against a clean one; the lift itself is fine). A launch can also set off a second one: putting the motor back can
-  push it into a slab (390 m/s, caught the same way). Also random: "it cracks" (0 cracks), "careful hoisting" (above).
+  push it into a slab (390 m/s, caught the same way). Also random: "it cracks" (0 cracks), "careful hoisting" (above), "a sudden jolt slides the motor" (seen once in 8 runs at 0.06 m).
   The "launched at" warnings for the motor and trolley at z = -16.8 and for the rubble are the tests' own teleports.
 - Sounds were chosen by ear on the listening page, not yet in play. Volume cuts were judged there, not in the game's mix.
 

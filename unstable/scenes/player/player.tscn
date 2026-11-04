@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/player/crew_member.gd" id="1_cm"]
 [ext_resource type="PackedScene" path="res://scenes/player/crew_body.tscn" id="17_body"]
+[ext_resource type="PackedScene" path="res://scenes/player/crew_hand.tscn" id="18_hand"]
 [ext_resource type="Script" path="res://scripts/audio/loop_sound.gd" id="13_ls"]
 [ext_resource type="AudioStream" path="res://audio/sfx/breath_heavy_loop.wav" id="15_br"]
 [ext_resource type="AudioStream" path="res://audio/sfx/breath_recover_loop.wav" id="16_br"]
@@ -118,18 +119,28 @@ radius = 0.12
 height = 0.24
 
 [sub_resource type="StandardMaterial3D" id="Mat_sleeve"]
-albedo_color = Color(0.2, 0.24, 0.3, 1)
+albedo_color = Color(0.3, 0.33, 0.36, 1)
+roughness = 0.85
 
-[sub_resource type="StandardMaterial3D" id="Mat_glove"]
-albedo_color = Color(0.72, 0.56, 0.3, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_skin"]
+albedo_color = Color(0.72, 0.56, 0.46, 1)
+roughness = 0.8
 
-[sub_resource type="BoxMesh" id="Mesh_sleeve"]
+[sub_resource type="CylinderMesh" id="Mesh_fp_sleeve"]
 material = SubResource("Mat_sleeve")
-size = Vector3(0.055, 0.055, 1)
+top_radius = 0.048
+bottom_radius = 0.04
+height = 1.0
+radial_segments = 10
+rings = 1
 
-[sub_resource type="BoxMesh" id="Mesh_glove"]
-material = SubResource("Mat_glove")
-size = Vector3(0.095, 0.075, 0.14)
+[sub_resource type="CylinderMesh" id="Mesh_fp_forearm"]
+material = SubResource("Mat_skin")
+top_radius = 0.04
+bottom_radius = 0.032
+height = 0.27
+radial_segments = 10
+rings = 1
 
 [sub_resource type="SceneReplicationConfig" id="Repl_player"]
 properties/0/path = NodePath(".:position")
@@ -285,29 +296,44 @@ cast_shadow = 0
 mesh = SubResource("Mesh_s_hook")
 
 [node name="ArmL" type="Node3D" parent="Head"]
-editor_description = "What you see of your own arm (only you). Posed by Hands: reaches for what you hold. Out of sight when that hand is free."
+editor_description = "What you see of your own arm (only you). The same hand, sleeve and forearm as the body's. Posed by Hands: reaches for what you hold. Out of sight when that hand is free."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, -0.42, 0.05)
 visible = false
 
-[node name="Sleeve" type="MeshInstance3D" parent="Head/ArmL"]
-cast_shadow = 0
-mesh = SubResource("Mesh_sleeve")
+[node name="Sleeve" type="Node3D" parent="Head/ArmL"]
 
-[node name="Glove" type="MeshInstance3D" parent="Head/ArmL"]
+[node name="Mesh" type="MeshInstance3D" parent="Head/ArmL/Sleeve"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
 cast_shadow = 0
-mesh = SubResource("Mesh_glove")
+mesh = SubResource("Mesh_fp_sleeve")
+
+[node name="Forearm" type="MeshInstance3D" parent="Head/ArmL"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_fp_forearm")
+
+[node name="Hand" parent="Head/ArmL" instance=ExtResource("18_hand")]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
 
 [node name="ArmR" type="Node3D" parent="Head"]
-editor_description = "What you see of your own arm (only you). Posed by Hands: holds the tool, or shares what both hands hold."
+editor_description = "What you see of your own arm (only you). The same hand, sleeve and forearm as the body's. Posed by Hands: reaches for what you hold. Out of sight when that hand is free."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -0.42, 0.05)
 
-[node name="Sleeve" type="MeshInstance3D" parent="Head/ArmR"]
-cast_shadow = 0
-mesh = SubResource("Mesh_sleeve")
 
-[node name="Glove" type="MeshInstance3D" parent="Head/ArmR"]
+[node name="Sleeve" type="Node3D" parent="Head/ArmR"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Head/ArmR/Sleeve"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
 cast_shadow = 0
-mesh = SubResource("Mesh_glove")
+mesh = SubResource("Mesh_fp_sleeve")
+
+[node name="Forearm" type="MeshInstance3D" parent="Head/ArmR"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_fp_forearm")
+
+[node name="Hand" parent="Head/ArmR" instance=ExtResource("18_hand")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
 
 [node name="HeavyBreathSound" type="AudioStreamPlayer3D" parent="Head"]
 editor_description = "Heavy breathing while you exert yourself on low stamina, heaviest just before you pass out (Vitals.heavy)."
