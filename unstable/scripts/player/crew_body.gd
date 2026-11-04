@@ -68,6 +68,10 @@ var _tread := 0.0
 var _rise := 0.0
 var _rise_from := {}
 var _pivots: Array[Node3D] = []
+## Where each pivot sits on the body: the limp body can leave them anywhere.
+var _pivot_homes := {}
+## How far the head looks up or down (radians), from the crew member's aim.
+var look_pitch := 0.0
 ## What each arm is reaching for, this frame.
 var _reach_l := false
 var _reach_r := false
@@ -100,6 +104,8 @@ func _ready() -> void:
 	_rest_r = arm_r.quaternion
 	_hips_y = hips.position.y
 	_pivots = [hips, spine, head, arm_l, forearm_l, arm_r, forearm_r, hip_l, knee_l, hip_r, knee_r]
+	for pivot in _pivots:
+		_pivot_homes[pivot] = pivot.position
 	ragdoll.bind(self)
 
 
@@ -208,6 +214,7 @@ func _pose_torso() -> void:
 	# Lean; twist against the legs; the hips dip twice a cycle.
 	spine.rotation = Vector3(-run_lean * _gait * _gait - 0.15 * _wade, sin(_phase) * 0.12 * _swing(), 0.0)
 	hips.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, _hips_y - absf(cos(_phase)) * hip_bob * _gait - 0.05 * _air, 0.0))
+	head.rotation = Vector3(look_pitch, 0.0, 0.0)
 
 
 func _pose_arm(arm: Node3D, elbow: Node3D, right: bool, delta: float) -> void:
@@ -264,12 +271,12 @@ func _solve_arm(arm: Node3D, at: Vector3, right: bool, forearm: float) -> Array:
 func _end_ragdoll(feet: Vector3) -> void:
 	ragdoll.stop()
 	_rise_from.clear()
-	if hips.global_position.distance_to(feet) > respawn_distance:
-		_rise = 0.0
-		return
+	var respawned := hips.global_position.distance_to(feet) > respawn_distance
 	for pivot in _pivots:
 		_rise_from[pivot] = pivot.transform
-	_rise = 1.0
+		# The walking pose only turns the joints: put each back where it belongs.
+		pivot.position = _pivot_homes[pivot]
+	_rise = 0.0 if respawned else 1.0
 
 
 ## Getting up: from how it lay to whatever the walking pose is by now.
@@ -280,4 +287,8 @@ func _blend_rise(delta: float) -> void:
 	var t := 1.0 - _rise
 	t = t * t * (3.0 - 2.0 * t)
 	for pivot in _pivots:
-		pivot.transform = (_rise_from[pivot] as Transform3D).interpolate_with(pivot.transform, t)
+		var pose := pivot.transform
+		# (The walking pose only turns the joints: their place is fixed. The hips move.)
+		if pivot != hips:
+			pose.origin = _pivot_homes[pivot]
+		pivot.transform = (_rise_from[pivot] as Transform3D).interpolate_with(pose, t)

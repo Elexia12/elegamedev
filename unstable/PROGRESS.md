@@ -3,7 +3,7 @@
 _Last updated 2026-11-03 (see `git log` on `main` for the latest change)._
 
 ## Pick up here (next session)
-Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 285, smoke 29,
+Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 288, smoke 29,
 both network tests agree).
 
 **The owner's missing steps:** none. On 2026-11-03 they played it and said the breathing, the blur, carrying and the stamina
@@ -30,6 +30,7 @@ Done 2026-11-03, the owner's pick (option A of three): **a limp ragdoll when you
 over `rise_time`. Only for show: each peer simulates its own and nothing is sent, so bodies can land slightly differently, and the real
 capsule, reviving and blocking don't change. On collision layer 6, which nothing else looks at, so it's no corridor load or trolley cargo.
 Options B (limp from big hits, then recover) and C (physics-driven body all the time) are not built.
+Fixed after the owner saw it: the head stayed down after getting up, depending on how it landed (`CrewBody` now restores every joint).
 
 Done 2026-11-03, the owner's ask: palms touch what they hold. `Hands._find_grips` rays each physics step against the item's collision
 shapes and keeps the spot in the item's space; `_palm_on` lays the hand flat on it (`Hands`, and `CrewBody` through `reach`'s `hand`).
@@ -222,7 +223,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 285 checks.
+- `tests/blackwater_test.gd`: 288 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
@@ -261,7 +262,7 @@ Tests, all passing on `main`:
 - **Flaky Blackwater checks:** rerun before suspecting your change. Roughly one run in six, a real launch during the collapse
   leaves a different wreck, and "the hoist lifts the trolley off the floor (y=0.55)" fails later on (seen in the one failing run
   compared against a clean one; the lift itself is fine). A launch can also set off a second one: putting the motor back can
-  push it into a slab (390 m/s, caught the same way). Also random: "it cracks" (0 cracks), "careful hoisting" (above), "a sudden jolt slides the motor" (0.06 and 0.01 m: the jolt is marginal), and "halfway down: still quiet" (once, cause unknown; it now prints the stamina and state, so read that if it recurs). Roughly one run in three hits one of these.
+  push it into a slab (390 m/s, caught the same way). Also random: "it cracks" (0 cracks), "careful hoisting" (above), "a sudden jolt slides the motor" (0.06 and 0.01 m: the jolt is marginal), and "halfway down: still quiet" (once, cause unknown; it now prints the stamina and state, so read that if it recurs). Also "standing on a slab when it goes": the motor can land on you, which is fair in play (seen once; the player is woken so it stays one failure). Roughly one run in three hits one of these.
   The "launched at" warnings for the motor and trolley at z = -16.8 and for the rubble are the tests' own teleports.
 - Sounds were chosen by ear on the listening page, not yet in play. Volume cuts were judged there, not in the game's mix.
 

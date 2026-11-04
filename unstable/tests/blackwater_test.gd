@@ -520,7 +520,9 @@ func _initialize() -> void:
 			var slab := _n("DamagedCorridor/Slabs/Slab2") as Prop
 			_check(not slab.dormant and slab.global_position.y < -0.6, "its slabs fall into the pit (y=%.1f)" % slab.global_position.y)
 			_check((_n("PumpHall/PumpMotor") as Prop).global_position.y < -1.0, "taking the motor with them")
-			_check(not p.knocked() and p.global_position.x > -14.0 and p.global_position.x < -9.0, "standing on a slab when it goes, you ride it down, not flattened or flung (%s)" % p.global_position.snapped(Vector3.ONE * 0.1))],
+			_check(not p.knocked() and p.global_position.x > -14.0 and p.global_position.x < -9.0, "standing on a slab when it goes, you ride it down, not flattened or flung (%s)" % p.global_position.snapped(Vector3.ONE * 0.1))
+			# The motor can land on you in the wreck, which is fair. Don't let that fail everything after.
+			p.vitals.wake_up()],
 
 		# --- Second chance: the corridor hoist gets the motor back out ------------------
 		[0.2, func() -> void:
@@ -978,11 +980,21 @@ func _initialize() -> void:
 			_check(p2.global_position.distance_to(Vector3(-3.0, 0.05, -27.0)) < 0.3, "while their real position stays put")
 			var cor := _n("DamagedCorridor") as DamagedCorridor
 			_check((p2.body.ragdoll.get_node("Pelvis") as CollisionObject3D).collision_layer & cor.load_area.collision_mask == 0, "(and a limp body weighs nothing on a floor that counts load)")
+			# However it landed: the worst case, head twisted right over and a joint pulled out of place.
+			p2.body.head.rotation = Vector3(0.9, 0.8, 0.6)
+			p2.body.head.position += Vector3(0.05, -0.05, 0.05)
 			p2.vitals.knocked = false],
 		[0.3, func() -> void:
 			_check(not p2.body.ragdoll.active and p2.body.hips.global_position.y < 0.9, "getting up takes a moment (hips at %.2f)" % p2.body.hips.global_position.y)],
 		[0.7, func() -> void:
 			_check(absf(p2.body.hips.global_position.y - 0.99) < 0.1 and p2.body.hip_l.global_position.y > 0.8, "and they're back on their feet (hips at %.2f)" % p2.body.hips.global_position.y)
+			_check(p2.body.head.global_basis.y.dot(Vector3.UP) > 0.95 and p2.body.head.global_position.y > 1.4, "with their head up too (tilted %.2f, at %.2f m)" % [p2.body.head.global_basis.y.dot(Vector3.UP), p2.body.head.global_position.y])
+			var drifted := 0.0
+			for pivot: Node3D in p2.body._pivots:
+				if pivot != p2.body.hips:
+					drifted = maxf(drifted, pivot.position.distance_to(p2.body._pivot_homes[pivot]))
+			_check(drifted < 0.001, "and every joint back where it belongs (%.3f m off)" % drifted)
+			_check(absf(p2.body.spine.rotation.z) < 0.05 and absf(p2.body.arm_r.global_basis.y.dot(Vector3.UP)) > 0.8, "standing straight, arms down")
 			_place(p2, Vector3(2.0, -2.95, 4.0), -PI / 2.0, 0.0)
 			mark_g = (_n("Water/StationFlood") as FloodZone).level
 			(_n("Water/StationFlood") as FloodZone).level = 2.4
