@@ -11,6 +11,8 @@ extends Node
 @export var color := Color.WHITE
 ## This tool's own model (a child of Head/ToolModel), shown while it's selected.
 @export var model: Node3D
+## How far from the model's centre the palm rests on it (m).
+@export var grip_radius := 0.05
 ## Without one, the player holds a box of this size, in `color`.
 @export var model_size := Vector3(0.1, 0.1, 0.3)
 ## InteractPoint kinds this tool works on (used for "switch to …" hints).

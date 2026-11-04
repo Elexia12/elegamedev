@@ -84,6 +84,8 @@ var _elbow_r := 0.15
 @onready var forearm_r: Node3D = $Hips/Spine/ShoulderR/Elbow
 @onready var wrist_l: Node3D = $Hips/Spine/ShoulderL/Elbow/Wrist
 @onready var wrist_r: Node3D = $Hips/Spine/ShoulderR/Elbow/Wrist
+@onready var hand_l: CrewHand = $Hips/Spine/ShoulderL/Elbow/Wrist/HandL
+@onready var hand_r: CrewHand = $Hips/Spine/ShoulderR/Elbow/Wrist/HandR
 
 
 func _ready() -> void:
@@ -94,7 +96,7 @@ func _ready() -> void:
 
 ## Where the middle of a hand is (world), for putting something in it.
 func palm(right: bool) -> Vector3:
-	return (forearm_r if right else forearm_l).to_global(Vector3.DOWN * FOREARM)
+	return (wrist_r if right else wrist_l).to_global(Vector3.DOWN * Hands.PALM)
 
 
 ## Set who this body is: their vest colour, and whether it's your own.

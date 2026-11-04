@@ -25,6 +25,20 @@ const FOREARM := 0.27
 const PALM_THICKNESS := 0.015
 ## How far outside something the search for its surface starts (m).
 const REACH_IN := 0.25
+## From the middle of the palm to the fingertips (m).
+const PALM_TO_FINGERTIP := 0.09
+## How closed the fingers are: empty, on a flat face, hooked over an edge, around the
+## trolley's bar, around a tool's handle. And the angle (radians) that's a full curl
+## over the two knuckles' worth of following a surface.
+const RELAXED_CURL := 0.25
+const FLAT_CURL := 0.06
+const HOOK_CURL := 0.7
+const BAR_CURL := 0.72
+const TOOL_CURL := 0.8
+const HALF_PI_CURL := 1.3
+## Which way the fingers cross a tool's handle, from your eyes: up and over it, tilted
+## with the tool (ToolModel's models lean back 38 degrees).
+const TOOL_FINGERS := Vector3(0.0, 0.79, 0.62)
 ## Fastest the hands' own movement is passed on (m/s): a respawn isn't a movement.
 const FOLLOW_LIMIT := 15.0
 const ALIGN_NAMES := ["free", "upright", "flat"]
@@ -71,7 +85,7 @@ const ALIGN_NAMES := ["free", "upright", "flat"]
 @export var arm_reach := 1.1
 ## Where other players see a tool held, from the eyes (right, up, back: m). Your
 ## own view holds it further out than a real arm reaches.
-@export var body_tool_spot := Vector3(0.22, -0.52, -0.42)
+@export var body_tool_spot := Vector3(0.2, -0.5, -0.36)
 
 ## Owner: what we asked the host to hold, and how we want it turned.
 var holding: Prop = null:
@@ -391,6 +405,9 @@ func _process(_delta: float) -> void:
 	var at_l := Vector3.ZERO
 	var hand_r: Variant = null
 	var hand_l: Variant = null
+	var body_hand_r: Variant = null
+	var curl_r := RELAXED_CURL
+	var curl_l := RELAXED_CURL
 	var head_basis := crew.head.global_basis
 	if pushed:
 		# Palms down on the bar.
@@ -404,33 +421,58 @@ func _process(_delta: float) -> void:
 		at_r = pose_r[0]
 		hand_r = pose_r[1]
 		body_at_r = at_r
+		body_hand_r = hand_r
+		curl_l = BAR_CURL
+		curl_r = BAR_CURL
 	elif held and both:
 		# Flat on its sides, fingers forward.
 		if not _grip_l.is_empty():
 			var pose_l := _palm_on(held.to_global(_grip_l.at), held.global_basis.orthonormalized() * _grip_l.normal, -head_basis.z)
 			at_l = pose_l[0]
 			hand_l = pose_l[1]
+			curl_l = _grip_l.curl
 		if not _grip_r.is_empty():
 			var pose_r := _palm_on(held.to_global(_grip_r.at), held.global_basis.orthonormalized() * _grip_r.normal, -head_basis.z)
 			at_r = pose_r[0]
 			hand_r = pose_r[1]
+			curl_r = _grip_r.curl
 		body_at_r = at_r
+		body_hand_r = hand_r
 	elif held and not _grip_r.is_empty():
 		# Flat on the side facing you, fingers up.
 		var pose_r := _palm_on(held.to_global(_grip_r.at), held.global_basis.orthonormalized() * _grip_r.normal, head_basis.y)
 		at_r = pose_r[0]
 		hand_r = pose_r[1]
+		curl_r = _grip_r.curl
 		body_at_r = at_r
+		body_hand_r = hand_r
+	elif crew.tool_out and not held:
+		# A fist around the handle: the palm on its right side, the fingers going up
+		# and over it. (The handle runs along the arm, so they have to cross it.)
+		var radius := crew.current_tool().grip_radius
+		var across := head_basis * TOOL_FINGERS
+		var pose_r := _palm_on(crew.tool_model.global_position + head_basis.x * radius, head_basis.x, across)
+		at_r = pose_r[0]
+		hand_r = pose_r[1]
+		var body_pose := _palm_on(body_at_r + head_basis.x * radius, head_basis.x, across)
+		body_at_r = body_pose[0]
+		body_hand_r = body_pose[1]
+		curl_r = TOOL_CURL
 	if arm_r.visible:
 		_pose_arm(arm_r, at_r, hand_r, false)
 	if arm_l.visible:
 		_pose_arm(arm_l, at_l, hand_l, true)
 	# What everyone else sees: the body's own arms.
-	crew.body.reach(true, right, body_at_r, hand_r)
+	crew.body.reach(true, right, body_at_r, body_hand_r)
 	crew.body.reach(false, left, at_l, hand_l)
+	(arm_r.get_node("Hand") as CrewHand).curl = curl_r
+	(arm_l.get_node("Hand") as CrewHand).curl = curl_l
+	crew.body.hand_r.curl = curl_r
+	crew.body.hand_l.curl = curl_l
 	# On another player, the tool is in their body's hand.
 	if not mine and crew.tool_model.visible:
-		crew.tool_model.global_position = crew.body.palm(true)
+		var into_palm := crew.body.wrist_r.global_basis.z.normalized()
+		crew.tool_model.global_position = crew.body.palm(true) - into_palm * (PALM_THICKNESS + crew.current_tool().grip_radius)
 
 
 ## What these hands hold, on every peer.
@@ -466,25 +508,49 @@ func _find_grips() -> void:
 		var toward := head_basis.z * held.half_width_along(head_basis.z) * 0.25
 		var half := held.half_width_along(head_basis.x) + REACH_IN
 		var mid := held.global_position + height + toward
-		_grip_l = _surface(held, mid - head_basis.x * half, mid)
-		_grip_r = _surface(held, mid + head_basis.x * half, mid)
+		_grip_l = _surface(held, mid - head_basis.x * half, mid, -head_basis.z)
+		_grip_r = _surface(held, mid + head_basis.x * half, mid, -head_basis.z)
 	else:
 		var near := held.half_width_along(head_basis.z) + REACH_IN
-		_grip_r = _surface(held, held.global_position + head_basis.z * near, held.global_position)
+		_grip_r = _surface(held, held.global_position + head_basis.z * near, held.global_position, head_basis.y)
 
 
-## The first point of `p` on the way `from` -> `to`, in `p`'s space. Something else in
+## The first point of `p` on the way `from` -> `to`, in `p`'s space, and how far
+## fingers pointing along `fingers` from there close to follow it. Something else in
 ## the way, or nothing there: its bounding box stands in.
-func _surface(p: Prop, from: Vector3, to: Vector3) -> Dictionary:
-	var query := PhysicsRayQueryParameters3D.create(from, to, p.collision_layer)
-	query.exclude = [crew.get_rid()]
-	var hit := crew.get_world_3d().direct_space_state.intersect_ray(query)
+func _surface(p: Prop, from: Vector3, to: Vector3, fingers: Vector3) -> Dictionary:
+	var hit := _ray(p, from, to)
 	var world_at := from + (to - from).normalized() * REACH_IN
 	var world_normal := (from - to).normalized()
 	if not hit.is_empty() and hit.collider == p:
 		world_at = hit.position
 		world_normal = hit.normal
-	return {"at": p.to_local(world_at), "normal": p.global_basis.orthonormalized().inverse() * world_normal}
+	return {
+		"at": p.to_local(world_at),
+		"normal": p.global_basis.orthonormalized().inverse() * world_normal,
+		"curl": _curl_around(p, world_at, world_normal, fingers),
+	}
+
+
+func _ray(p: Prop, from: Vector3, to: Vector3) -> Dictionary:
+	var query := PhysicsRayQueryParameters3D.create(from, to, p.collision_layer)
+	query.exclude = [crew.get_rid()]
+	return crew.get_world_3d().direct_space_state.intersect_ray(query)
+
+
+## How far fingers close on `p`: feel for it where the fingertips would be. On a flat
+## face they lie nearly straight; on something curving away they follow it; past
+## an edge there's nothing there, so they hook over it.
+func _curl_around(p: Prop, at: Vector3, normal: Vector3, fingers: Vector3) -> float:
+	var along := fingers.slide(normal)
+	if along.length() < 0.01:
+		return RELAXED_CURL
+	var tip := at + along.normalized() * PALM_TO_FINGERTIP
+	var hit := _ray(p, tip + normal * 0.03, tip - normal * 0.12)
+	if hit.is_empty() or hit.collider != p:
+		return HOOK_CURL
+	var drop: float = (at - hit.position).dot(normal)
+	return clampf(atan2(drop, PALM_TO_FINGERTIP) / HALF_PI_CURL, FLAT_CURL, HOOK_CURL)
 
 
 ## Your own view of an arm: from its shoulder to `at`, as far as the arm reaches.

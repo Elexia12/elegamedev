@@ -395,6 +395,7 @@ script = ExtResource("7_wr")
 display_name = "WRENCH"
 color = Color(1, 0.55, 0.15, 1)
 model = NodePath("../../Head/ToolModel/WrenchModel")
+grip_radius = 0.032
 handles = PackedStringArray("bolts", "valve")
 
 [node name="Straps" type="Node" parent="Tools" node_paths=PackedStringArray("model")]
@@ -403,6 +404,7 @@ script = ExtResource("12_st")
 display_name = "STRAPS"
 color = Color(0.2, 0.45, 1, 1)
 model = NodePath("../../Head/ToolModel/StrapsModel")
+grip_radius = 0.032
 
 [node name="Hands" type="Node" parent="."]
 editor_description = "E grab / let go, RMB throw, R turn upright/flat. What you carry alone sits in your hands (one or two, by size). grab_force caps what one person moves; lifting strength adds up across everyone holding it."

@@ -1,4 +1,6 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/crew_hand.gd" id="1_hand"]
 
 [sub_resource type="StandardMaterial3D" id="M_Glove"]
 albedo_color = Color(0.72, 0.56, 0.3, 1)
@@ -20,16 +22,21 @@ rings = 1
 material = SubResource("M_Glove")
 size = Vector3(0.075, 0.085, 0.03)
 
-[sub_resource type="BoxMesh" id="Mesh_finger"]
+[sub_resource type="BoxMesh" id="Mesh_finger_base"]
 material = SubResource("M_Skin")
-size = Vector3(0.015, 0.05, 0.015)
+size = Vector3(0.015, 0.028, 0.015)
+
+[sub_resource type="BoxMesh" id="Mesh_finger_tip"]
+material = SubResource("M_Skin")
+size = Vector3(0.015, 0.024, 0.015)
 
 [sub_resource type="BoxMesh" id="Mesh_thumb"]
 material = SubResource("M_Skin")
 size = Vector3(0.016, 0.042, 0.016)
 
 [node name="CrewHand" type="Node3D"]
-editor_description = "A crew member's right hand in a fingerless work glove, from the player design. Origin at the wrist, fingers down -Y. The same scene is the hand other players see (on the body) and the one you see in first person. A left hand is this with its X scale at -1."
+editor_description = "A crew member's right hand in a fingerless work glove, from the player design. Origin at the wrist, fingers down -Y. The same scene is the hand other players see (on the body) and the one you see in first person. A left hand is this with its X scale at -1. Palm faces -Z. CrewHand closes the fingers: each has two joints, plus the thumb."
+script = ExtResource("1_hand")
 
 [node name="Cuff" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.005, 0)
@@ -39,22 +46,65 @@ mesh = SubResource("Mesh_cuff")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0)
 mesh = SubResource("Mesh_palm")
 
-[node name="Finger1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.027, -0.125, 0)
-mesh = SubResource("Mesh_finger")
+[node name="Finger1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.027, -0.1, 0)
 
-[node name="Finger2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.009, -0.125, 0)
-mesh = SubResource("Mesh_finger")
+[node name="Base" type="MeshInstance3D" parent="Finger1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
+mesh = SubResource("Mesh_finger_base")
 
-[node name="Finger3" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009, -0.125, 0)
-mesh = SubResource("Mesh_finger")
+[node name="Middle" type="Node3D" parent="Finger1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.028, 0)
 
-[node name="Finger4" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.027, -0.125, 0)
-mesh = SubResource("Mesh_finger")
+[node name="Tip" type="MeshInstance3D" parent="Finger1/Middle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.012, 0)
+mesh = SubResource("Mesh_finger_tip")
 
-[node name="Thumb" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.86603, 0.5, 0, -0.5, 0.86603, 0, 0, 0, 1, -0.047, -0.05, -0.012)
+[node name="Finger2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.009, -0.1, 0)
+
+[node name="Base" type="MeshInstance3D" parent="Finger2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
+mesh = SubResource("Mesh_finger_base")
+
+[node name="Middle" type="Node3D" parent="Finger2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.028, 0)
+
+[node name="Tip" type="MeshInstance3D" parent="Finger2/Middle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.012, 0)
+mesh = SubResource("Mesh_finger_tip")
+
+[node name="Finger3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009, -0.1, 0)
+
+[node name="Base" type="MeshInstance3D" parent="Finger3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
+mesh = SubResource("Mesh_finger_base")
+
+[node name="Middle" type="Node3D" parent="Finger3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.028, 0)
+
+[node name="Tip" type="MeshInstance3D" parent="Finger3/Middle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.012, 0)
+mesh = SubResource("Mesh_finger_tip")
+
+[node name="Finger4" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.027, -0.1, 0)
+
+[node name="Base" type="MeshInstance3D" parent="Finger4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
+mesh = SubResource("Mesh_finger_base")
+
+[node name="Middle" type="Node3D" parent="Finger4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.028, 0)
+
+[node name="Tip" type="MeshInstance3D" parent="Finger4/Middle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.012, 0)
+mesh = SubResource("Mesh_finger_tip")
+
+[node name="Thumb" type="Node3D" parent="."]
+transform = Transform3D(0.86603, 0.5, 0, -0.5, 0.86603, 0, 0, 0, 1, -0.04, -0.03, -0.012)
+
+[node name="Mesh" type="MeshInstance3D" parent="Thumb"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.021, 0)
 mesh = SubResource("Mesh_thumb")

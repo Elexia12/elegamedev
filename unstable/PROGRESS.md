@@ -3,7 +3,7 @@
 _Last updated 2026-11-03 (see `git log` on `main` for the latest change)._
 
 ## Pick up here (next session)
-Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 276, smoke 29,
+Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 281, smoke 29,
 both network tests agree).
 
 **The owner's missing steps:** none. On 2026-11-03 they played it and said the breathing, the blur, carrying and the stamina
@@ -27,7 +27,10 @@ the item's near corners, where the gloves filled the screen.
 
 Done 2026-11-03, the owner's ask: palms touch what they hold. `Hands._find_grips` rays each physics step against the item's collision
 shapes and keeps the spot in the item's space; `_palm_on` lays the hand flat on it (`Hands`, and `CrewBody` through `reach`'s `hand`).
-On the sides of a two-handed item, on the side facing you of a one-handed one, palms down on the trolley bar. Fingers don't curl yet.
+On the sides of a two-handed item, on the side facing you of a one-handed one, palms down on the trolley bar.
+**Fingers curl** (`CrewHand`: two joints per finger, plus the thumb): feeling for the surface at the fingertips (`Hands._curl_around`),
+nearly flat on a box, following a round shaft, hooked over an edge; wrapped on the bar; a fist on a tool, whose grip now crosses the
+handle (`CrewTool.grip_radius`). Relaxed when empty. Same on the body.
 Items are now held as far out as they're deep from where you stand, not by their longest side, so a tall thin one comes in within an
 arm's reach. Dragged, shared or very long items: the arm still stops at its reach, so a hand can fall short.
 
@@ -213,7 +216,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 276 checks.
+- `tests/blackwater_test.gd`: 281 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).

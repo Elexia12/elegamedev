@@ -966,8 +966,8 @@ func _initialize() -> void:
 			p2.tool_out = true],
 		[0.6, func() -> void:
 			var hand: Node3D = p2.body.forearm_r
-			_check(p2.body.palm(true).distance_to(p2.tool_model.global_position) < 0.02, "a tool out, it's in their hand")
-			_check(p2.body.palm(true).distance_to(p2.head.global_transform * p2.hands.body_tool_spot) < 0.1, "which reaches where it holds it (%.2f m off)" % p2.body.palm(true).distance_to(p2.head.global_transform * p2.hands.body_tool_spot))
+			_check(p2.body.palm(true).distance_to(p2.tool_model.global_position) < 0.1, "a tool out, it's in their hand (%.2f m off)" % p2.body.palm(true).distance_to(p2.tool_model.global_position))
+			_check(p2.tool_model.global_position.distance_to(p2.head.global_transform * p2.hands.body_tool_spot) < 0.1, "which reaches where it holds it (%.2f m off)" % p2.tool_model.global_position.distance_to(p2.head.global_transform * p2.hands.body_tool_spot))
 			_check(hand.rotation.x > 0.3, "with the elbow bent (%.2f rad)" % hand.rotation.x)
 			p2.tool_out = false
 			p2.vitals.knocked = true],
@@ -1028,7 +1028,15 @@ func _initialize() -> void:
 			p.select_tool(0)],
 		[0.1, func() -> void:
 			var palm := p.hands.arm_r.get_node("Hand/Palm") as Node3D
-			_check(palm.global_position.distance_to(p.tool_model.global_position) < 0.03, "with its palm on the tool (%.2f m off)" % palm.global_position.distance_to(p.tool_model.global_position))],
+			_check(palm.global_position.distance_to(p.tool_model.global_position) < 0.06, "with its palm on the tool (%.2f m off)" % palm.global_position.distance_to(p.tool_model.global_position))
+			_check((p.hands.arm_r.get_node("Hand") as CrewHand).curl > 0.6, "and its fingers closed around it")
+			p.toggle_tool(0)],
+		[0.1, func() -> void:
+			var hand := p.hands.arm_r.get_node("Hand") as CrewHand
+			_check(hand.curl < 0.4, "empty, they relax")
+			var knuckle := hand.get_node("Finger2") as Node3D
+			_check(knuckle.rotation.x < 0.8, "(and the joints really move: %.2f rad)" % knuckle.rotation.x)
+			p.select_tool(0)],
 
 		# --- Palms on what you hold -----------------------------------------------------------
 		[0.1, func() -> void:
@@ -1046,6 +1054,9 @@ func _initialize() -> void:
 			_check_palm(p.hands.arm_r.get_node("Hand/Palm"), v, "your right palm is on the surface of what you carry")
 			_check_palm(p.hands.arm_l.get_node("Hand/Palm"), v, "and your left")
 			_check_palm(p.body.find_child("HandR", true, false).get_node("Palm"), v, "and so is your body's, as others see it")
+			var hand := p.hands.arm_r.get_node("Hand") as CrewHand
+			_check(p.body.hand_r.curl == hand.curl and hand.curl > 0.2, "the fingers close around the jack's round shaft, on both (%.2f)" % hand.curl)
+			mark_f = hand.curl
 			_req("hold", "")
 			p.hands.holding = null
 			_trolley_ahead_of(p, false)],
@@ -1057,6 +1068,7 @@ func _initialize() -> void:
 			var palm := p.hands.arm_r.get_node("Hand/Palm") as Node3D
 			var off := trolley.to_local(palm.global_position) - trolley.to_local(bar)
 			_check(p.pushing() != null and absf(off.x) < 0.04 and off.y > 0.0 and off.y < 0.09, "pushing the trolley, your palms rest on the bar (%.2f above it, %.2f off)" % [off.y, absf(off.x)])
+			_check((p.hands.arm_r.get_node("Hand") as CrewHand).curl > 0.5, "with the fingers wrapped over it")
 			_req("use", "PumpHall/Trolley")],
 
 		# --- The tool in your hand looks like it --------------------------------------------
