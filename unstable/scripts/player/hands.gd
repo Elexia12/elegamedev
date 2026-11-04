@@ -19,26 +19,28 @@ extends Node
 enum Align { FREE, UPRIGHT, FLAT }
 ## From the wrist to the middle of the palm, and the forearm's length (m): as on
 ## the body's arm.
-const PALM := 0.06
+const PALM := 0.075
 const FOREARM := 0.27
 ## Half a palm's thickness: how far the middle of the hand sits off a surface (m).
-const PALM_THICKNESS := 0.015
+const PALM_THICKNESS := 0.014
 ## How far outside something the search for its surface starts (m).
 const REACH_IN := 0.25
 ## From the middle of the palm to the fingertips (m).
-const PALM_TO_FINGERTIP := 0.09
+const PALM_TO_FINGERTIP := 0.12
 ## How closed the fingers are: empty, on a flat face, hooked over an edge, around the
 ## trolley's bar, around a tool's handle. And the angle (radians) that's a full curl
 ## over the two knuckles' worth of following a surface.
-const RELAXED_CURL := 0.25
+const RELAXED_CURL := 0.3
 const FLAT_CURL := 0.06
 const HOOK_CURL := 0.7
 const BAR_CURL := 0.72
 const TOOL_CURL := 0.8
 const HALF_PI_CURL := 1.3
-## Which way the fingers cross a tool's handle, from your eyes: up and over it, tilted
-## with the tool (ToolModel's models lean back 38 degrees).
-const TOOL_FINGERS := Vector3(0.0, 0.79, 0.62)
+## Which way the hand runs on a tool's handle, from your eyes: forward and a little
+## down, so the fingers wrap under it and the thumb lands on top, like holding a sword.
+const TOOL_FINGERS := Vector3(0.0, -0.36, -0.93)
+## Which way the back of the hand faces on a tool, from your eyes: up and to the right.
+const TOOL_HAND_BACK := Vector3(0.7, 0.7, 0.0)
 ## Fastest the hands' own movement is passed on (m/s): a respawn isn't a movement.
 const FOLLOW_LIMIT := 15.0
 const ALIGN_NAMES := ["free", "upright", "flat"]
@@ -82,7 +84,7 @@ const ALIGN_NAMES := ["free", "upright", "flat"]
 @export var throw_grace := 0.6
 @export var throw_clear := 1.2
 ## How far your arms reach, drawn (m).
-@export var arm_reach := 1.1
+@export var arm_reach := 1.5
 ## Where other players see a tool held, from the eyes (right, up, back: m). Your
 ## own view holds it further out than a real arm reaches.
 @export var body_tool_spot := Vector3(0.2, -0.5, -0.36)
@@ -447,14 +449,15 @@ func _process(_delta: float) -> void:
 		body_at_r = at_r
 		body_hand_r = hand_r
 	elif crew.tool_out and not held:
-		# A fist around the handle: the palm on its right side, the fingers going up
-		# and over it. (The handle runs along the arm, so they have to cross it.)
+		# A fist around the handle: the back of the hand up and out, where you can see
+		# it, fingers wrapping down its right side and under.
 		var radius := crew.current_tool().grip_radius
 		var across := head_basis * TOOL_FINGERS
-		var pose_r := _palm_on(crew.tool_model.global_position + head_basis.x * radius, head_basis.x, across)
+		var back_of_hand := (head_basis * TOOL_HAND_BACK).normalized()
+		var pose_r := _palm_on(crew.tool_model.global_position + back_of_hand * radius, back_of_hand, across)
 		at_r = pose_r[0]
 		hand_r = pose_r[1]
-		var body_pose := _palm_on(body_at_r + head_basis.x * radius, head_basis.x, across)
+		var body_pose := _palm_on(body_at_r + back_of_hand * radius, back_of_hand, across)
 		body_at_r = body_pose[0]
 		body_hand_r = body_pose[1]
 		curl_r = TOOL_CURL

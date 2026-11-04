@@ -247,7 +247,8 @@ func _pose_arm(arm: Node3D, elbow: Node3D, right: bool, delta: float) -> void:
 	if reaching and hand != null:
 		wrist.global_basis = hand
 	else:
-		wrist.basis = Basis.IDENTITY
+		# Hanging or swinging: palms toward the legs, thumbs forward.
+		wrist.basis = Basis(Vector3.UP, PI / 2.0 if right else -PI / 2.0)
 
 
 ## Two joints reaching a point: the shoulder's turn and the elbow's bend. The elbow

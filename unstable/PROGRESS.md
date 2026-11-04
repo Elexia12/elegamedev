@@ -3,7 +3,7 @@
 _Last updated 2026-11-03 (see `git log` on `main` for the latest change)._
 
 ## Pick up here (next session)
-Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 288, smoke 29,
+Nothing is half-built. Everything is committed on `main`, and all four test suites pass (Blackwater 294, smoke 29,
 both network tests agree).
 
 **The owner's missing steps:** none. On 2026-11-03 they played it and said the breathing, the blur, carrying and the stamina
@@ -35,9 +35,9 @@ Fixed after the owner saw it: the head stayed down after getting up, depending o
 Done 2026-11-03, the owner's ask: palms touch what they hold. `Hands._find_grips` rays each physics step against the item's collision
 shapes and keeps the spot in the item's space; `_palm_on` lays the hand flat on it (`Hands`, and `CrewBody` through `reach`'s `hand`).
 On the sides of a two-handed item, on the side facing you of a one-handed one, palms down on the trolley bar.
-**Fingers curl** (`CrewHand`: two joints per finger, plus the thumb): feeling for the surface at the fingertips (`Hands._curl_around`),
-nearly flat on a box, following a round shaft, hooked over an edge; wrapped on the bar; a fist on a tool, whose grip now crosses the
-handle (`CrewTool.grip_radius`). Relaxed when empty. Same on the body.
+**Hands rebuilt after the owner saw them backwards** (the thumb was on the wrong side for the palm): real proportions, four fingers of three joints, a thumb that swings across the palm, palms toward the legs when hanging. Still weak: the first-person wrench grip, where the hand shows nearly edge-on (tuning: `Hands.TOOL_FINGERS`, `TOOL_HAND_BACK`, `Head/ToolModel` and `Head/ArmR` in the player scene). **Fingers curl** (`CrewHand`): feeling for the surface at the fingertips (`Hands._curl_around`),
+nearly flat on a box, following a round shaft, hooked over an edge; wrapped on the bar; a fist on a tool, fingers under the handle and thumb on
+top (`CrewTool.grip_radius`, `Hands.TOOL_FINGERS`). Relaxed when empty. Same on the body.
 Items are now held as far out as they're deep from where you stand, not by their longest side, so a tall thin one comes in within an
 arm's reach. Dragged, shared or very long items: the arm still stops at its reach, so a hand can fall short.
 
@@ -223,7 +223,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
 - **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 288 checks.
+- `tests/blackwater_test.gd`: 294 checks.
 - `tests/smoke_test.gd`: 29 checks.
 - `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).

@@ -1051,9 +1051,37 @@ func _initialize() -> void:
 		[0.1, func() -> void:
 			var hand := p.hands.arm_r.get_node("Hand") as CrewHand
 			_check(hand.curl < 0.4, "empty, they relax")
-			var knuckle := hand.get_node("Finger2") as Node3D
+			var knuckle := hand.get_node("Middle") as Node3D
 			_check(knuckle.rotation.x < 0.8, "(and the joints really move: %.2f rad)" % knuckle.rotation.x)
 			p.select_tool(0)],
+
+		# --- Real hands: the thumb's on the right side, and the fingers close ---------------------
+		[0.1, func() -> void:
+			# Your own right hand, palm away from you, fingers up: the thumb is on your left.
+			# Hold your right hand with the fingers up and the palm away: the thumb is on your left.
+			# So fingers x palm-facing points to the thumb's side on a right hand, and away on a left.
+			var right := p2.body.hand_r
+			var thumb_r: Vector3 = (right.get_node("Thumb") as Node3D).global_position - (right.get_node("Palm") as Node3D).global_position
+			_check((-right.global_basis.y).cross(-right.global_basis.z).dot(thumb_r) > 0.0, "a right hand is a right hand (the thumb's on the correct side for the palm)")
+			var left := p2.body.hand_l
+			var thumb_l: Vector3 = (left.get_node("Thumb") as Node3D).global_position - (left.get_node("Palm") as Node3D).global_position
+			var wrist_l: Basis = p2.body.wrist_l.global_basis
+			_check((-wrist_l.y).cross(-wrist_l.z).dot(thumb_l) < 0.0, "and a left hand a left hand")
+			var fwd := -p2.global_basis.z
+			_check(((p2.body.hand_r.get_node("Thumb") as Node3D).global_position - (p2.body.hand_r.get_node("Palm") as Node3D).global_position).dot(fwd) > 0.0 and (p2.body.hand_r.global_basis.z).dot(p2.global_basis.x) > 0.7, "hanging, the palm faces the leg and the thumb points forward")],
+		[0.1, func() -> void:
+			var h := p.hands.arm_r.get_node("Hand") as CrewHand
+			mark_f = (h.get_node("Middle/Second") as Node3D).rotation.x
+			p.select_tool(0)],
+		[0.4, func() -> void:
+			var h := p.hands.arm_r.get_node("Hand") as CrewHand
+			var tip := h.get_node("Middle/Second/Third") as Node3D
+			_check(tip.rotation.x > 0.5 and (h.get_node("Middle/Second") as Node3D).rotation.x > 0.8, "a finger closes at all three joints")
+			var thumb_tip := h.get_node("Thumb/Tip/Bone2") as Node3D
+			var over := thumb_tip.global_position - p.tool_model.global_position
+			_check(over.dot(p.head.global_basis.y) > -0.03, "on a tool, the thumb is on top of the handle (%.3f m)" % over.dot(p.head.global_basis.y))
+			var middle_tip := h.get_node("Middle/Second/Third/Bone3") as Node3D
+			_check((middle_tip.global_position - p.tool_model.global_position).dot(p.head.global_basis.y) < 0.03, "and the fingers wrap under it")],
 
 		# --- Palms on what you hold -----------------------------------------------------------
 		[0.1, func() -> void:

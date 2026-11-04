@@ -205,7 +205,7 @@ target_position = Vector3(0, 0, -6)
 collision_mask = 21
 
 [node name="ToolModel" type="Node3D" parent="Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, -0.32, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, -0.27, -0.55)
 editor_description = "What you hold. Hands reach for this point. A tool with its own `model` shows that; otherwise Box, sized and coloured by the tool."
 
 [node name="Box" type="MeshInstance3D" parent="Head/ToolModel"]
@@ -297,7 +297,7 @@ mesh = SubResource("Mesh_s_hook")
 
 [node name="ArmL" type="Node3D" parent="Head"]
 editor_description = "What you see of your own arm (only you). The same hand, sleeve and forearm as the body's. Posed by Hands: reaches for what you hold. Out of sight when that hand is free."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, -0.42, 0.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, -0.72, -0.1)
 visible = false
 
 [node name="Sleeve" type="Node3D" parent="Head/ArmL"]
@@ -317,7 +317,7 @@ transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
 
 [node name="ArmR" type="Node3D" parent="Head"]
 editor_description = "What you see of your own arm (only you). The same hand, sleeve and forearm as the body's. Posed by Hands: reaches for what you hold. Out of sight when that hand is free."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -0.42, 0.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, -0.72, -0.1)
 
 
 [node name="Sleeve" type="Node3D" parent="Head/ArmR"]
