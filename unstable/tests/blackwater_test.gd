@@ -30,6 +30,14 @@ var fresh := true
 
 
 func _initialize() -> void:
+	# The same run every time, so a failure means something changed. Other seeds shake
+	# out rare physics: `-- --seed=N`.
+	var chosen := 1
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--seed="):
+			chosen = a.trim_prefix("--seed=").to_int()
+	seed(chosen)
+	print("random seed ", chosen)
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	steps = [
@@ -522,7 +530,8 @@ func _initialize() -> void:
 			_check((_n("PumpHall/PumpMotor") as Prop).global_position.y < -1.0, "taking the motor with them")
 			_check(not p.knocked() and p.global_position.x > -14.0 and p.global_position.x < -9.0, "standing on a slab when it goes, you ride it down, not flattened or flung (%s)" % p.global_position.snapped(Vector3.ONE * 0.1))
 			# The motor can land on you in the wreck, which is fair. Don't let that fail everything after.
-			p.vitals.wake_up()],
+			p.vitals.wake_up()
+			p._stun = 0.0],
 
 		# --- Second chance: the corridor hoist gets the motor back out ------------------
 		[0.2, func() -> void:
@@ -1275,9 +1284,9 @@ func _initialize() -> void:
 			_check(p.vitals.catching_breath > 0.0 and p.catch_breath_sound.playing and p.vitals.heavy == 0.0, "stop and rest: you get your breath back (%.1f)" % p.vitals.catching_breath)],
 		[4.0, func() -> void:
 			_check(p.vitals.catching_breath == 0.0, "and it fades out as your stamina returns (%d)" % roundi(p.vitals.stamina))
-			fresh = true],
-		[0.1, func() -> void:
-			pass],
+			fresh = true
+			# Centred on the deck again: the jolt needs room to slide it before the handle stops it.
+			_trolley_ahead_of(p, true)],
 
 		# --- Ratchet straps ------------------------------------------------------------------
 		[1.5, func() -> void:
@@ -1285,7 +1294,7 @@ func _initialize() -> void:
 			_jolt_trolley()],
 		[0.6, func() -> void:
 			var slid := _motor_on_deck().distance_to(mark)
-			_check(slid > 0.1, "unstrapped, a sudden jolt slides the motor along the deck (%.2f m)" % slid)
+			_check(slid > 0.1, "unstrapped, a sudden jolt slides the motor along the deck (%.2f m, from %s)" % [slid, mark.snapped(Vector3.ONE * 0.01)])
 			_trolley_ahead_of(p, true)],
 		[1.5, func() -> void:
 			var trolley := _n("PumpHall/Trolley") as Trolley
@@ -1451,10 +1460,14 @@ func _lower_until_supported() -> void:
 
 
 func _quiet() -> void:
-	# Keep the scripted test deterministic: no random tremors.
+	# Keep the scripted test deterministic: no random tremors, neither the timed ones
+	# nor the one each new phase starts with (its kick goes in a random direction,
+	# and it hits whichever check the clock has reached).
 	m.tremors.calm_interval = 9999.0
 	m.tremors.unstable_interval = 9999.0
 	m.tremors._next = 9999.0
+	if m.clock.phase_changed.is_connected(m._on_phase_changed):
+		m.clock.phase_changed.disconnect(m._on_phase_changed)
 
 
 func _check_spawn() -> void:

@@ -256,14 +256,14 @@ Tests, all passing on `main`:
 ## Blockers / risks
 - No hard blockers.
 - Never tested on two real machines or with 3–4 players (localhost only). Remote-player smoothing is untested.
-- A careful hoist can still knock the motor's condition in some runs. The check "careful hoisting costs nothing more" is
-  flaky: on 2026-10-29 identical runs gave 41% (FAIL) and 44% (pass). If it fails alone, rerun before suspecting your
-  change. Look at it when tuning the hoist.
-- **Flaky Blackwater checks:** rerun before suspecting your change. Roughly one run in six, a real launch during the collapse
-  leaves a different wreck, and "the hoist lifts the trolley off the floor (y=0.55)" fails later on (seen in the one failing run
-  compared against a clean one; the lift itself is fine). A launch can also set off a second one: putting the motor back can
-  push it into a slab (390 m/s, caught the same way). Also random: "it cracks" (0 cracks), "careful hoisting" (above), "a sudden jolt slides the motor" (0.06 and 0.01 m: the jolt is marginal), and "halfway down: still quiet" (once, cause unknown; it now prints the stamina and state, so read that if it recurs). Also "standing on a slab when it goes": the motor can land on you, which is fair in play (seen once; the player is woken so it stays one failure). Roughly one run in three hits one of these.
-  The "launched at" warnings for the motor and trolley at z = -16.8 and for the rubble are the tests' own teleports.
+- A careful hoist can still knock the motor's condition in some seeds (41% vs 44% lost on 2026-10-29). Look at it when tuning the hoist.
+- **Blackwater's test runs one fixed seed, with no random tremors** (fixed 2026-11-04). The flaky "sudden jolt" check: the tremor that
+  starts each phase ignored `_quiet()` and fired at clock 135 s, kicking the motor in a random direction toward the handle, which stops
+  its slide at about -0.15 m. `_quiet()` now stops phase tremors too, and the motor is re-seated before the jolt. A failure on the
+  default seed now means something changed, so don't rerun it away.
+  Other seeds find rare physics such as the launch bug: `-- --seed=N`, worth a few after physics changes. Of seeds 1-10, seven pass. Still
+  depending on chance there: seed 2 "it cracks" (warning cracks are chance within the window), seed 5 "careful hoisting" (38% lost), seed 8
+  "standing on a slab when it goes" (the motor can land on you, fair in play; the next check, the corridor hoist's prompt, fails with it).
 - Sounds were chosen by ear on the listening page, not yet in play. Volume cuts were judged there, not in the game's mix.
 
 ## Next steps (owner's call on order)
