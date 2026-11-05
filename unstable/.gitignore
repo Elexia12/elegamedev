@@ -2,3 +2,5 @@
 .godot/
 /android/
 __pycache__/
+# Exported builds
+*.exe

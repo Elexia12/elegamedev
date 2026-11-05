@@ -17,6 +17,7 @@ and the collapse happens *to* you: the floor shakes, water rises, and the floor 
   Clients get whichever mission the host runs.
 - Command-line shortcuts: `-- --solo`, `-- --host`, `-- --join=192.168.1.20`, `-- --mission=1` (0 = Blackwater, 1 = Reactor).
 - Two-machine test: one player hosts (forward UDP 24565 if not on LAN), the other joins by IP.
+- To send someone the game: Project > Export > Export Project (preset "Windows Desktop", one `UNSTABLE.exe` with everything in it; git ignores it). Both players need the same build.
 
 ---
 
