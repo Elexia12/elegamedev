@@ -109,6 +109,10 @@ func _ready() -> void:
 	current_value = value
 	_home = transform
 	_safe_position = global_position
+	# A client's copy is moved every drawn frame toward the host's pose, so it's
+	# smooth already: drawing it between physics steps too would hold it back.
+	if not multiplayer.is_server():
+		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	if impact_sound:
 		_impact_pitch = impact_sound.pitch_scale
 	if label:
@@ -154,6 +158,7 @@ func lock_secured(where: Transform3D) -> void:
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	global_transform = where
+	reset_physics_interpolation()
 
 
 func is_locked() -> bool:
@@ -180,6 +185,7 @@ func _undo_launch() -> void:
 			add_collision_exception_with(b)
 			b.add_collision_exception_with(self)
 	global_position = _safe_position
+	reset_physics_interpolation()
 	linear_velocity = _last_velocity.limit_length(max_speed)
 	angular_velocity = Vector3.ZERO
 

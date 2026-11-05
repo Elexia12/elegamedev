@@ -1,8 +1,10 @@
 class_name CrewMember
 extends CharacterBody3D
 ## First-person crew member. The child nodes do most of the work:
-##   Head/Camera3D/InteractRay  finds InteractPoints (valves, pendants, bolts)
-##   Head/Camera3D/GrabRay      finds the surface you're looking at: props to grab
+##   Head/InteractRay           finds InteractPoints (valves, pendants, bolts)
+##   Head/GrabRay               finds the surface you're looking at: props to grab
+##   Head/Camera3D              your view, with your own arms and tool on it. It's
+##                              placed every drawn frame (see _process).
 ##   Tools/Wrench, Straps       the CrewTools (child order = hotkeys). The
 ##                              level's Crew roster `loadout` picks which ones
 ##                              this mission hands out.
@@ -74,6 +76,8 @@ var _held_button := ""
 var _drive_sent := Vector3.ZERO
 var _stun := 0.0
 var _hit_shake := 0.0
+## How the view is knocked about right now (tremors, hits, dazed).
+var _view_shake := Basis.IDENTITY
 ## Owner: how fast the trolley is dragging you (on top of your own walking).
 var _dragged := Vector3.ZERO
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -82,10 +86,10 @@ var tools: Array[CrewTool] = []
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
-@onready var interact_ray: RayCast3D = $Head/Camera3D/InteractRay
-@onready var grab_ray: RayCast3D = $Head/Camera3D/GrabRay
-@onready var tool_model: Node3D = $Head/ToolModel
-@onready var tool_box: MeshInstance3D = $Head/ToolModel/Box
+@onready var interact_ray: RayCast3D = $Head/InteractRay
+@onready var grab_ray: RayCast3D = $Head/GrabRay
+@onready var tool_model: Node3D = $Head/Camera3D/ToolModel
+@onready var tool_box: MeshInstance3D = $Head/Camera3D/ToolModel/Box
 @onready var heavy_sound: LoopSound = $Head/HeavyBreathSound
 @onready var catch_breath_sound: LoopSound = $Head/CatchBreathSound
 @onready var body: CrewBody = $Body
@@ -117,6 +121,14 @@ func _ready() -> void:
 	grab_ray.add_exception(self)
 	var mine := is_multiplayer_authority()
 	camera.current = mine
+	if mine:
+		# Physics moves you 60 times a second, but screens draw up to 240. The world is
+		# drawn between physics steps (physics interpolation), and your view is placed
+		# every drawn frame, so mouse look is never held back to the physics rate.
+		camera.top_level = true
+		camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	# Another player's tool is put in their hand every frame (Hands).
+	tool_model.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	interact_ray.enabled = mine
 	grab_ray.enabled = mine
 	if mine:
@@ -129,6 +141,7 @@ func _ready() -> void:
 		var spawn := mission.crew.spawn_marker(id)
 		global_position = spawn.global_position
 		rotation.y = spawn.global_rotation.y
+		reset_physics_interpolation()
 		mission.incident_log.client_event.connect(func(kind: String, text: String) -> void:
 			if kind == "release":
 				hands.on_dropped(text)
@@ -142,6 +155,13 @@ func _ready() -> void:
 
 ## `tool` is replicated: from someone on a different build it can be a number this
 ## machine has no tool for, and that mustn't take the game down.
+## Mine: put the view where your head is drawn this frame (between physics steps),
+## turned as far as the mouse has turned it.
+func _process(_delta: float) -> void:
+	if camera.top_level:
+		camera.global_transform = Transform3D(head.global_basis * _view_shake, head.get_global_transform_interpolated().origin)
+
+
 func current_tool() -> CrewTool:
 	return tools[mini(tool, tools.size() - 1)]
 
@@ -324,7 +344,7 @@ func _interact() -> void:
 		if t.has_method("use_prompt") and t.use_prompt(self) != "":
 			mission.send("use", path_to(t))
 		else:
-			hands.grab(t, aim_point, camera.global_position.distance_to(aim_point))
+			hands.grab(t, aim_point, head.global_position.distance_to(aim_point))
 
 
 ## R: turn what you're holding (free → upright → flat).
@@ -421,6 +441,7 @@ func _on_knocked_out(reason: String) -> void:
 func _on_recovered() -> void:
 	global_position = mission.crew.spawn_position(get_multiplayer_authority())
 	velocity = Vector3.ZERO
+	reset_physics_interpolation()
 
 
 ## Owner: alone in the mission there's nobody to revive you. [R] gets you up.
@@ -605,15 +626,21 @@ func _drive(machine: Node, input: Vector2) -> void:
 func _shake_camera(delta: float) -> void:
 	_hit_shake = move_toward(_hit_shake, 0.0, delta * 1.5)
 	var s := clampf(mission.tremors.shake + _hit_shake, 0.0, 1.0) * max_shake
-	camera.rotation = Vector3(randf_range(-s, s), randf_range(-s, s), randf_range(-s, s) * 0.5)
+	var turn := Vector3(randf_range(-s, s), randf_range(-s, s), randf_range(-s, s) * 0.5)
 	# Dazed: the view tilts while stunned.
-	camera.rotation.z += 0.25 if helpless() else 0.0
+	turn.z += 0.25 if helpless() else 0.0
+	_view_shake = Basis.from_euler(turn)
+	# Your aim shakes with your view.
+	interact_ray.basis = _view_shake
+	grab_ray.basis = _view_shake
+	if not camera.top_level:
+		camera.basis = _view_shake
 
 
 func _update_aim() -> void:
 	interact_ray.force_raycast_update()
 	grab_ray.force_raycast_update()
-	var from := camera.global_position
+	var from := head.global_position
 	aim_target = null
 	aim_point = grab_ray.to_global(grab_ray.target_position)
 	var body_dist := INF
@@ -631,8 +658,8 @@ func _update_aim() -> void:
 ## Owner: the passed-out teammate we're looking at and close enough to reach.
 ## (Crew bodies aren't on the rays' layers, so this looks along the aim itself.)
 func _downed_teammate_in_aim(wall_dist: float) -> CrewMember:
-	var from := camera.global_position
-	var aim := -camera.global_basis.z
+	var from := head.global_position
+	var aim := -grab_ray.global_basis.z
 	for c in mission.crew.members():
 		if c == self or not c.knocked():
 			continue

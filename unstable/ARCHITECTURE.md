@@ -9,6 +9,18 @@ How the code is organised, and the decisions behind it that should hold. Level l
   `MissionSpawner` replicates it to clients.
 - `scripts/net.gd` (autoload `Net`) is a thin ENet wrapper. Solo uses `OfflineMultiplayerPeer` and runs the same code.
 
+## Drawing between physics steps
+Physics runs at 60 steps a second; screens can draw 240 frames. `physics/common/physics_interpolation` is on, so Godot draws physics-moved things
+between steps. Without it, anything you keep in view while moving jumps every few frames and looks blurred. Rules that follow from it:
+- **Your view is placed every drawn frame:** `Head/Camera3D` is `top_level` with interpolation off on the owning peer, and `CrewMember._process`
+  puts it at the head's interpolated position, turned as far as the mouse has turned it. Mouse look stays instant. Your arms and tool ride the camera.
+- **Game logic uses the head, not the camera:** aim rays are on `Head`, and `Hands` works your tool's position out from the head. The camera is a
+  fraction of a step away from where physics has you.
+- **Anything moved every drawn frame turns interpolation off,** or it would be held back to the physics rate: the camera, `ToolModel`, and a client's
+  copy of each prop (`Prop._ready`). To find where something is drawn this frame, use `get_global_transform_interpolated()` (another player's tool in
+  their hand does).
+- **After a teleport, call `reset_physics_interpolation()`,** or it's drawn sliding there (respawns, `Prop` resets).
+
 ## Exports keep scenes as text
 `editor/export/convert_text_resources_to_binary` is **off in `project.godot`, on purpose**. With it on (Godot's default, 4.7.2), every
 exported game silently lost the `PackedStringArray` values set in scenes on script properties: `Crew.loadout`, so every tool appeared;

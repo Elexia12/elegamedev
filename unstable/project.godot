@@ -26,6 +26,10 @@ window/size/viewport_height=900
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[editor]
+
+export/convert_text_resources_to_binary=false
+
 [input]
 
 move_forward={
@@ -128,6 +132,7 @@ pause={
 
 [physics]
 
+common/physics_interpolation=true
 3d/physics_engine="Jolt Physics"
 jolt_physics_3d/simulation/velocity_steps=15
 jolt_physics_3d/simulation/position_steps=6
@@ -136,7 +141,3 @@ jolt_physics_3d/simulation/penetration_slop=0.002
 [rendering]
 
 rendering_device/driver.windows="d3d12"
-
-[editor]
-
-export/convert_text_resources_to_binary=false

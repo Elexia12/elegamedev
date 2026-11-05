@@ -148,15 +148,15 @@ var _grip_r := {}
 var _hand_rest_l := Basis.IDENTITY
 var _hand_rest_r := Basis.IDENTITY
 
-@onready var arm_l: Node3D = $"../Head/ArmL"
-@onready var arm_r: Node3D = $"../Head/ArmR"
+@onready var arm_l: Node3D = $"../Head/Camera3D/ArmL"
+@onready var arm_r: Node3D = $"../Head/Camera3D/ArmR"
 
 
 func _ready() -> void:
 	crew = get_parent() as CrewMember
 	_hand_rest_l = (arm_l.get_node("Hand") as Node3D).basis
 	_hand_rest_r = (arm_r.get_node("Hand") as Node3D).basis
-	_tool_home = (crew.get_node("Head/ToolModel") as Node3D).position
+	_tool_home = (crew.get_node("Head/Camera3D/ToolModel") as Node3D).position
 
 
 ## Can this player, with whoever else has hold of it, lift `p` off the ground,
@@ -430,7 +430,10 @@ func _process(delta: float) -> void:
 	crew.tool_model.basis = tilt.scaled(Vector3.ONE * clampf(_draw / 0.25, 0.01, 1.0))
 	if mine:
 		crew.tool_model.position = _tool_home + tool_away_offset * away
-	var at_r := crew.tool_model.global_position
+	# Where your own tool is, worked out from the head like everything else here (the
+	# camera it rides is placed for drawing, a fraction of a step away).
+	var tool_at := crew.head.to_global(crew.tool_model.position) if mine else crew.tool_model.global_position
+	var at_r := tool_at
 	var body_at_r := crew.head.global_transform * body_tool_spot
 	var at_l := Vector3.ZERO
 	var hand_r: Variant = null
@@ -483,7 +486,7 @@ func _process(delta: float) -> void:
 		var across := head_basis * tilt * TOOL_FINGERS
 		var back_of_hand := (head_basis * tilt * TOOL_HAND_BACK).normalized()
 		body_at_r = (crew.global_transform * belt_spot).lerp(body_at_r, _draw)
-		var pose_r := _palm_on(crew.tool_model.global_position + back_of_hand * radius, back_of_hand, across)
+		var pose_r := _palm_on(tool_at + back_of_hand * radius, back_of_hand, across)
 		at_r = pose_r[0]
 		hand_r = pose_r[1]
 		var body_pose := _palm_on(body_at_r + back_of_hand * radius, back_of_hand, across)
@@ -503,8 +506,10 @@ func _process(delta: float) -> void:
 	crew.body.hand_l.curl = curl_l
 	# On another player, the tool is in their body's hand.
 	if not mine and crew.tool_model.visible:
-		var into_palm := crew.body.wrist_r.global_basis.z.normalized()
-		crew.tool_model.global_position = crew.body.palm(true) - into_palm * (PALM_THICKNESS + shown_tool().grip_radius)
+		# Where their hand is drawn this frame, between physics steps.
+		var wrist := crew.body.wrist_r.get_global_transform_interpolated()
+		var into_palm := wrist.basis.z.normalized()
+		crew.tool_model.global_position = wrist * (Vector3.DOWN * PALM) - into_palm * (PALM_THICKNESS + shown_tool().grip_radius)
 
 
 ## The tool whose model is showing: during a change, the old one until it's down.

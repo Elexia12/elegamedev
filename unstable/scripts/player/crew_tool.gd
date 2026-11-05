@@ -9,7 +9,7 @@ extends Node
 
 @export var display_name := "TOOL"
 @export var color := Color.WHITE
-## This tool's own model (a child of Head/ToolModel), shown while it's selected.
+## This tool's own model (a child of Head/Camera3D/ToolModel), shown while it's selected.
 @export var model: Node3D
 ## How far from the model's centre the palm rests on it (m).
 @export var grip_radius := 0.05

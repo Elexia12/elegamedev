@@ -219,9 +219,10 @@ Tune it in the Inspector:
 Player (CrewMember)
 ├─ Body (CrewBody)        what others see: crew_body.tscn, a pivot at every joint, Ragdoll (crew_ragdoll.tscn), HandL/HandR (crew_hand.tscn)
 ├─ Head
-│  ├─ Camera3D            InteractRay, GrabRay
-│  ├─ ToolModel           Box (a tool with no model), WrenchModel, StrapsModel
-│  ├─ ArmL, ArmR          what you see of your own arms: Sleeve, Forearm, Hand (crew_hand.tscn)
+│  ├─ InteractRay, GrabRay  what you aim at
+│  ├─ Camera3D            your view, placed every drawn frame; your own arms and tool ride it:
+│  │  ├─ ToolModel        Box (a tool with no model), WrenchModel, StrapsModel
+│  │  └─ ArmL, ArmR       what you see of your own arms: Sleeve, Forearm, Hand (crew_hand.tscn)
 │  └─ HeavyBreathSound, CatchBreathSound
 ├─ Tools                  Winch, Pressure, Wrench, Straps (the level's loadout picks them)
 ├─ Hands                  grab, carry, throw, turn; poses the arms

@@ -1172,6 +1172,10 @@ func _initialize() -> void:
 			# With this on, an exported game loses every list set in a scene: the loadout
 			# (so all the tools), the mission names, what a tool works on.
 			_check(not ProjectSettings.get_setting("editor/export/convert_text_resources_to_binary", true), "exports keep the scenes as text")
+			# Physics runs at 60 a second; screens draw up to 240. Without these, whatever you
+			# keep in view while moving jumps every few frames and looks blurred.
+			_check(ProjectSettings.get_setting("physics/common/physics_interpolation", false), "the world is drawn between physics steps")
+			_check(p.camera.top_level and p.camera.physics_interpolation_mode == Node.PHYSICS_INTERPOLATION_MODE_OFF, "and your view is placed every drawn frame")
 			p.tool = 99
 			_check(p.current_tool() == p.tools[1], "a tool number this machine doesn't have (someone on another build) doesn't crash it")],
 		[0.6, func() -> void:
