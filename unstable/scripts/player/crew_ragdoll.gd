@@ -14,8 +14,8 @@ extends Node3D
 @export var max_speed := 12.0
 ## A shove at the moment of collapse (m/s), so it doesn't fold straight down.
 @export var collapse_shove := 0.6
-## Which layers it collides with: the world (1), props (4), the reactor's gate (16).
-@export_flags_3d_physics var collides_with := 21
+## Which layers it collides with: the world (1), props (4).
+@export_flags_3d_physics var collides_with := 5
 
 ## Physics bodies that make up the body, each with the pivot it drives.
 var active := false

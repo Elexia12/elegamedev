@@ -8,10 +8,6 @@ extends Node3D
 ##   %Tremors          shakes the facility: camera shake, shoves, falling rubble
 ##   %IncidentLog      incident list (+ the few messages that must be text)
 ##   %Crew             spawns crew members per connected peer
-## Some levels also have (all optional):
-##   %PressureNetwork  coolant pressure, overpressure burst + water jet
-##   %Toolkit          the team's winch cables
-##   %ExtractionZone   the Flooded Reactor's lift
 ## Facility parts (gates, supports, hoists, flood zones, cargo, rubble)
 ## simulate themselves.
 ##
@@ -42,9 +38,6 @@ var _collapse_pulse := 0.0
 @onready var incident_log: IncidentLog = %IncidentLog
 @onready var crew: CrewRoster = %Crew
 @onready var overview_camera: Camera3D = %OverviewCamera
-@onready var pressure_network: PressureNetwork = get_node_or_null("%PressureNetwork")
-@onready var toolkit: Toolkit = get_node_or_null("%Toolkit")
-@onready var extraction: ExtractionZone = get_node_or_null("%ExtractionZone")
 
 
 ## The Mission a node belongs to (walks up the tree).
@@ -74,11 +67,6 @@ func water_surface_at(p: Vector3) -> float:
 		if is_ancestor_of(z):
 			y = maxf(y, z.surface_at(p))
 	return y
-
-
-## Push from a burst water jet at `p` (zero if this level has none).
-func jet_push_at(p: Vector3) -> Vector3:
-	return pressure_network.jet_push_at(p) if pressure_network else Vector3.ZERO
 
 
 ## Distance from this machine's own crew member to `p` (INF if none yet).
@@ -155,21 +143,11 @@ func request(action: String, a: String, b: String, v: Vector3, f: float, w: Vect
 			for m in machines():
 				if m.operator_id() == sender:
 					reply = m.release(player)
-		"winch_attach":
-			# a/v = first end (path, local), b/w = second end.
-			if toolkit:
-				reply = toolkit.attach_cable(a, v, b, w, player.head.global_position, CrewMember.AIM_REACH + 2.0)
-		"winch_detach":
-			if toolkit:
-				reply = toolkit.detach_cable(point)
 		"valve":
 			var valve := point.get_parent() as Valve if point else null
 			if valve:
 				valve.turn(v.x)
 				reply = "%s %d%% open" % [valve.display_name, roundi(valve.opening * 100.0)]
-		"lever":
-			if extraction:
-				extraction.toggle(player.display_name)
 		"report":
 			incident_log.incident(a)
 		"revive":
@@ -208,9 +186,6 @@ func _on_facility_collapsed() -> void:
 	state = State.COLLAPSING
 	_collapse_timer = collapse_duration
 	incident_log.incident("The facility collapsed")
-	for s: Support in get_tree().get_nodes_in_group("supports"):
-		if is_ancestor_of(s):
-			s.damage(1000.0)
 	contract.on_collapse()
 
 

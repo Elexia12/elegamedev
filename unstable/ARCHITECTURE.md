@@ -9,15 +9,20 @@ How the code is organised, and the decisions behind it that should hold. Level l
   `MissionSpawner` replicates it to clients.
 - `scripts/net.gd` (autoload `Net`) is a thin ENet wrapper. Solo uses `OfflineMultiplayerPeer` and runs the same code.
 
+## Exports keep scenes as text
+`editor/export/convert_text_resources_to_binary` is **off in `project.godot`, on purpose**. With it on (Godot's default, 4.7.2), every
+exported game silently lost the `PackedStringArray` values set in scenes on script properties: `Crew.loadout`, so every tool appeared;
+`Main.mission_names`; `CrewTool.handles`. Running from the editor is unaffected, so tests and the editor can't see this kind of bug.
+Why Godot drops them wasn't investigated. It was measured by exporting and printing the values.
+
 ## One generic Mission, one Contract per level
 - The level root is `Mission` (`scripts/facility/mission.gd`). It only does three things: receive player requests,
   run the ending, and replicate state.
 - **Decision:** everything level-specific lives in the `%Contract` child, a subclass of `scripts/facility/contract.gd`:
-  `ReactorContract` or `SalvageContract`. It owns the HUD status, objectives/manifest, banner, briefing, controls
+  `SalvageContract` so far. It owns the HUD status, objectives/manifest, banner, briefing, controls
   hint, how the run ends, and the results data. The HUD (`scripts/ui/hud.gd`) and the results screen only display
   what the Contract returns. New levels add a Contract; they don't touch Mission.
-- Some systems are optional (`%PressureNetwork`, `%Toolkit`, `%ExtractionZone`: reactor only). Code guards for null.
-  `Crew.loadout` picks which of the player's tools a level hands out (Blackwater: Wrench and Straps).
+- `Crew.loadout` picks which of the player's tools a level hands out (Blackwater: Wrench and Straps).
 - **Decision:** systems are editor-visible nodes, with tuning in `@export`s and reactions as signal connections in the
   `.tscn`. The owner reads the game through the scene tree.
 
@@ -157,7 +162,7 @@ How the code is organised, and the decisions behind it that should hold. Level l
   painted on the wall (shaded Label3D, no outline, always there); everything else is read from the world (water
   rising, the wheel turning, the corridor's warnings) or the aim prompt. No gauges, no stress or kN readouts. The
   briefing hides once you enter the station (`SalvageContract.briefing()`). Teammates' name tags and the `−120 cr`
-  damage pop stay. The Reactor (older prototype) still has its labels (`ProximityLabel`, valve `show_label`).
+  damage pop stay.
 - The pause menu's controls line comes from `Contract.controls_hint()`.
 - The HUD's `FaintBlur` (`shaders/faint_blur.gdshader`, reads the screen's mipmaps) sits below the rest of the HUD, so text stays sharp.
 
@@ -205,5 +210,5 @@ off-axis frustum through the glass's edges, starting at the glass. The picture i
 someone is within `active_distance` in front of it, since it draws the scene twice.
 
 ## Collision layers (values)
-1 world, 2 crew, 4 props, 8 interact points, 16 the reactor's gate, 32 ragdoll parts (set in `CrewRagdoll`; the scene's parts say 0). Render layers: 2 your own body (hidden from player
+1 world, 2 crew, 4 props, 8 interact points, 32 ragdoll parts (set in `CrewRagdoll`; the scene's parts say 0). Render layers: 2 your own body (hidden from player
 cameras), 4 your own first-person arms and tool (hidden from mirrors).

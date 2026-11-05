@@ -521,7 +521,7 @@ func _update_draw(delta: float, hands_full: bool) -> void:
 		_draw = 0.0
 		_draw_speed = 0.0
 		return
-	var wanted := crew.tool if crew.tool_out else -1
+	var wanted := mini(crew.tool, crew.tools.size() - 1) if crew.tool_out else -1
 	if _tool_in_hand != wanted and _draw <= 0.03:
 		_tool_in_hand = wanted
 		_draw = 0.0

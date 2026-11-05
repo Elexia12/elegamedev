@@ -33,7 +33,7 @@ signal recovered
 @export var jump_cost := 8.0
 ## Per second of swimming upward.
 @export var swim_cost := 6.0
-## Per second with a tool working (wrench, straps, winch).
+## Per second with a tool working (wrench, straps).
 @export var tool_cost := 3.0
 ## Per second at the most your hands can carry: a share of what you lift, squared.
 @export var carry_cost := 11.0

@@ -1167,7 +1167,18 @@ func _initialize() -> void:
 			_check(absf(p.tool_model.position.y - mark_f) < 0.15, "changing your mind halfway, it turns back smoothly (moved %.2f m)" % absf(p.tool_model.position.y - mark_f))
 			p.toggle_tool(0)],
 		[0.6, func() -> void:
-			_check(p.tool_out and p.tool == 0 and p.tool_model.visible and p.hands.arm_r.visible, "a tool's number takes it out")],
+			_check(p.tool_out and p.tool == 0 and p.tool_model.visible and p.hands.arm_r.visible, "a tool's number takes it out")
+			_check(p.tools.size() == 2 and p.tools[0].name == &"Wrench" and p.tools[1].name == &"Straps", "this job's tools: the wrench and the straps")
+			# With this on, an exported game loses every list set in a scene: the loadout
+			# (so all the tools), the mission names, what a tool works on.
+			_check(not ProjectSettings.get_setting("editor/export/convert_text_resources_to_binary", true), "exports keep the scenes as text")
+			p.tool = 99
+			_check(p.current_tool() == p.tools[1], "a tool number this machine doesn't have (someone on another build) doesn't crash it")],
+		[0.6, func() -> void:
+			_check(p.hands.shown_tool() == p.tools[1], "their hand shows the last tool instead")
+			p.tool = 0],
+		[0.6, func() -> void:
+			pass],
 
 		# --- In your hands: one or two, and what that leaves for tools ------------------------
 		[0.1, func() -> void:

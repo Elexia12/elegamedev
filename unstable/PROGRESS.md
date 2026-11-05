@@ -6,8 +6,7 @@ session with no memory of the conversation: read this section, then `ARCHITECTUR
 ## Start here
 
 **State:** nothing is half-built. Everything is committed on `main`, and the working tree is clean apart from `../.claude/` and
-`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 302 checks, smoke 29, both network
-tests agree. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
+`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 306 checks, and the network test agrees. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
 
 **What this session built, all played and approved by the owner unless noted:** stamina as the health bar, passing out and reviving,
 lifting together, carried items in visible hands, tools you take out, the crew model and its procedural animation (from the
@@ -61,6 +60,16 @@ trolley's feel, debris rules, the hoist unhook. All played solo: **nobody has pl
 - **Other seeds:** the default seed is clean, but seeds 2, 5 and 8 each fail a check that depends on chance (see "Blockers / risks").
 
 ## Log, newest first
+
+Done 2026-11-04, from the owner's first real two-player test (their words: no disagreements between what each player saw):
+- **Every exported game had all the tools, and crashed whoever it played with** (the owner ran the editor, their friend the `.exe`). Godot's export
+  was dropping lists set in scenes, so the level's tool list came out empty, which means "all of them". The friend's tool number then went past
+  the end of the owner's two tools. Fixed at the cause (see "Exports keep scenes as text" in `ARCHITECTURE.md`), and a tool number a machine
+  doesn't have no longer crashes it. Measured in a real export, on a host and a client.
+- **That export bug also emptied the menu's mission list and each tool's `handles`,** so a friend on the `.exe` never got "switch to" hints.
+- **The Flooded Reactor is gone,** as the owner asked, with what only it used: the winch and pressure tools, the gate, cables, bollards, supports and
+  braces, the extraction lever and lift, the pressure network, the drain pump's old script, the HUD's pressure bar, and its two tests (`smoke_test`,
+  `net_test`). The mission dropdown stays, with one entry, for new levels. `git log` has it all (last there: `a6deadb`). Sound files only it used are still in `audio/`.
 
 Done 2026-11-04, the owner's ask: the mirror at the bay entrance is gone, since they don't need it any more. The component stays
 (`scenes/components/mirror.tscn`) as they asked earlier, and no level uses it: drop it into a level to look at your own body again. Its
@@ -273,12 +282,10 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
     station failure at 15 min.
   - Sound everywhere it matters, from CC0 recordings, driven by replicated state (every player hears the same),
     including everyone's footsteps (concrete / shallow water / wading).
-- **The Flooded Reactor** (first prototype, GDD §8): winch / pressure tool, jammed gate, lift extraction.
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 294 checks.
-- `tests/smoke_test.gd`: 29 checks.
-- `tests/blackwater_net_test.gd` and `tests/net_test.gd`: host and client agree, over localhost ENet (including how
+- `tests/blackwater_test.gd`: 306 checks.
+- `tests/blackwater_net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
 
 ## Recently settled (don't reopen without the owner)
@@ -344,7 +351,7 @@ Tests, all passing on `main`:
      lowering a loop's level there can do nothing);
    - new `.wav` files need `compress/mode=0` (and `edit/loop_mode=2` for `*_loop`) in their `.import`;
    - volume/pitch per node: `full_db`, `pitch_low`/`pitch_high` (LoopSound), `pitch_scale` (one-shots).
-   Not covered yet: the swing door, the reactor's pressure network.
+   Not covered yet: the swing door.
 3. **Network readiness** (recommended next, see "Start here"): a lag/packet-loss test, and a player disconnecting mid-run.
 4. Playtest Blackwater (ideally online) and tune from feel:
    - the new layout: hoisting from the booth, the tunnel route's difficulty (debris, ramp, flooding)
@@ -352,7 +359,7 @@ Tests, all passing on `main`:
    - corridor tolerance
    - fragility and damage thresholds
    - flood rates
-5. An emergency drain pump (the spec's other deferred tool; ratchet straps are done).
+5. An emergency drain pump (the spec's other deferred tool; ratchet straps are done). The reactor's `drain_pump.gd` was removed with it, and ran off its pressure network, so this starts fresh.
 6. Low-poly art and a lighting pass.
 7. **Make new levels easier (the owner's call, 2026-11-03: after the other goals).** A throwaway level of only the 8 required
    nodes plus unwired parts ran a full solo mission with no errors, but only the crate was actually used. To do:

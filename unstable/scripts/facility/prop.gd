@@ -275,10 +275,6 @@ func _physics_process(delta: float) -> void:
 		if submerged > 0.0:
 			apply_central_force(Vector3.UP * mass * 9.8 * buoyancy * submerged)
 			apply_central_force(-linear_velocity * mass * water_drag * submerged)
-		var jet := mission.jet_push_at(global_position)
-		if jet != Vector3.ZERO:
-			sleeping = false
-			apply_central_force(jet * mass)
 		_check_impact()
 	_last_velocity = linear_velocity
 	_velocity_history.pop_front()
@@ -286,8 +282,6 @@ func _physics_process(delta: float) -> void:
 	if not _locked and mission.running():
 		if water_damage > 0.0 and value > 0 and submerged > 0.5:
 			condition = maxf(minf(condition, 25.0), condition - water_damage / value * 100.0 * delta)
-		if mission.extraction:
-			secured = mission.extraction.contains(global_position)
 	current_value = value * condition / 100.0
 
 

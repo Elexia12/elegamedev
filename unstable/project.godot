@@ -136,3 +136,7 @@ jolt_physics_3d/simulation/penetration_slop=0.002
 [rendering]
 
 rendering_device/driver.windows="d3d12"
+
+[editor]
+
+export/convert_text_resources_to_binary=false

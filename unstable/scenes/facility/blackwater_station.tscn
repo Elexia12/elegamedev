@@ -184,7 +184,6 @@ sun = NodePath("../Environment/Sun")
 calm_interval = 55
 unstable_interval = 14
 rubble_chance = 0.25
-support_damage = 0
 
 [node name="DustHall" type="CPUParticles3D" parent="Tremors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 6.8, -10)

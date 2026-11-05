@@ -12,11 +12,9 @@ extends Node3D
 @export var unstable_interval := 9.0
 ## Chance per tremor (at full strength) that each piece of rubble falls.
 @export var rubble_chance := 0.3
-## Support health lost per tremor at full strength.
-@export var support_damage := 5.0
 @export var sun: DirectionalLight3D
 
-## 0..1 current shaking, decays over time. Read by cameras, supports, dust.
+## 0..1 current shaking, decays over time. Read by cameras and dust.
 var shake := 0.0
 var _last_shake := 0.0
 ## Optional non-positional rumble played when a tremor hits.
@@ -53,9 +51,6 @@ func tremor(strength: float) -> void:
 		var kick := Vector3(randf_range(-1, 1), 0.0, randf_range(-1, 1)).normalized()
 		p.sleeping = false
 		p.apply_central_impulse((kick * 0.8 + Vector3.UP * 0.6) * p.mass * strength)
-	for s: Support in get_tree().get_nodes_in_group("supports"):
-		if mission.is_ancestor_of(s):
-			s.damage(support_damage * strength * randf_range(0.5, 1.5))
 	for r in get_tree().get_nodes_in_group("rubble"):
 		if r is Prop and r.dormant and mission.is_ancestor_of(r) and randf() < rubble_chance * strength:
 			r.wake()

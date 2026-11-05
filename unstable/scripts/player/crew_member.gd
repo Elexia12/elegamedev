@@ -1,10 +1,9 @@
 class_name CrewMember
 extends CharacterBody3D
 ## First-person crew member. The child nodes do most of the work:
-##   Head/Camera3D/InteractRay  finds InteractPoints (cable ends, valves, lever)
-##   Head/Camera3D/GrabRay      finds the surface you're looking at: props to
-##                              grab, anything to hook a winch cable to
-##   Tools/Winch, Pressure, Wrench  the CrewTools (child order = hotkeys). The
+##   Head/Camera3D/InteractRay  finds InteractPoints (valves, pendants, bolts)
+##   Head/Camera3D/GrabRay      finds the surface you're looking at: props to grab
+##   Tools/Wrench, Straps       the CrewTools (child order = hotkeys). The
 ##                              level's Crew roster `loadout` picks which ones
 ##                              this mission hands out.
 ##   Hands                      grab, carry, drag, throw, turn things upright
@@ -15,7 +14,7 @@ extends CharacterBody3D
 ## handle it (its use()), and its prompt_for() says what [E] will do. While
 ## you hold a machine's controls (group "machines"), your movement keys drive
 ## the machine instead of your legs. You also take hits: knock() shoves and
-## stuns you (falling rubble, a snapped cable, a swinging motor), and tremors
+## stuns you (falling rubble, a swinging motor), and tremors
 ## and water jets push you around. A hard enough hit makes you let go of
 ## everything (lose_grip_momentum).
 ##
@@ -141,8 +140,10 @@ func _ready() -> void:
 				vitals.wake_up())
 
 
+## `tool` is replicated: from someone on a different build it can be a number this
+## machine has no tool for, and that mustn't take the game down.
 func current_tool() -> CrewTool:
-	return tools[tool]
+	return tools[mini(tool, tools.size() - 1)]
 
 
 ## The trolley (group "pushables") this crew member is pushing, if any.
@@ -312,9 +313,7 @@ func _interact() -> void:
 		return
 	var t := aim_target
 	if t is InteractPoint:
-		if t.kind == "lever" and mission.extraction:
-			mission.send("lever", path_to(t))
-		elif t.handler().has_method("use"):
+		if t.handler().has_method("use"):
 			mission.send("use", path_to(t))
 		else:
 			for i in tools.size():
@@ -328,14 +327,10 @@ func _interact() -> void:
 			hands.grab(t, aim_point, camera.global_position.distance_to(aim_point))
 
 
-## R: turn what you're holding (free → upright → flat), or detach a cable end.
+## R: turn what you're holding (free → upright → flat).
 func _remove() -> void:
 	if hands.holding:
 		hands.cycle_align()
-		return
-	var t := aim_target as InteractPoint
-	if t and mission.toolkit and mission.toolkit.cable_at(t):
-		mission.send("winch_detach", path_to(t))
 
 
 ## Owner: ask the host to run a continuous action until the button is released.
@@ -382,10 +377,6 @@ func prompt() -> String:
 		return "Pushing the trolley · walk to push, turn to steer · [E] let go"
 	var t := aim_target
 	if t is InteractPoint:
-		if t.kind == "lever" and mission.extraction:
-			if mission.extraction.is_rising():
-				return "The lift is rising"
-			return "[E] %s" % ("cancel extraction" if mission.extraction.is_counting() else "call extraction")
 		if tool_out and current_tool().handles_point(t):
 			return current_tool().prompt(t)
 		var h: Node = t.handler()
@@ -410,9 +401,6 @@ func prompt() -> String:
 			return grab + ("   ·   " + surface if surface != "" else "")
 		if t.note != "":
 			return "%s · %s" % [t.display_name, t.note]
-	var gate := grab_ray.get_collider() as Gate
-	if gate:
-		return gate.hint() + ("\n" + surface if surface != "" else "")
 	return surface
 
 
@@ -530,12 +518,7 @@ func _move(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, dir.x * speed, accel * speed * delta)
 	velocity.z = move_toward(velocity.z, dir.z * speed, accel * speed * delta)
 
-	# The world pushes back: water jets, and the floor bucking in a tremor.
-	var jet := mission.jet_push_at(global_position + Vector3.UP)
-	if jet.length() > 4.0:
-		# Caught in the jet: you can't fight it, it carries you.
-		velocity += jet * delta * 2.0
-		_stun = maxf(_stun, 0.15)
+	# The world pushes back: the floor bucking in a tremor.
 	var shake := mission.tremors.shake
 	if shake > 0.45 and is_on_floor():
 		velocity += Vector3(randf_range(-1, 1), 0.0, randf_range(-1, 1)) * shake * 9.0 * delta

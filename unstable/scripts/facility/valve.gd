@@ -5,8 +5,8 @@ extends Node3D
 ##   crank(dir)   continuously, while someone holds a wrench on it (Blackwater
 ##                Station). A full turn from open to shut takes `crank_time`
 ##                seconds for one person; the wheel spins `turns` times.
-## Consumers reference the valve that controls them (the Gate jack, the
-## DrainPump, a WaterMain). `channel` is just a label for the HUD and tests.
+## Consumers reference the valve that controls them (a
+## WaterMain). `channel` is just a label for the HUD and tests.
 
 @export var display_name := "Valve"
 @export_enum("jack", "drain", "inlet") var channel := "jack"

@@ -3,7 +3,7 @@ extends Node
 ## The rules of one level: what the crew is here for, what the HUD says about
 ## it, how the run can end and what the results screen shows. The Mission is
 ## generic and asks its %Contract child for all of this. Each level has its
-## own Contract subclass (ReactorContract, SalvageContract).
+## own Contract subclass (SalvageContract).
 
 var mission: Mission
 
@@ -24,7 +24,7 @@ func secured_tag() -> String:
 
 ## HUD, bottom left: the controls for this level's tools.
 func controls_hint() -> String:
-	return "WASD move · Shift sprint · Space jump/swim · E grab · LMB tool · RMB throw · R turn held item / detach cable · 1-2/Q/wheel tools · Esc menu"
+	return "WASD move · Shift sprint · Space jump/swim · E grab · LMB tool · RMB throw · R turn held item · 1-2/Q/wheel tools · Esc menu"
 
 
 ## HUD, centre left: a short briefing at the start ("" = hidden).

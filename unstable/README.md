@@ -1,10 +1,9 @@
 # UNSTABLE — prototype
 
-Greybox prototypes of an online co-op physics salvage game, built in Godot 4.7 (Jolt):
+Greybox prototype of an online co-op physics salvage game, built in Godot 4.7 (Jolt):
 
-- **Blackwater Station** (prototype 01, the default): an insurance salvage job in a flooding pumping station.
+- **Blackwater Station** (prototype 01): an insurance salvage job in a flooding pumping station.
   Built from the *Blackwater Station: Interaction and Implementation Specification*.
-- **The Flooded Reactor** (GDD v0.1 §8): the first prototype, still playable from the menu.
 
 > The environment is the enemy, physics is the puzzle, and cooperation is the solution — until cooperation becomes the problem.
 
@@ -15,7 +14,7 @@ and the collapse happens *to* you: the floor shakes, water rises, and the floor 
 
 - Open `unstable/` in Godot 4.7 and press F5. Pick a **Mission**, then **Play solo**, **Host**, or **Join** (IP, port 24565).
   Clients get whichever mission the host runs.
-- Command-line shortcuts: `-- --solo`, `-- --host`, `-- --join=192.168.1.20`, `-- --mission=1` (0 = Blackwater, 1 = Reactor).
+- Command-line shortcuts: `-- --solo`, `-- --host`, `-- --join=192.168.1.20`.
 - Two-machine test: one player hosts (forward UDP 24565 if not on LAN), the other joins by IP.
 - To send someone the game: Project > Export > Export Project (preset "Windows Desktop", one `UNSTABLE.exe` with everything in it; git ignores it). Both players need the same build.
 
@@ -237,37 +236,9 @@ Tune it in the Inspector:
 
 ---
 
-## The Flooded Reactor
-
-Get the **reactor core** (300 kg, primary) out from behind the jammed gate and onto the green **lift**, then pull the
-**extraction lever**. After an 8 s countdown the lift physically rises out of the shaft, carrying whatever and whoever is
-standing on it. Optional: the **bonus container** in the flooding storage room, which loses value while submerged. At
-12:00 the facility collapses around you and anything still inside is lost.
-
-| Input | Action |
-|---|---|
-| E | Grab / let go of an object, pull the extraction lever |
-| 1 2, Q, wheel | Winch / Pressure tool |
-| LMB / RMB | Tool primary / secondary |
-| R on a cable end | Detach the cable |
-
-- **Handling.** One crew member can grab with at most 950 N. The core needs two people (or a winch).
-- **Winch (1): hook it anywhere.** LMB any surface, then LMB a second surface. Off-centre pulls tip cargo, and hooking a
-  support's structure strains it. Hold LMB/RMB on a cable end to reel; the motor stalls at 3.8 kN, and the cable snaps
-  above 5.2 kN.
-- **Pressure tool (2).** LMB/RMB a valve to open/close it 25%. Anywhere else, hold LMB to blast or RMB to pull loose objects.
-- **The gate** starts jammed: it needs ~3.8 kN of lift (one winch pulling *up* to the frame header, plus the Gate jack
-  valve). Its label shows the live lift. Brace posts wedged under it hold it up.
-- **Pressure** builds on its own; held at 100% the line bursts, and a water jet blasts crew and cargo across the hall.
-- **Supports** fail with time, tremors and cable load, and topple what they hold.
-
-Its scene is `scenes/facility/flooded_reactor.tscn` (rules in its `Contract` node, a `ReactorContract`).
-
----
-
 ## How it's built
 
-Both levels share one generic `Mission` with a level-specific `Contract`, host-authoritative physics and a single
+A level is one generic `Mission` with a level-specific `Contract`, host-authoritative physics and a single
 replicated snapshot. See `ARCHITECTURE.md` for how input becomes an effect, the networking model, the damage model and
 the physics rules the code follows.
 
@@ -275,7 +246,6 @@ the physics rules the code follows.
 
 ```
 godot --headless --path . --fixed-fps 60 -s res://tests/blackwater_test.gd
-godot --headless --path . --fixed-fps 60 -s res://tests/smoke_test.gd
 ```
 `blackwater_test.gd` plays a whole Blackwater run through `Mission.request()`, then a second run for the hazards. It
 follows the spec's acceptance tests:
@@ -302,19 +272,17 @@ follows the spec's acceptance tests:
 - station failure with a rescue fee
 - stamina, passing out and reviving; lifting together; carrying in your hands and what that blocks; tools taken out and put away
 - the crew's body: seeing it, walking, the elbow, hands the right way round, fingers closing, palms on surfaces; the ragdoll and getting up
-- breathing, the blur, the mirror, a launched load put back
+- breathing, the blur, the mirror component, a launched load put back
 
 It runs one fixed random seed with no random tremors, so a failure means something changed. Add `-- --seed=N` to try others, which is
 worth doing after physics changes (rare physics shows up there, and a few checks depend on chance).
-
-`smoke_test.gd` covers the Flooded Reactor.
 
 ```
 godot --headless --path . -s res://tests/blackwater_net_test.gd -- --role=host   # then, in a second terminal:
 godot --headless --path . -s res://tests/blackwater_net_test.gd -- --role=client
 ```
 These check over real ENet sockets that a remote player can unbolt salvage, take the hoist pendant and drive it, carry something, lift
-rubble with the host and be revived by them, and that both machines see the same hoist position and salvage condition. `net_test.gd` does the same for the reactor.
+rubble with the host and be revived by them, and that both machines see the same hoist position and salvage condition.
 
 ## Status and next steps
 

@@ -3,7 +3,7 @@ extends Node3D
 ## Controlled flooding (no fluid simulation): one water level shared by all of
 ## its FloodVolume children. Water leaks in by itself (`inflow`), drains away
 ## slowly (`sump`), and other nodes move water with add_water(): the
-## DrainPump, or a pressure burst.
+## or a burst pipe.
 
 @export var display_name := "Flood zone"
 @export var max_level := 2.0

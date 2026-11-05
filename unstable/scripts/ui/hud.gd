@@ -27,8 +27,6 @@ var _last_could_use := true
 
 @onready var status: Label = %Status
 @onready var status_panel: Control = $Root/StatusPanel
-@onready var pressure_label: Label = %PressureLabel
-@onready var pressure_bar: ProgressBar = %PressureBar
 @onready var objectives: Label = %Objectives
 @onready var feed: VBoxContainer = %Feed
 @onready var feed_template: Label = %FeedTemplate
@@ -59,9 +57,8 @@ func _process(delta: float) -> void:
 	status.text = contract.status_text()
 	status.modulate = Color(1, 0.5, 0.4) if mission.clock.phase() >= 3 else Color.WHITE
 	status.visible = status.text != ""
-	_update_pressure()
 	# The top-left box only shows when it has something to say (Blackwater: never).
-	status_panel.visible = status.visible or pressure_label.get_parent().visible
+	status_panel.visible = status.visible
 	objectives.text = "\n".join(contract.objective_lines(_manifest_open))
 	var b := contract.banner()
 	banner.text = b[0]
@@ -76,17 +73,6 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("manifest"):
 		_manifest_open = not _manifest_open
-
-
-func _update_pressure() -> void:
-	var net := mission.pressure_network
-	pressure_label.get_parent().visible = net != null
-	if net == null:
-		return
-	var p := net.pressure
-	pressure_label.text = "PRESSURE %d%%" % roundi(p)
-	pressure_bar.value = p
-	pressure_bar.modulate = Color(0.4, 0.9, 1.0).lerp(Color(1.0, 0.2, 0.1), clampf((p - 60.0) / 40.0, 0.0, 1.0))
 
 
 func _update_player(me: CrewMember, delta: float) -> void:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=43 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/crew_member.gd" id="1_cm"]
 [ext_resource type="PackedScene" path="res://scenes/player/crew_body.tscn" id="17_body"]
@@ -6,8 +6,6 @@
 [ext_resource type="Script" path="res://scripts/audio/loop_sound.gd" id="13_ls"]
 [ext_resource type="AudioStream" path="res://audio/sfx/breath_heavy_loop.wav" id="15_br"]
 [ext_resource type="AudioStream" path="res://audio/sfx/breath_recover_loop.wav" id="16_br"]
-[ext_resource type="Script" path="res://scripts/player/winch_tool.gd" id="2_wt"]
-[ext_resource type="Script" path="res://scripts/player/pressure_tool.gd" id="4_pt"]
 [ext_resource type="Script" path="res://scripts/player/hands.gd" id="5_ha"]
 [ext_resource type="Script" path="res://scripts/player/vitals.gd" id="6_vi"]
 [ext_resource type="Script" path="res://scripts/player/wrench_tool.gd" id="7_wr"]
@@ -109,15 +107,6 @@ rings = 1
 material = SubResource("Mat_steel")
 size = Vector3(0.055, 0.016, 0.085)
 
-[sub_resource type="StandardMaterial3D" id="Mat_marker"]
-shading_mode = 0
-albedo_color = Color(1, 0.8, 0.1, 1)
-
-[sub_resource type="SphereMesh" id="Mesh_marker"]
-material = SubResource("Mat_marker")
-radius = 0.12
-height = 0.24
-
 [sub_resource type="StandardMaterial3D" id="Mat_sleeve"]
 albedo_color = Color(0.3, 0.33, 0.36, 1)
 roughness = 0.85
@@ -200,7 +189,7 @@ collide_with_areas = true
 collide_with_bodies = false
 
 [node name="GrabRay" type="RayCast3D" parent="Head/Camera3D"]
-editor_description = "Finds the surface you look at (6 m): props to grab (within Hands.reach) and anything to hook a winch cable to (walls, columns, the gate)."
+editor_description = "Finds the surface you look at (6 m): props to grab (within Hands.reach)."
 target_position = Vector3(0, 0, -6)
 collision_mask = 21
 
@@ -366,28 +355,6 @@ text = "Crew"
 
 [node name="Tools" type="Node" parent="."]
 editor_description = "The hand tools. Each extends CrewTool. The level's Crew.loadout picks which ones a mission hands out; their order here is the hotkey order (1, 2, …)."
-
-[node name="Winch" type="Node" parent="Tools"]
-editor_description = "WinchTool: LMB any surface, then LMB a second surface to run a cable between them. Hold LMB/RMB on a cable end to reel; R detaches."
-script = ExtResource("2_wt")
-display_name = "WINCH"
-color = Color(1, 0.78, 0.1, 1)
-model_size = Vector3(0.1, 0.1, 0.3)
-handles = PackedStringArray("cable")
-
-[node name="PendingMarker" type="MeshInstance3D" parent="Tools/Winch"]
-editor_description = "Shows where the first end of a cable is hooked while you pick the second (only you see it)."
-visible = false
-cast_shadow = 0
-mesh = SubResource("Mesh_marker")
-
-[node name="Pressure" type="Node" parent="Tools"]
-editor_description = "PressureTool: LMB/RMB turns valves; elsewhere, hold to blast/pull loose props."
-script = ExtResource("4_pt")
-display_name = "PRESSURE"
-color = Color(0.2, 0.85, 1, 1)
-model_size = Vector3(0.08, 0.08, 0.4)
-handles = PackedStringArray("valve")
 
 [node name="Wrench" type="Node" parent="Tools" node_paths=PackedStringArray("model")]
 editor_description = "WrenchTool: hold LMB on a mounting's bolts to unbolt salvage (two wrenches = twice as fast). On a valve wheel: hold LMB to crank it shut, RMB to crank it open."
