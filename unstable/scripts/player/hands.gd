@@ -153,6 +153,11 @@ var _last_yaw := 0.0
 ## comes up. Worked out on each peer from replicated state, so it costs no traffic.
 var _tool_in_hand := -1
 var _draw := 0.0
+## Working the tool: how much (eases in and out), and where in the stroke.
+var _work := 0.0
+var _work_phase := 0.0
+## Where the working part (a ratchet's lever) rests.
+var _part_rest := {}
 var _draw_speed := 0.0
 var _tool_home := Vector3.ZERO
 
@@ -477,10 +482,16 @@ func _process(delta: float) -> void:
 	arm_l.visible = left and mine
 	var away := 1.0 - _draw
 	var tilt := Basis.from_euler(tool_away_tilt * away)
+	# Working it: back and forth around its pivot (a wrench around the bolt).
+	var stroke := _work_stroke(delta)
+	var t := shown_tool()
+	var work_turn := Basis.from_euler(t.work_swing * stroke)
+	var work_shift := t.work_pivot - work_turn * t.work_pivot + t.work_push * stroke
+	tilt = tilt * work_turn
 	# Scaled up out of the hand as it leaves the belt, where another player can see it.
 	crew.tool_model.basis = tilt.scaled(Vector3.ONE * clampf(_draw / 0.25, 0.01, 1.0))
 	if mine:
-		crew.tool_model.position = _tool_home + tool_away_offset * away
+		crew.tool_model.position = _tool_home + tool_away_offset * away + work_shift
 	# Physics moves things 60 times a second, but your arms ride your view, which is
 	# drawn every frame. So your own hands go where things are drawn this frame: the
 	# trolley or what you carry between physics steps, your tool on the camera.
@@ -543,7 +554,7 @@ func _process(delta: float) -> void:
 		var radius := shown_tool().grip_radius
 		var across := view_basis * tilt * TOOL_FINGERS
 		var back_of_hand := (view_basis * tilt * TOOL_HAND_BACK).normalized()
-		body_at_r = (crew.global_transform * belt_spot).lerp(body_at_r, _draw)
+		body_at_r = (crew.global_transform * belt_spot).lerp(body_at_r + crew.head.global_basis * work_shift, _draw)
 		var pose_r := _palm_on(tool_at + back_of_hand * radius, back_of_hand, across)
 		at_r = pose_r[0]
 		hand_r = pose_r[1]
@@ -568,6 +579,25 @@ func _process(delta: float) -> void:
 		var wrist := crew.body.wrist_r.get_global_transform_interpolated()
 		var into_palm := wrist.basis.z.normalized()
 		crew.tool_model.global_position = wrist * (Vector3.DOWN * PALM) - into_palm * (PALM_THICKNESS + shown_tool().grip_radius)
+
+
+## Every frame: where in a stroke the tool is, -1 to 1, scaled by how much it's
+## working (easing in and out, so it doesn't snap into the motion). Also turns the
+## working part, like the ratchet's lever.
+func _work_stroke(delta: float) -> float:
+	var t := shown_tool()
+	var on := crew.working and _tool_in_hand == crew.tool and _draw > 0.8
+	_work = move_toward(_work, 1.0 if on else 0.0, delta * 5.0)
+	if _work > 0.0:
+		_work_phase = fmod(_work_phase + delta * t.work_rate, 1.0)
+	else:
+		_work_phase = 0.0
+	var stroke := sin(_work_phase * TAU) * _work
+	if t.work_part:
+		if not _part_rest.has(t):
+			_part_rest[t] = t.work_part.basis
+		t.work_part.basis = (_part_rest[t] as Basis) * Basis.from_euler(t.work_part_swing * stroke)
+	return stroke
 
 
 ## The tool whose model is showing: during a change, the old one until it's down.

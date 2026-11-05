@@ -18,6 +18,21 @@ extends Node
 ## InteractPoint kinds this tool works on (used for "switch to …" hints).
 @export var handles: PackedStringArray = []
 
+@export_group("Working it")
+## How the tool moves while you work with it (holding the button on something),
+## back and forth around `work_pivot` (in ToolModel's space): a wrench swings around
+## the bolt it's on. Swing is a turn in radians (x, y, z), push a move in metres.
+@export var work_pivot := Vector3.ZERO
+@export var work_swing := Vector3.ZERO
+@export var work_push := Vector3.ZERO
+## Strokes per second.
+@export var work_rate := 1.5
+## A part of the model that moves on its own as you work it (the ratchet's lever),
+## turning by `work_part_swing` (radians) each stroke.
+@export var work_part: Node3D
+@export var work_part_swing := Vector3.ZERO
+@export_group("")
+
 var crew: CrewMember
 
 

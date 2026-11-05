@@ -1248,6 +1248,40 @@ func _initialize() -> void:
 		[0.6, func() -> void:
 			pass],
 
+		# --- Working a tool moves it ---------------------------------------------------------------
+		[0.6, func() -> void:
+			mark_v = p.tool_model.position
+			# Holding the button on a bolt (the owner's side of it; the host's work on the bolt is tested above).
+			p._held_button = "primary"],
+		[0.12, func() -> void:
+			mark_f = p.tool_model.basis.get_euler().z],
+		# Half a stroke later (the wrench makes 1.4 a second), it's on the other side.
+		[0.36, func() -> void:
+			_check(p.working, "holding the wrench on a bolt, you're working it")
+			_check(absf(p.tool_model.basis.get_euler().z - mark_f) > 0.1, "and it swings around the bolt (%.2f rad)" % absf(p.tool_model.basis.get_euler().z - mark_f))
+			var palm := p.hands.arm_r.get_node("Hand/Palm") as Node3D
+			_check(palm.global_position.distance_to(p.tool_model.global_position) < 0.08, "your hand going with it (%.2f m off)" % palm.global_position.distance_to(p.tool_model.global_position))
+			p2.tool_out = true
+			p2.working = true],
+		[0.25, func() -> void:
+			_check(p2.tool_model.basis.get_euler().length() > 0.05 or absf(p2.hands._work - 1.0) < 0.01, "a teammate working their wrench swings it too")
+			p2.working = false
+			p2.tool_out = false
+			p._held_button = ""],
+		[0.6, func() -> void:
+			_check(not p.working and p.tool_model.position.distance_to(mark_v) < 0.01, "let go of the button, it settles back in your hand (%.3f m off)" % p.tool_model.position.distance_to(mark_v))
+			p.select_tool(1)],
+		[0.6, func() -> void:
+			var lever := p.tools[1].work_part
+			mark = lever.basis.get_euler()
+			p._held_button = "primary"],
+		[0.3, func() -> void:
+			_check(p.working and p.tools[1].work_part.basis.get_euler().distance_to(mark) > 0.1, "ratcheting the straps pumps the lever")
+			p._held_button = ""
+			p.select_tool(0)],
+		[0.6, func() -> void:
+			pass],
+
 		# --- In your hands: one or two, and what that leaves for tools ------------------------
 		[0.1, func() -> void:
 			_req("hold", "")

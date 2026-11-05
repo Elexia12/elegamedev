@@ -59,6 +59,10 @@ const REVIVE_REACH := 3.0
 ## (replicated). You start with empty hands.
 var tool := 0
 var tool_out := false
+## Working with the tool right now: holding the button on a bolt, a valve, a trolley's
+## load (replicated, so everyone sees the wrench turn). The host's word ends it:
+## the bolt's out, the wrench slipped.
+var working := false
 var display_name := ""
 var mission: Mission
 ## Owner: what the crosshair is on (an InteractPoint, a Prop, or null).
@@ -687,6 +691,8 @@ func _update_visuals() -> void:
 	heavy_sound.level = vitals.heavy
 	catch_breath_sound.level = vitals.catching_breath
 	body.look_pitch = head.rotation.x * 0.8
+	if is_multiplayer_authority():
+		working = tool_out and _held_button != "" and hands.holding == null and not knocked()
 	if mission:
 		var surface := mission.water_surface_at(global_position + Vector3.UP * 0.1)
 		body.animate(get_physics_process_delta_time(), floor_ray.is_colliding(), surface - global_position.y, knocked(), footsteps.stride_base, footsteps.stride_per_speed)

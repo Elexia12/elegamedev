@@ -21,7 +21,7 @@ The owner said there were "several issues" from that test, and has so far report
 menu (both fixed). **Ask what else came up.** They also said nothing differed between what each player saw.
 
 **State:** nothing is half-built. Everything is committed on `main`, and the working tree is clean apart from `../.claude/` and
-`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 324 checks, and the network test agrees. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
+`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 330 checks, and the network test agrees. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
 
 **What this session built, all played and approved by the owner unless noted:** stamina as the health bar, passing out and reviving,
 lifting together, carried items in visible hands, tools you take out, the crew model and its procedural animation (from the
@@ -43,8 +43,7 @@ trolley's handling, debris rules, the hoist unhook. All judged solo. The first r
 4. **How it looked with two players:** did the owner judge the ragdoll falling, wading, other players' tools and arms, and the new tool animation?
 5. **Rejoining:** the owner still has to test a player leaving and joining again (said 2026-11-05). They connect over Tailscale and don't want UPnP
    (decided). Steam stays the idea for release. Joining has no version check or password; both were mentioned, not asked for.
-6. **Things offered, not asked for yet:** working
-   motions for the tools (the wrench turning, the ratchet pumping); dragging a passed-out teammate out of the water; limp from big
+6. **Things offered, not asked for yet:** dragging a passed-out teammate out of the water; limp from big
    hits (ragdoll option B).
 
 ### Next, in the order Claude would do them (the owner decides)
@@ -52,7 +51,8 @@ trolley's handling, debris rules, the hoist unhook. All judged solo. The first r
 1. **Network readiness:** a lag and packet-loss test, and a player disconnecting mid-run. Biggest remaining risk before anyone plays
    online. Check especially: a disconnect while carrying or pushing (`Hands._exit_tree` handles the carrier count; `Trolley.pushers`
    drops missing crew), and whether `net_state` (one reliable snapshot) holds up under loss.
-2. **Proximity chat: built 2026-11-05, not heard by anyone yet** (log). Next: the owner and friends judge the sound, the gate and the delay.
+2. **Proximity chat: built 2026-11-05, NOT TESTED by the owner yet** (log; they'll test it later, with friends). Next: they judge the sound,
+   the gate and the delay.
    Possible follow-ups: the Opus plugin if the built-in compression sounds too rough or uses too much bandwidth; a level meter so you can see
    your mic works; voices weakening when you're out of breath (the north-star idea not built).
 3. **"Careful hoisting costs nothing more"** (fails on seed 5, 38% lost; the owner hasn't seen this). Players may lose value for doing
@@ -75,6 +75,13 @@ trolley's handling, debris rules, the hoist unhook. All judged solo. The first r
 - **Other seeds:** the default seed is clean, but seeds 2, 5 and 8 each fail a check that depends on chance (see "Blockers / risks").
 
 ## Log, newest first
+
+Done 2026-11-05, the owner's ask: **tools move while you work them.** Holding the button on something (`CrewMember.working`, replicated, so
+everyone sees it): the wrench's handle swings back and forth around its head, the bolt, 1.4 strokes a second, your hand and arm going with it;
+the straps' ratchet lever pumps and the roll rocks, 2.2 a second. It eases in and out, and ends when the host ends the hold (the bolt's out,
+the wrench slipped). Tuning: the "Working it" group on each tool (`Tools/Wrench`, `Tools/Straps`). Checked in tests and stills; stills can't
+judge motion, and **the owner hasn't seen it yet**. No sound added for the motion (the straps already ratchet; the owner picks sounds by ear).
+Also: a voice now ends 0.3 s after its last packet even if its speaker stalled (a test caught a voice that never ended headless).
 
 Done 2026-11-05, the owner's ask: **proximity chat** (`CrewVoice`, `Head/Voice` on the player). Choices Claude made, from the plan:
 - No plugin: 16 kHz, 8 bits a sample (mu-law, as phone lines), about 128 kbit/s per person talking, through the host. Fine on Tailscale.
@@ -338,7 +345,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
     including everyone's footsteps (concrete / shallow water / wading).
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 324 checks.
+- `tests/blackwater_test.gd`: 330 checks.
 - `tests/blackwater_net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
 

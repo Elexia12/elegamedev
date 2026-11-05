@@ -160,6 +160,9 @@ properties/7/replication_mode = 2
 properties/8/path = NodePath(".:tool_out")
 properties/8/spawn = true
 properties/8/replication_mode = 2
+properties/9/path = NodePath(".:working")
+properties/9/spawn = true
+properties/9/replication_mode = 2
 
 [sub_resource type="AudioStreamMicrophone" id="Stream_mic"]
 
@@ -382,14 +385,24 @@ color = Color(1, 0.55, 0.15, 1)
 model = NodePath("../../Head/Camera3D/ToolModel/WrenchModel")
 grip_radius = 0.032
 handles = PackedStringArray("bolts", "valve")
+work_pivot = Vector3(0, 0.17, -0.2)
+work_swing = Vector3(0, 0, 0.42)
+work_push = Vector3(0, 0, -0.02)
+work_rate = 1.4
 
-[node name="Straps" type="Node" parent="Tools" node_paths=PackedStringArray("model")]
+[node name="Straps" type="Node" parent="Tools" node_paths=PackedStringArray("model", "work_part")]
 editor_description = "StrapTool: ratchet straps. Hold LMB on the trolley (or its load) for strap_time to strap the load down; again to undo them. Strapped cargo never slides off."
 script = ExtResource("12_st")
 display_name = "STRAPS"
 color = Color(0.2, 0.45, 1, 1)
 model = NodePath("../../Head/Camera3D/ToolModel/StrapsModel")
 grip_radius = 0.032
+work_pivot = Vector3(0, 0, -0.05)
+work_swing = Vector3(0.14, 0, 0)
+work_push = Vector3(0, 0.025, 0)
+work_rate = 2.2
+work_part = NodePath("../../Head/Camera3D/ToolModel/StrapsModel/Lever")
+work_part_swing = Vector3(0.65, 0, 0)
 
 [node name="Hands" type="Node" parent="."]
 editor_description = "E grab / let go, RMB throw, R turn upright/flat. What you carry alone sits in your hands (one or two, by size). grab_force caps what one person moves; lifting strength adds up across everyone holding it."

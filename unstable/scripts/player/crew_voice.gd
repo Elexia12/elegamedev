@@ -182,8 +182,12 @@ func _voice(packet: PackedByteArray) -> void:
 
 func _play(delta: float) -> void:
 	_quiet_for += delta
-	if _quiet_for > 0.3 and _queue.is_empty():
+	# No packets for a moment: they've stopped talking. Whatever is still waiting
+	# after a second is stale (their speaker stalled) and goes.
+	if _quiet_for > 0.3:
 		speaking = false
+	if _quiet_for > 1.0:
+		_queue.clear()
 	if not speaking and _queue.is_empty():
 		if speaker.playing:
 			speaker.stop()
