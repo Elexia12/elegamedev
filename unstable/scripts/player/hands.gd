@@ -83,6 +83,14 @@ const ALIGN_NAMES := ["free", "upright", "flat"]
 @export_group("")
 ## Grab breaks when the prop is this far from where the player holds it.
 @export var break_distance := 3.0
+## Lifting with others, the load sits between you, not in your hands: get further
+## than this from where your hands are on it (m, out from your body, at any height)
+## and it slips out of them. Stay close and talk, or one of you loses it.
+@export var grip_reach := 1.4
+## How long you can be over that reach before you lose it (s): a stumble is fine.
+@export var overreach_time := 0.4
+## Taking hold from a step away, how long you have to step in before it counts (s).
+@export var take_hold_time := 1.0
 ## Max throw speed (m/s); heavier things fly slower.
 @export var throw_speed := 10.0
 ## Impulse budget for a throw (N·s), shared by speed and mass.
@@ -95,8 +103,10 @@ const ALIGN_NAMES := ["free", "upright", "flat"]
 ## it flies off, and it carried you along (up to 11 m/s).
 @export var throw_grace := 0.6
 @export var throw_clear := 1.2
-## How far your arms reach, drawn (m).
-@export var arm_reach := 1.5
+## How far your own arms can stretch, drawn, from the shoulder (m). A bit longer
+## than real, since they start off screen; past it, the hand stops short of what
+## it's reaching for.
+@export var arm_reach := 1.2
 ## Where other players see a tool held, from the eyes (right, up, back: m). Your
 ## own view holds it further out than a real arm reaches.
 @export var body_tool_spot := Vector3(0.2, -0.5, -0.36)
@@ -123,6 +133,11 @@ var _ignored: Prop = null
 ## What we just threw, and how much longer it ignores us (host and owner).
 var _thrown: Prop = null
 var _thrown_time := 0.0
+## Host: how long a shared load has been out of your reach (s), and whether it has
+## been within it since you took hold.
+var _overreach := 0.0
+var _had_in_reach := false
+var _held_for := 0.0
 ## Host: where the hands were last step, and the held item's turn relative to you.
 var _last_spot := Vector3.ZERO
 var _was_in_hand := false
@@ -247,6 +262,9 @@ func host_stop() -> void:
 
 ## Host: every change of what we hold goes through here, to keep the count.
 func _hold_prop(p: Prop) -> void:
+	_had_in_reach = false
+	_overreach = 0.0
+	_held_for = 0.0
 	if is_instance_valid(_prop):
 		_prop.carriers -= 1
 	_prop = p
@@ -328,6 +346,17 @@ func _physics_process(delta: float) -> void:
 	if gp.distance_to(target) > break_distance + (1.0 if _align != Align.FREE else 0.0):
 		_drop("Lost your grip on %s" % _prop.display_name)
 		return
+	# (Taking hold from a step away, you get a moment to step in.)
+	_held_for += delta
+	var shared := _prop.carriers > 1 and can_lift(_prop)
+	var out_of_reach := grip_distance() > grip_reach
+	_had_in_reach = _had_in_reach or (shared and not out_of_reach)
+	var counts := _had_in_reach or _held_for > take_hold_time
+	_overreach = _overreach + delta if shared and counts and out_of_reach else 0.0
+	if _overreach > overreach_time:
+		_overreach = 0.0
+		_drop("Lost your grip on %s" % _prop.display_name)
+		return
 	# Everyone on it shares the work (their pulls add up to one spring).
 	var share := _prop.mass / maxi(_prop.carriers, 1)
 	var pull := hold_stiffness if in_hand else stiffness
@@ -387,6 +416,28 @@ func _standing_basis(b: Basis) -> Basis:
 ## Host: are we carrying it by ourselves? (Dragged, or shared, it stays out there.)
 func _in_hand() -> bool:
 	return _prop.carriers == 1 and can_lift_alone(_prop)
+
+
+## Host: how far out from your body the nearest place your hands are on what you
+## hold is (m), measured from the line between your knees and your eyes, so a load
+## low by your feet is as close as one at your chest. Until the hands know what they
+## hold (the owner tells everyone), its centre.
+func grip_distance() -> float:
+	if _prop == null:
+		return 0.0
+	var points: Array[Vector3] = []
+	if _shown_prop() == _prop:
+		for g: Dictionary in [_grip_l, _grip_r]:
+			if not g.is_empty():
+				points.append(_prop.to_global(g.at))
+	if points.is_empty():
+		points.append(_prop.global_position)
+	var low := crew.global_position + Vector3.UP * 0.4
+	var high := crew.head.global_position
+	var nearest := INF
+	for at in points:
+		nearest = minf(nearest, at.distance_to(Geometry3D.get_closest_point_to_segment(at, low, high)))
+	return nearest
 
 
 ## Host: where our hands hold it right now.

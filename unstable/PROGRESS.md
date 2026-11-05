@@ -21,7 +21,7 @@ The owner said there were "several issues" from that test, and has so far report
 menu (both fixed). **Ask what else came up.** They also said nothing differed between what each player saw.
 
 **State:** nothing is half-built. Everything is committed on `main`, and the working tree is clean apart from `../.claude/` and
-`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 308 checks, and the network test agrees. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
+`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 311 checks, and the network test agrees. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
 
 **What this session built, all played and approved by the owner unless noted:** stamina as the health bar, passing out and reviving,
 lifting together, carried items in visible hands, tools you take out, the crew model and its procedural animation (from the
@@ -41,9 +41,8 @@ trolley's handling, debris rules, the hoist unhook. All judged solo. The first r
 3. **Her view of the model:** the proportions, colours and skin tone (a placeholder) are Claude's guesses. The breathing valve and
    chin strap from her sketches were removed at the owner's request: only the goggles stay on the face.
 4. **How it looked with two players:** did the owner judge the ragdoll falling, wading, other players' tools and arms, and the new tool animation?
-5. **Connecting without third-party apps:** Claude offered UPnP (the game asks the host's router to open UDP 24565; about one session, no server, and
-   it fails on CGNAT or with UPnP off), with Steam for release. Not agreed yet: the owner went on to test, presumably with Tailscale. It needs a check first:
-   compare the router's WAN IP with what whatismyip.com shows. Joining has no version check or password; both were mentioned, not asked for.
+5. **Rejoining:** the owner still has to test a player leaving and joining again (said 2026-11-05). They connect over Tailscale and don't want UPnP
+   (decided). Steam stays the idea for release. Joining has no version check or password; both were mentioned, not asked for.
 6. **Things offered, not asked for yet:** working
    motions for the tools (the wrench turning, the ratchet pumping); dragging a passed-out teammate out of the water; limp from big
    hits (ragdoll option B).
@@ -83,6 +82,13 @@ trolley's handling, debris rules, the hoist unhook. All judged solo. The first r
 - **Other seeds:** the default seed is clean, but seeds 2, 5 and 8 each fail a check that depends on chance (see "Blockers / risks").
 
 ## Log, newest first
+
+Done 2026-11-05, from the playtest: lifting something together, your arms stretched far too long ("goofy"; the owner wanted it limited, not
+gone). Your own first-person arms can now stretch to 1.2 m from the shoulder, down from 1.5 (`Hands.arm_reach`); past that, the hand stops short.
+And, the owner's choice from Claude's suggestion: **sharing a load, you lose your grip if it's out of reach** for more than 0.4 s (`grip_reach`
+1.4 m out from your body, at any height; `overreach_time`), with 1 s to step in after taking hold (`take_hold_time`). So lifting together
+needs you to stand close and move together. The tests' lifters had stood 1.6 m from the rubble, which now counts as too far: they stand a step
+away. **Not played yet:** the numbers are Claude's guesses, for the owner and their friends to judge.
 
 Done 2026-11-05, the owner's follow-up: your hands on the trolley blurred while steering (the trolley itself didn't). Two causes, both from physics
 running at 60 steps on a 240 Hz screen: the hands were aimed at where physics last had the bar, and A/D steering turned you inside the physics
@@ -325,7 +331,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
     including everyone's footsteps (concrete / shallow water / wading).
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 308 checks.
+- `tests/blackwater_test.gd`: 311 checks.
 - `tests/blackwater_net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
 

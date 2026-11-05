@@ -130,12 +130,13 @@ func _carrying_and_reviving(m: Mission, me: CrewMember, delta: float) -> void:
 			rubble.wake()
 			rubble.linear_velocity = Vector3.ZERO
 			rubble.global_transform = Transform3D(Basis(), Vector3(-8.0, 0.4, -27.6))
-			me.global_position = Vector3(-6.4, 0.05, -27.6)
+			# A step from it: at arm's length you can't share a load (Hands.grip_reach).
+			me.global_position = Vector3(-7.1, 0.05, -27.6)
 			me.rotation = Vector3(0, PI / 2.0, 0)
 			me.head.rotation = Vector3.ZERO
 		if _once("share", 29.5):
 			print("[host] rubble before I help: carriers=%d y=%.2f" % [rubble.carriers, rubble.global_position.y])
-			me.hands.grab(rubble, rubble.global_position, 1.6)
+			me.hands.grab(rubble, rubble.global_position, 0.9)
 		if _once("shared", 32.5):
 			print("[host] rubble shared: carriers=%d y=%.2f" % [rubble.carriers, rubble.global_position.y])
 			me.hands.release()
@@ -170,10 +171,10 @@ func _carrying_and_reviving(m: Mission, me: CrewMember, delta: float) -> void:
 			_lag_phase = ""
 			me.hands.release()
 		if _once("go_rubble", 24.5):
-			me.global_position = Vector3(-8.0, 0.05, -26.0)
+			me.global_position = Vector3(-8.0, 0.05, -26.7)
 			me.rotation = Vector3.ZERO
 		if _once("grab_rubble", 26.0):
-			me.hands.grab(rubble, rubble.global_position, 1.6)
+			me.hands.grab(rubble, rubble.global_position, 0.9)
 		if _once("rubble_shared", 30.0):
 			print("[client] rubble shared: carriers=%d y=%.2f" % [rubble.carriers, rubble.global_position.y])
 		if _once("rubble_dropped", 32.5):

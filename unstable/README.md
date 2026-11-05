@@ -232,7 +232,8 @@ Player (CrewMember)
 Tune it in the Inspector:
 - Stamina: the `Costs` and `Passed Out` groups on `Vitals`.
 - Steering the trolley: `steer_speed` on the player.
-- Carrying: `one_hand_size` and the "In your hands" group on `Hands`. Taking out a tool: its "Taking a tool out" group.
+- Carrying: `one_hand_size` and the "In your hands" group on `Hands`. Sharing a load: `grip_reach`, `overreach_time`, `take_hold_time`.
+  How far your own arms stretch: `arm_reach`. Taking out a tool: its "Taking a tool out" group.
 - Animation: `Body`'s `Walking` and `Passing Out` groups. Fingers: `crew_hand.tscn`. Ragdoll: each part's mass and each joint's limits.
 - Blur: `Faint From` on the HUD, `max_blur` in `shaders/faint_blur.gdshader`.
 

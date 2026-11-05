@@ -196,7 +196,9 @@ A player has one hold on the host at a time (`set_hold`): carrying, or a tool. A
 `Hands.both_hands` only decides where the item sits and which arms show. A carried item stays a real physics body on a spring
 to `Hands._hand_spot`: never parent it to the player, or it stops colliding with the world. On a client only, the owner draws
 their own carried item at their hands (`Prop.local_hold`) instead of waiting for the host's position, which trailed by 0.6 m.
-Lifting strength adds up across `Prop.carriers`.
+Lifting strength adds up across `Prop.carriers`. A shared load sits between its carriers, not in anyone's hands, so the host drops a carrier
+whose hands are out of reach of it (`Hands.grip_reach`, measured out from the body's knee-to-eye line by `grip_distance()`, after
+`overreach_time`; `take_hold_time` to step in after grabbing).
 
 ## The crew's body and hands
 Two views of one crew member, both visual only, posed in `Hands._process` from replicated state (`held_path`, `tool_out`, `pushers`):

@@ -860,15 +860,28 @@ func _initialize() -> void:
 			var r := _n("Rubble/Rubble1") as Prop
 			_check(r.global_position.y < 0.8, "one crew member only drags it (y=%.2f)" % r.global_position.y)
 			_check(p.exertion() > 5.0, "which is hard work (%.0f/s)" % p.exertion())
-			p2.set_hold("grab", "Rubble/Rubble1", Vector3.ZERO, 1.6)],
+			# Close enough to share it: a step from it, not at arm's length.
+			_place(p, r.global_position + Vector3(0.0, 0.0, 0.9) - Vector3.UP * (r.global_position.y - 0.05), 0.0, 0.0)
+			_place(p2, r.global_position + Vector3(0.9, 0.0, 0.0) - Vector3.UP * (r.global_position.y - 0.05), PI / 2.0, 0.0)
+			p2.set_hold("grab", "Rubble/Rubble1", Vector3.ZERO, 1.0)
+			p2.hands.holding = r],
 		[1.5, func() -> void:
 			var r := _n("Rubble/Rubble1") as Prop
 			_check(r.carriers == 2 and r.global_position.y > 1.0, "two crew lift it between them (y=%.2f)" % r.global_position.y)
 			_check(p.exertion() < 5.0, "and it's easier shared (%.1f/s)" % p.exertion())
+			_check(p.hands.grip_distance() < p.hands.grip_reach and p2.hands.grip_distance() < p2.hands.grip_reach, "both within reach of it (%.2f and %.2f m)" % [p.hands.grip_distance(), p2.hands.grip_distance()])
+			# A teammate walks off with their end.
+			_place(p2, p2.global_position + Vector3(2.0, 0.0, 0.0), PI / 2.0, 0.0)],
+		[0.2, func() -> void:
+			var r := _n("Rubble/Rubble1") as Prop
+			_check(r.carriers == 2, "out of reach for a moment, they still have it (%.2f m)" % p2.hands.grip_distance())],
+		[0.8, func() -> void:
+			var r := _n("Rubble/Rubble1") as Prop
+			_check(r.carriers == 1 and p2.hands._prop == null, "out of reach for longer, it slips out of their hands")
 			p2.set_hold("", "", Vector3.ZERO, 0.0)],
 		[1.0, func() -> void:
 			var r := _n("Rubble/Rubble1") as Prop
-			_check(r.carriers == 1 and r.global_position.y < 0.8, "a teammate lets go and it comes down on your own hands (y=%.2f)" % r.global_position.y)
+			_check(r.carriers == 1 and r.global_position.y < 0.8, "and it comes down on your own hands (y=%.2f)" % r.global_position.y)
 			var motor := _n("PumpHall/PumpMotor") as Prop
 			motor.carriers = 3
 			_check(not p.hands.can_lift(motor), "four crew still can't lift the 450 kg motor")
@@ -888,7 +901,7 @@ func _initialize() -> void:
 			_check(not p.knocked() and p.global_position.distance_to(mark) < 0.2, "a teammate revives you where you fell")
 			_check(is_equal_approx(p.vitals.stamina, p.vitals.wake_stamina), "with some stamina back (%d)" % roundi(p.vitals.stamina))
 			p2.vitals.knocked = true
-			_place(p, Vector3(-6.4, 0.05, -25.6), 0.0, 0.0)
+			_place(p, p2.global_position * Vector3(1, 0, 1) + Vector3(0.0, 0.05, 2.0), 0.0, 0.0)
 			_aim_at(p, p2.global_position + Vector3.UP * 0.4)],
 		[0.1, func() -> void:
 			_check(p.revive_target == p2 and p.prompt().contains("revive"), "looking at a teammate who passed out offers to revive them (\"%s\")" % p.prompt())
