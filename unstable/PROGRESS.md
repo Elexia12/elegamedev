@@ -21,7 +21,7 @@ The owner said there were "several issues" from that test, and has so far report
 menu (both fixed). **Ask what else came up.** They also said nothing differed between what each player saw.
 
 **State:** nothing is half-built. Everything is committed on `main`, and the working tree is clean apart from `../.claude/` and
-`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 311 checks, and the network test agrees. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
+`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 324 checks, and the network test agrees. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
 
 **What this session built, all played and approved by the owner unless noted:** stamina as the health bar, passing out and reviving,
 lifting together, carried items in visible hands, tools you take out, the crew model and its procedural animation (from the
@@ -52,16 +52,9 @@ trolley's handling, debris rules, the hoist unhook. All judged solo. The first r
 1. **Network readiness:** a lag and packet-loss test, and a player disconnecting mid-run. Biggest remaining risk before anyone plays
    online. Check especially: a disconnect while carrying or pushing (`Hands._exit_tree` handles the carrier count; `Trolley.pushers`
    drops missing crew), and whether `net_state` (one reliable snapshot) holds up under loss.
-2. **Proximity chat** (the owner agreed on 2026-11-04 to plan it). Do it after network readiness, because voice loads a connection that's barely
-   tested. Not started, and the estimates are untested.
-   - Build: mic capture on a bus, sent as unreliable packets through the host, played from a 3D sound on each crew member. About
-     one or two sessions for a basic version, then tuning on real connections, which only the owner can judge by ear.
-   - Decide: compression (raw is about 256 kbit/s per speaker; check the community Opus plugin `two-voip` against simple built-in
-     compression), and open mic or push-to-talk.
-   - **Keep the breathing** (decided). Your own dips while someone talks, teammates' gets a shorter range, and a noise gate or
-     push-to-talk keeps it and speaker noise off the mic.
-   - Ideas that fit the north star, for the owner to pick: walls muffle voices, water turns speech to bubbles, passing out silences you,
-     and being out of breath weakens your voice.
+2. **Proximity chat: built 2026-11-05, not heard by anyone yet** (log). Next: the owner and friends judge the sound, the gate and the delay.
+   Possible follow-ups: the Opus plugin if the built-in compression sounds too rough or uses too much bandwidth; a level meter so you can see
+   your mic works; voices weakening when you're out of breath (the north-star idea not built).
 3. **"Careful hoisting costs nothing more"** (fails on seed 5, 38% lost; the owner hasn't seen this). Players may lose value for doing
    everything right. Look when tuning the hoist.
 4. **Test gaps:** a client seeing straps go on, and a hoist lifting a strapped trolley; a wall holding back a client's carried item;
@@ -82,6 +75,20 @@ trolley's handling, debris rules, the hoist unhook. All judged solo. The first r
 - **Other seeds:** the default seed is clean, but seeds 2, 5 and 8 each fail a check that depends on chance (see "Blockers / risks").
 
 ## Log, newest first
+
+Done 2026-11-05, the owner's ask: **proximity chat** (`CrewVoice`, `Head/Voice` on the player). Choices Claude made, from the plan:
+- No plugin: 16 kHz, 8 bits a sample (mu-law, as phone lines), about 128 kbit/s per person talking, through the host. Fine on Tailscale.
+- An open mic with a noise gate by default; "Push to talk [V]" in the pause menu switches to holding V (V also opens an open mic at once).
+  The pause menu also picks the microphone: the owner's PC has 17 input devices, and the game otherwise takes Windows' default. Both are saved
+  in `user://settings.cfg`.
+- Voices come from the speaker's head and fade with distance (30 m at most). A wall between you takes the highs off (about 1 kHz left, and
+  quieter), water over either of you more so; passing out silences you. Your own breathing dips while someone near you talks, and teammates'
+  breathing carries only 7 m.
+- About 80 ms of buffering against a bumpy connection, and no echo cancellation: **players should wear headphones**, or the gate opens on
+  the other players' voices from your speakers.
+Checked: the real microphone reads through the muted Mic bus on the owner's PC (windowed run; nobody spoke, so nothing was sent), the tests
+(encoding, the gate, a voice playing, the wall, passing out, breathing), and a client's voice reaching the host over ENet. **Not heard:** Claude
+can't listen; the owner and their friends judge how it sounds.
 
 Done 2026-11-05, from the playtest: lifting something together, your arms stretched far too long ("goofy"; the owner wanted it limited, not
 gone). Your own first-person arms can now stretch to 1.2 m from the shoulder, down from 1.5 (`Hands.arm_reach`); past that, the hand stops short.
@@ -331,7 +338,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
     including everyone's footsteps (concrete / shallow water / wading).
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 311 checks.
+- `tests/blackwater_test.gd`: 324 checks.
 - `tests/blackwater_net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
 

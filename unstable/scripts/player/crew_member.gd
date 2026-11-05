@@ -35,6 +35,8 @@ const REVIVE_REACH := 3.0
 @export var sprint_speed := 7.0
 @export var jump_velocity := 4.6
 @export var mouse_sensitivity := 0.0025
+## How far a teammate's breathing carries (m). Your own is always with you.
+@export var teammate_breath_range := 7.0
 ## How fast A/D turn you while you push the trolley (degrees per second).
 @export var steer_speed := 70.0
 ## Speed multiplier when wading (water above the knees).
@@ -102,6 +104,7 @@ var tools: Array[CrewTool] = []
 @onready var name_label: Label3D = $NameLabel
 @onready var hands: Hands = $Hands
 @onready var vitals: Vitals = $Vitals
+@onready var voice: CrewVoice = $Head/Voice
 
 
 func _enter_tree() -> void:
@@ -131,6 +134,10 @@ func _ready() -> void:
 		# every drawn frame, so mouse look is never held back to the physics rate.
 		camera.top_level = true
 		camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	if not mine:
+		# Someone else's breathing only carries a short way, so it doesn't talk over voices.
+		for s: AudioStreamPlayer3D in [heavy_sound, catch_breath_sound]:
+			s.max_distance = teammate_breath_range
 	# Another player's tool is put in their hand every frame (Hands).
 	tool_model.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	interact_ray.enabled = mine

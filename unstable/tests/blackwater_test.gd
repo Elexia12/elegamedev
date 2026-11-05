@@ -1064,6 +1064,57 @@ func _initialize() -> void:
 			_check(mirror.viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED, "and not from behind")
 			mirror.queue_free()],
 
+		# --- Proximity chat ------------------------------------------------------------------------
+		[0.1, func() -> void:
+			var worst := 0.0
+			for x: float in [-0.9, -0.3, -0.02, 0.006, 0.2, 0.7]:
+				worst = maxf(worst, absf(CrewVoice._from_mulaw(CrewVoice._to_mulaw(x)) - x) / maxf(absf(x), 0.02))
+			_check(worst < 0.06, "8 bits a sample keeps a voice within %.1f%%" % (worst * 100.0))
+			_check(p.voice._capture == null and not p.voice.mic.playing, "playing solo, the microphone is never opened")
+			mark_steps = p.voice.sent
+			p.voice.send_samples(_tone(0.0, 4800), 48000.0)
+			_check(p.voice.sent == mark_steps, "an open mic sends nothing while you're quiet")
+			p.voice.send_samples(_tone(0.3, 4800), 48000.0)
+			_check(p.voice.sent >= mark_steps + 4, "and sends while you talk (%d packets of 20 ms)" % (p.voice.sent - mark_steps))
+			p.vitals.knocked = true
+			mark_steps = p.voice.sent
+			p.voice.send_samples(_tone(0.3, 4800), 48000.0)
+			_check(p.voice.sent == mark_steps, "passed out, you can't talk")
+			p.vitals.knocked = false
+			_place(p, Vector3(-3.0, 0.05, -24.0), 0.0, 0.0)
+			_place(p2, Vector3(-3.0, 0.05, -26.5), 0.0, 0.0)
+			for i in 6:
+				p2.voice._voice(_voice_packet(0.3))],
+		[0.3, func() -> void:
+			p2.voice._voice(_voice_packet(0.3))
+			_check(p2.voice.speaking and p2.voice.heard >= 1920 and p2.voice.speaker.playing, "a teammate's voice plays from their head")
+			_check(p2.voice.speaker.attenuation_filter_cutoff_hz > 15000.0, "nothing in the way, it's clear")
+			_check(p.heavy_sound.duck_db < -5.0, "and your breathing makes room for it (%.0f dB)" % p.heavy_sound.duck_db)
+			_check(p2.heavy_sound.max_distance <= p2.teammate_breath_range, "a teammate's breathing only carries %.0f m" % p2.heavy_sound.max_distance)
+			# Behind a wall.
+			var space := p.get_world_3d().direct_space_state
+			for dir: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
+				var from := p.head.global_position
+				var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + dir * 8.0, 1))
+				if not hit.is_empty():
+					var beyond: Vector3 = hit.position + dir * 1.0
+					_place(p2, Vector3(beyond.x, 0.05, beyond.z), 0.0, 0.0)
+					break
+			for i in 3:
+				p2.voice._voice(_voice_packet(0.3))],
+		[0.4, func() -> void:
+			for i in 30:
+				p2.voice._voice(_voice_packet(0.3))
+			_check(p2.voice.speaker.attenuation_filter_cutoff_hz < 6000.0, "a wall between you muffles it (%.0f Hz left)" % p2.voice.speaker.attenuation_filter_cutoff_hz)
+			p2.vitals.knocked = true
+			mark_steps = p2.voice.heard
+			p2.voice._voice(_voice_packet(0.3))
+			_check(p2.voice.heard == mark_steps, "and someone who passed out is silent")
+			p2.vitals.knocked = false],
+		[1.2, func() -> void:
+			_check(not p2.voice.speaking, "when the packets stop, so does the voice")
+			_check(p.heavy_sound.duck_db > -3.0, "and your breathing comes back up (%.0f dB)" % p.heavy_sound.duck_db)],
+
 		# --- Your hand is the one everyone else sees ------------------------------------------
 		[0.1, func() -> void:
 			var mine: Node = p.hands.arm_r.get_node("Hand")
@@ -1484,6 +1535,25 @@ func _n(path: String) -> Node:
 
 func _hoist() -> OverheadHoist:
 	return _n(HOIST) as OverheadHoist
+
+
+## A made-up voice: a 220 Hz tone at loudness `a`, `n` stereo frames at 48 kHz.
+func _tone(a: float, n: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	out.resize(n)
+	for i in n:
+		var v := a * sin(TAU * 220.0 * i / 48000.0)
+		out[i] = Vector2(v, v)
+	return out
+
+
+## One 20 ms packet of it, as it arrives over the network.
+func _voice_packet(a: float) -> PackedByteArray:
+	var out := PackedByteArray()
+	out.resize(CrewVoice.PACKET)
+	for i in CrewVoice.PACKET:
+		out[i] = CrewVoice._to_mulaw(a * sin(TAU * 220.0 * i / CrewVoice.RATE))
+	return out
 
 
 func _req(action: String, a := "", b := "", v := Vector3.ZERO, f := 0.0, w := Vector3.ZERO) -> void:

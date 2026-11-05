@@ -99,6 +99,21 @@ func _process(delta: float) -> bool:
 		print("[host] VFD loose before the drop: ", not vfd.dormant)
 		vfd.global_position = Vector3(-12.0, 2.5, -14.0)
 		vfd.linear_velocity = Vector3.ZERO
+	# Proximity chat: the client talks (a made-up voice: headless has no microphone).
+	if role == "client" and me and t > 38.0 and t < 39.0:
+		var n := int(48000.0 * delta)
+		var tone := PackedVector2Array()
+		tone.resize(n)
+		for i in n:
+			var v := 0.3 * sin(TAU * 220.0 * (t + float(i) / 48000.0))
+			tone[i] = Vector2(v, v)
+		me.voice.send_samples(tone, 48000.0)
+	if role == "client" and me and _once("voice_sent", 39.5):
+		print("[client] voice packets sent: ", me.voice.sent > 30)
+	if role == "host" and _once("voice_heard", 41.8):
+		for c in m.crew.members():
+			if c != me:
+				print("[host] hears the client talk: ", c.voice.heard > 30 * CrewVoice.PACKET, " (", c.voice.heard / CrewVoice.PACKET, " packets)")
 	if t > RUN_SECONDS + (3.0 if role == "host" else 0.0):
 		var h := m.get_node(HOIST) as OverheadHoist
 		var vfd := m.get_node("ControlRoom/VfdModule") as Prop

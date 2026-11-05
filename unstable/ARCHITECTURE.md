@@ -9,6 +9,14 @@ How the code is organised, and the decisions behind it that should hold. Level l
   `MissionSpawner` replicates it to clients.
 - `scripts/net.gd` (autoload `Net`) is a thin ENet wrapper. Solo uses `OfflineMultiplayerPeer` and runs the same code.
 
+## Proximity chat
+`CrewVoice` (`Head/Voice` on the player). The owner's `Mic` player plays the microphone into the muted `Mic` bus; its capture effect hands it
+back. 20 ms packets at 16 kHz, mu-law (8 bits a sample), go out by an `unreliable_ordered` RPC on the voice node; the host relays them (Godot's
+server relay). Every other peer queues them, waits for `jitter` worth, and feeds an `AudioStreamGenerator` on `Speaker`, a 3D sound at the
+head. Muffling is done on the listener's side, from a ray to the speaker (`attenuation_filter_cutoff_hz`). Only online: solo never opens the
+microphone. Settings are static on `CrewVoice`, saved to `user://settings.cfg`. Headless runs have no microphone, so tests feed
+`send_samples()` a made-up tone.
+
 ## Drawing between physics steps
 Physics runs at 60 steps a second; screens can draw 240 frames. `physics/common/physics_interpolation` is on, so Godot draws physics-moved things
 between steps. Without it, anything you keep in view while moving jumps every few frames and looks blurred. Rules that follow from it:

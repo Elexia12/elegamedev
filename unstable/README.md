@@ -68,6 +68,7 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
 | WASD / Shift / Space | Move / sprint / jump (hold Space to swim up) |
 | E | Grab / let go (light things are carried, heavy things dragged). Use things: the hoist controls, the hook, a support jack, a door, the truck. On a teammate who passed out: revive them |
 | R when you've passed out | Get up, when you're alone in the mission |
+| Talk / V | Proximity chat, online: an open mic by default; with "Push to talk" on (pause menu), hold V. Pick your microphone in the pause menu. Wear headphones |
 | RMB while holding | Throw it |
 | A tool's number | Take it out; again to put it away. You start with empty hands, and tools need to be out to use them |
 | R while holding | Turn it: free → upright → flat (stand a support jack up) |
@@ -227,6 +228,7 @@ Player (CrewMember)
 ├─ Tools                  Winch, Pressure, Wrench, Straps (the level's loadout picks them)
 ├─ Hands                  grab, carry, throw, turn; poses the arms
 ├─ Vitals                 stamina (the Costs group), passing out, breathing
+├─ Head/Voice             proximity chat (CrewVoice): Speaker (their voice, at the head), Mic (your microphone)
 ├─ Footsteps (FloorRay), NameLabel, Sync
 ```
 Tune it in the Inspector:
