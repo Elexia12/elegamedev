@@ -5,14 +5,17 @@ session with no memory of the conversation: read this section, then `ARCHITECTUR
 
 ## Start here
 
-### Pick up here: the trolley in multiplayer (the owner's next ask)
+### Pick up here: the trolley stutters, solo and in multiplayer (the owner's next ask)
 In the first real two-player test, over the internet, **the players said the trolley movement "felt kind of weird, the camera shakes and it
 stutters".** The owner said to save it for the next session. Nothing has been looked at or changed yet.
 
-Solo, the owner had said the trolley feels ok, so suspect the network first. That's a guess: don't treat the items below as findings.
+**It's not only multiplayer: the owner corrected this on 2026-11-04.** Solo didn't actually feel fine either: they'd thought it was negligible, and "it
+isn't". So start solo, where there's no lag to blame, then see what the network adds. What's below are guesses, not findings.
+- **Solo first:** with the host's own crew member, look for the camera shaking while pushing: the pull on the crew member, the trolley's physics running at a
+  different rate from what's drawn, the pusher touching the trolley, and whether anything smooths the camera or the bar.
 - **Ask first:** who felt it, the host, the joiner or both? Pushing alone or together? Loaded or empty? With what ping (the connection was probably
   over Tailscale; a relay adds lag)? Don't hold the owner up with these: start reproducing if they can't say.
-- **Where to look:** a joiner's crew member moves on their own machine (client-authoritative), while the trolley is simulated on the host and
+- **What the network may add:** a joiner's crew member moves on their own machine (client-authoritative), while the trolley is simulated on the host and
   reaches them as a frozen copy that eases toward a replicated position (`Prop`, around `position.lerp(_net_pos, t)`). So the body you're
   walking with and the bar in your hands run on different clocks. The push itself is worked out on the host from the replicated position of
   the crew member (`Trolley`, `pulls`; `CrewMember` applies `pull_on`), so a delayed position could feed back as a pull that shakes the camera.
@@ -20,7 +23,8 @@ Solo, the owner had said the trolley feels ok, so suspect the network first. Tha
 - **How to measure:** `tests/blackwater_net_test.gd` already has a client pushing the trolley, but only over localhost, and it doesn't record
   smoothness. Log the camera's frame-to-frame movement while pushing, on host and client, and add artificial lag to reproduce it. Two local copies
   (Debug > Customize Run Instances) only show what happens with no lag.
-- **Constraint:** the trolley's solo feel is settled and approved, so a fix must not change how it feels solo. Don't make it copy R.E.P.O.'s cart.
+- **Constraint:** the stutter and camera shake are the bug. How the trolley handles (weight, steering, runaway pull) is settled, so keep that, and don't make it copy
+  R.E.P.O.'s cart. Check with the owner if a fix would change the handling.
 
 The owner said there were "several issues" from that test, and has so far reported three: this one, the tool crash and the reactor still in the
 menu (both fixed). **Ask what else came up.** They also said nothing differed between what each player saw.
@@ -34,7 +38,7 @@ owner's girlfriend's design), a mirror, a limp ragdoll, real hands with curling 
 heavy loads being launched off crew members, and a repeatable Blackwater test. Details are in the log below.
 
 **What the owner has said is good:** hands ("they're good!"), stamina numbers, carrying, breathing sounds and volumes, the blur, the
-trolley's feel (solo), debris rules, the hoist unhook. All judged solo. The first real two-player test happened on 2026-11-04.
+trolley's handling (but not its stutter, see above), debris rules, the hoist unhook. All judged solo. The first real two-player test happened on 2026-11-04.
 
 ### Waiting on the owner (ask, don't assume)
 1. **Re-export before the next test, and send the friend the new copy.** The `UNSTABLE.exe` from that test predates the export fix, so it still gives
@@ -54,7 +58,7 @@ trolley's feel (solo), debris rules, the hoist unhook. All judged solo. The firs
    hits (ragdoll option B).
 
 ### Next, in the order Claude would do them (the owner decides)
-0. **The trolley in multiplayer** (above): the owner chose this for next time.
+0. **The trolley's stutter** (above): the owner chose this for next time.
 1. **Network readiness:** a lag and packet-loss test, and a player disconnecting mid-run. Biggest remaining risk before anyone plays
    online. Check especially: a disconnect while carrying or pushing (`Hands._exit_tree` handles the carrier count; `Trolley.pushers`
    drops missing crew), and whether `net_state` (one reliable snapshot) holds up under loss.
