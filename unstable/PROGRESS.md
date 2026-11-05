@@ -1,12 +1,12 @@
 # UNSTABLE — progress
 
-_Last updated 2026-11-03, at the end of a long session. `git log` on `main` has the detail. This file is written for a fresh
+_Last updated 2026-11-04. `git log` on `main` has the detail. This file is written for a fresh
 session with no memory of the conversation: read this section, then `ARCHITECTURE.md` before changing code._
 
 ## Start here
 
 **State:** nothing is half-built. Everything is committed on `main`, and the working tree is clean apart from `../.claude/` and
-`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 294 checks, smoke 29, both network
+`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 302 checks, smoke 29, both network
 tests agree. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
 
 **What this session built, all played and approved by the owner unless noted:** stamina as the health bar, passing out and reviving,
@@ -56,6 +56,14 @@ trolley's feel, debris rules, the hoist unhook. All played solo: **nobody has pl
   use it and go with it.
 
 ## Log, newest first
+
+Done 2026-11-04, the owner's ask: taking out and putting away a tool is animated, so it's "not so rough". **Not played yet: the owner
+judges the speed.** In first person the tool swings up from below the screen with your hand on it, and goes back down the same way;
+changing tools, the old one goes down before the new one comes up; changing your mind halfway turns it back without a jump. Other
+players see the hand go to the tool belt and bring it up. It only looks: the tool works from the moment you press the key, so nothing
+got slower to use. Letting go of something brings your tool back up the same way. **Grabbing something with a tool out still hides
+it at once,** because the hand is already on what you grabbed. Tuning: the "Taking a tool out" group on `Hands`. No sound yet: the
+owner would pick one by ear. Checked in stills (the first frames and settled) and by tests; stills can't judge the motion.
 
 Done 2026-11-03, the owner's ask: the wrench and straps look like what they are. `Head/ToolModel` holds a `WrenchModel` and a
 `StrapsModel` made of primitive meshes (edit them in `scenes/player/player.tscn`); `CrewTool.model` picks one, and tools without

@@ -187,6 +187,9 @@ Two views of one crew member, both visual only, posed in `Hands._process` from r
 - **Grips:** `Hands._find_grips` rays each physics step against the item's collision shapes and keeps the spot in the item's space, so
   hands stay on it between steps. `_palm_on` lays a hand flat on a surface; `_curl_around` feels at the fingertips for how far to close.
   Rays need physics state, so they run in `_physics_process`, and `_process` only reads the result.
+- **Taking a tool out** (`Hands._update_draw`): `CrewMember.tool` and `tool_out` change at once, so tools work at once. `Hands._tool_in_hand`
+  and `_draw` (a spring, 0 to 1) catch up for looks, one tool down before the next comes up, worked out on each peer from replicated state.
+  Show a tool's model through `Hands.shown_tool()`, not `current_tool()`, or it swaps mid-animation.
 - **Animation is procedural** (`CrewBody.animate`, called from `CrewMember._update_visuals`): from how far the body really moved, so a
   remote player, who's only a replicated position, animates the same with nothing extra sent. `_solve_arm` is two-bone reaching.
 - **Ragdoll** (`scenes/player/crew_ragdoll.tscn`, `CrewRagdoll`): when passed out, 11 light parts (under 8 kg) joined at the body's joints,

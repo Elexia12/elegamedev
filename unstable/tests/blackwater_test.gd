@@ -21,6 +21,7 @@ var wrenchers := {}
 var tick := Callable()
 var mark := Vector3.ZERO
 var mark_f := 0.0
+var mark_v := Vector3.ZERO
 var mark_g := 0.0
 var mark_steps := 0
 var swing := 0.0
@@ -975,6 +976,8 @@ func _initialize() -> void:
 			_check(p2.body.knee_l.rotation.x < -0.3, "in the air, they tuck their legs (%.2f rad)" % p2.body.knee_l.rotation.x)
 			_place(p2, Vector3(-3.0, 0.05, -27.0), 0.0, 0.0)
 			p2.tool_out = true],
+		[0.03, func() -> void:
+			_check(p2.tool_model.visible and p2.body.palm(true).y < (p2.head.global_transform * p2.hands.body_tool_spot).y, "another player's hand brings a tool up from their belt")],
 		[0.6, func() -> void:
 			var hand: Node3D = p2.body.forearm_r
 			_check(p2.body.palm(true).distance_to(p2.tool_model.global_position) < 0.1, "a tool out, it's in their hand (%.2f m off)" % p2.body.palm(true).distance_to(p2.tool_model.global_position))
@@ -1057,7 +1060,7 @@ func _initialize() -> void:
 			_check(palm.global_position.distance_to(p.tool_model.global_position) < 0.06, "with its palm on the tool (%.2f m off)" % palm.global_position.distance_to(p.tool_model.global_position))
 			_check((p.hands.arm_r.get_node("Hand") as CrewHand).curl > 0.6, "and its fingers closed around it")
 			p.toggle_tool(0)],
-		[0.1, func() -> void:
+		[0.6, func() -> void:
 			var hand := p.hands.arm_r.get_node("Hand") as CrewHand
 			_check(hand.curl < 0.4, "empty, they relax")
 			var knuckle := hand.get_node("Middle") as Node3D
@@ -1130,19 +1133,36 @@ func _initialize() -> void:
 			_req("hold", "")
 			p.hands.holding = null
 			p.select_tool(0)],
-		[0.1, func() -> void:
+		[0.6, func() -> void:
 			_check(p.tool_model.visible and p.tools[0].model.visible and not p.tools[1].model.visible and not p.tool_box.visible, "the wrench shows its own model")
+			mark_v = p.tool_model.position
 			p.select_tool(1)],
-		[0.1, func() -> void:
-			_check(p.tools[1].model.visible and not p.tools[0].model.visible and not p.tool_box.visible, "so do the straps")
+		[0.05, func() -> void:
+			_check(p.tool == 1 and p.tools[0].model.visible and not p.tools[1].model.visible, "changing tools, the wrench goes down first")
+			_check(p.tool_model.position.y < mark_v.y, "and it's on its way down (%.2f m)" % (p.tool_model.position.y - mark_v.y))],
+		[0.6, func() -> void:
+			_check(p.tools[1].model.visible and not p.tools[0].model.visible and not p.tool_box.visible, "then the straps come up, with their own model")
+			_check(p.tool_model.position.distance_to(mark_v) < 0.03, "right to where you hold them (%.3f m off)" % p.tool_model.position.distance_to(mark_v))
 			p.toggle_tool(1)],
-		[0.1, func() -> void:
+		[0.03, func() -> void:
+			_check(not p.can_use_tool() and p.tool_model.visible and p.hands.arm_r.visible, "putting it away takes effect at once, and your hand takes it down")],
+		[0.6, func() -> void:
 			_check(not p.tool_out and not p.tool_model.visible and not p.hands.arm_r.visible, "its number again puts it away: nothing in your hands")
 			p.use_primary()
 			_check(not p.is_holding_button(), "and with no tool out, LMB does nothing")
 			_check(not p.can_use_tool(), "(no tool to use)")
 			p.toggle_tool(0)],
-		[0.1, func() -> void:
+		[0.05, func() -> void:
+			_check(p.can_use_tool() and p.tool_model.visible and p.tool_model.position.y < mark_v.y - 0.1, "taking one out, it comes up from below (%.2f m to go), ready to use" % (mark_v.y - p.tool_model.position.y))
+			var palm := (p.hands.arm_r.get_node("Hand") as Node3D).get_node("Palm") as Node3D
+			_check(palm.global_position.distance_to(p.tool_model.global_position) < 0.12, "with your hand on it the whole way (%.2f m off)" % palm.global_position.distance_to(p.tool_model.global_position))
+			# Changing your mind halfway doesn't jump.
+			mark_f = p.tool_model.position.y
+			p.toggle_tool(0)],
+		[0.02, func() -> void:
+			_check(absf(p.tool_model.position.y - mark_f) < 0.15, "changing your mind halfway, it turns back smoothly (moved %.2f m)" % absf(p.tool_model.position.y - mark_f))
+			p.toggle_tool(0)],
+		[0.6, func() -> void:
 			_check(p.tool_out and p.tool == 0 and p.tool_model.visible and p.hands.arm_r.visible, "a tool's number takes it out")],
 
 		# --- In your hands: one or two, and what that leaves for tools ------------------------

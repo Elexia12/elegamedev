@@ -666,7 +666,7 @@ func _update_visuals() -> void:
 	if mission:
 		var surface := mission.water_surface_at(global_position + Vector3.UP * 0.1)
 		body.animate(get_physics_process_delta_time(), floor_ray.is_colliding(), surface - global_position.y, knocked(), footsteps.stride_base, footsteps.stride_per_speed)
-	var t := current_tool()
+	var t := hands.shown_tool()
 	_tool_mat.albedo_color = t.color
 	_tool_mat.emission = t.color * 0.3
 	tool_box.scale = t.model_size

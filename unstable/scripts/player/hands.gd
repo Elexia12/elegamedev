@@ -68,6 +68,18 @@ const ALIGN_NAMES := ["free", "upright", "flat"]
 ## Looking down you reach out and lower it this far from your eyes (m): that's
 ## how you set something down gently.
 @export var set_down_reach := 1.3
+@export_group("Taking a tool out")
+## How quickly a tool comes up and goes away (1/s). Lower is slower.
+@export var draw_response := 13.0
+## How much it settles as it arrives: 1 stops dead, lower swings past and back.
+@export_range(0.4, 1.0) var draw_damping := 0.7
+## Where a tool is when it's away, from where you hold it (right, up, back: m).
+## Off the bottom of your screen.
+@export var tool_away_offset := Vector3(0.12, -0.55, 0.3)
+## How it's turned when away (radians): head of the tool down and in.
+@export var tool_away_tilt := Vector3(-1.2, 0.0, -0.35)
+## Where other players see your hand go for it, from your feet: the tool belt.
+@export var belt_spot := Vector3(0.32, 0.95, 0.0)
 @export_group("")
 ## Grab breaks when the prop is this far from where the player holds it.
 @export var break_distance := 3.0
@@ -121,6 +133,14 @@ var _upright_basis := Basis.IDENTITY
 var _upright_known := false
 var _last_yaw := 0.0
 
+## Which tool the hand actually has (-1: none), and how far it's come up, 0 to 1.
+## `CrewMember.tool` changes at once; this catches up, one tool down before the next
+## comes up. Worked out on each peer from replicated state, so it costs no traffic.
+var _tool_in_hand := -1
+var _draw := 0.0
+var _draw_speed := 0.0
+var _tool_home := Vector3.ZERO
+
 ## Where each hand lies on what's held ("at", "normal" in the item's space; empty
 ## without one).
 var _grip_l := {}
@@ -136,6 +156,7 @@ func _ready() -> void:
 	crew = get_parent() as CrewMember
 	_hand_rest_l = (arm_l.get_node("Hand") as Node3D).basis
 	_hand_rest_r = (arm_r.get_node("Hand") as Node3D).basis
+	_tool_home = (crew.get_node("Head/ToolModel") as Node3D).position
 
 
 ## Can this player, with whoever else has hold of it, lift `p` off the ground,
@@ -386,7 +407,7 @@ func hand_spot_for(p: Prop) -> Vector3:
 
 ## Every peer: the arms reach for what this crew member holds. With nothing to
 ## hold, the right hand has the tool, if it's out; a free hand is out of sight.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	# Your own hands don't wait for the network (dragged or shared, it's out there).
 	if is_instance_valid(holding) and not multiplayer.is_server():
 		holding.has_local_hold = holding.carriers == 1 and can_lift_alone(holding)
@@ -394,14 +415,21 @@ func _process(_delta: float) -> void:
 	var held := _shown_prop()
 	var pushed := crew.pushing() if crew.mission else null
 	var both := pushed != null or (held != null and both_hands(held))
-	crew.tool_model.visible = crew.tool_out and held == null and pushed == null
+	_update_draw(delta, held != null or pushed != null)
+	crew.tool_model.visible = _tool_in_hand >= 0
 	var awake := not crew.knocked()
 	# Nothing in it, the right hand is out of sight too.
-	var right := awake and (crew.tool_out or held != null or pushed != null)
+	var right := awake and (_tool_in_hand >= 0 or held != null or pushed != null)
 	var left := awake and both
 	var mine := crew.is_multiplayer_authority()
 	arm_r.visible = right and mine
 	arm_l.visible = left and mine
+	var away := 1.0 - _draw
+	var tilt := Basis.from_euler(tool_away_tilt * away)
+	# Scaled up out of the hand as it leaves the belt, where another player can see it.
+	crew.tool_model.basis = tilt.scaled(Vector3.ONE * clampf(_draw / 0.25, 0.01, 1.0))
+	if mine:
+		crew.tool_model.position = _tool_home + tool_away_offset * away
 	var at_r := crew.tool_model.global_position
 	var body_at_r := crew.head.global_transform * body_tool_spot
 	var at_l := Vector3.ZERO
@@ -448,12 +476,13 @@ func _process(_delta: float) -> void:
 		curl_r = _grip_r.curl
 		body_at_r = at_r
 		body_hand_r = hand_r
-	elif crew.tool_out and not held:
+	elif _tool_in_hand >= 0:
 		# A fist around the handle: the back of the hand up and out, where you can see
 		# it, fingers wrapping down its right side and under.
-		var radius := crew.current_tool().grip_radius
-		var across := head_basis * TOOL_FINGERS
-		var back_of_hand := (head_basis * TOOL_HAND_BACK).normalized()
+		var radius := shown_tool().grip_radius
+		var across := head_basis * tilt * TOOL_FINGERS
+		var back_of_hand := (head_basis * tilt * TOOL_HAND_BACK).normalized()
+		body_at_r = (crew.global_transform * belt_spot).lerp(body_at_r, _draw)
 		var pose_r := _palm_on(crew.tool_model.global_position + back_of_hand * radius, back_of_hand, across)
 		at_r = pose_r[0]
 		hand_r = pose_r[1]
@@ -475,7 +504,32 @@ func _process(_delta: float) -> void:
 	# On another player, the tool is in their body's hand.
 	if not mine and crew.tool_model.visible:
 		var into_palm := crew.body.wrist_r.global_basis.z.normalized()
-		crew.tool_model.global_position = crew.body.palm(true) - into_palm * (PALM_THICKNESS + crew.current_tool().grip_radius)
+		crew.tool_model.global_position = crew.body.palm(true) - into_palm * (PALM_THICKNESS + shown_tool().grip_radius)
+
+
+## The tool whose model is showing: during a change, the old one until it's down.
+func shown_tool() -> CrewTool:
+	return crew.tools[_tool_in_hand] if _tool_in_hand >= 0 else crew.current_tool()
+
+
+## Every frame: bring the hand's tool toward the one wanted, on a spring, so changing
+## your mind halfway never makes it jump. Only looks: the tool itself works at once.
+func _update_draw(delta: float, hands_full: bool) -> void:
+	if hands_full:
+		# The hand has already gone to what you grabbed.
+		_tool_in_hand = -1
+		_draw = 0.0
+		_draw_speed = 0.0
+		return
+	var wanted := crew.tool if crew.tool_out else -1
+	if _tool_in_hand != wanted and _draw <= 0.03:
+		_tool_in_hand = wanted
+		_draw = 0.0
+		_draw_speed = 0.0
+	var target := 1.0 if wanted >= 0 and _tool_in_hand == wanted else 0.0
+	var step := minf(delta, 1.0 / 30.0)
+	_draw_speed += (draw_response * draw_response * (target - _draw) - 2.0 * draw_damping * draw_response * _draw_speed) * step
+	_draw = maxf(_draw + _draw_speed * step, 0.0)
 
 
 ## What these hands hold, on every peer.
