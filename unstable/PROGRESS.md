@@ -34,11 +34,21 @@ trolley's feel, debris rules, the hoist unhook. All played solo: **nobody has pl
 1. **Network readiness:** a lag and packet-loss test, and a player disconnecting mid-run. Biggest remaining risk before anyone plays
    online. Check especially: a disconnect while carrying or pushing (`Hands._exit_tree` handles the carrier count; `Trolley.pushers`
    drops missing crew), and whether `net_state` (one reliable snapshot) holds up under loss.
-2. **"Careful hoisting costs nothing more"** (fails on seed 5, 38% lost; the owner hasn't seen this). Players may lose value for doing
+2. **Proximity chat** (the owner agreed on 2026-11-04 to plan it). Do it after the first real two-player test and network readiness, because voice
+   loads a connection that's still untested. Use Discord for that first test. Not started, and the estimates are untested.
+   - Build: mic capture on a bus, sent as unreliable packets through the host, played from a 3D sound on each crew member. About
+     one or two sessions for a basic version, then tuning on real connections, which only the owner can judge by ear.
+   - Decide: compression (raw is about 256 kbit/s per speaker; check the community Opus plugin `two-voip` against simple built-in
+     compression), and open mic or push-to-talk.
+   - **Keep the breathing** (decided). Your own dips while someone talks, teammates' gets a shorter range, and a noise gate or
+     push-to-talk keeps it and speaker noise off the mic.
+   - Ideas that fit the north star, for the owner to pick: walls muffle voices, water turns speech to bubbles, passing out silences you,
+     and being out of breath weakens your voice.
+3. **"Careful hoisting costs nothing more"** (fails on seed 5, 38% lost; the owner hasn't seen this). Players may lose value for doing
    everything right. Look when tuning the hoist.
-3. **Test gaps:** a client seeing straps go on, and a hoist lifting a strapped trolley; a wall holding back a client's carried item;
+4. **Test gaps:** a client seeing straps go on, and a hoist lifting a strapped trolley; a wall holding back a client's carried item;
    a prop landing on a limp body; the pause menu's controls label (no test opens it, and nobody has looked at it).
-4. Then "Next steps" further down: sound in play, the playtest, the drain pump, art, and making new levels easier.
+5. Then "Next steps" further down: sound in play, the playtest, the drain pump, art, and making new levels easier.
 
 ### Known problems, not fixed
 - **First-person wrench grip:** the back of the hand shows nearly edge-on, so you see the cuff and thumb, not a clear fist. Three
