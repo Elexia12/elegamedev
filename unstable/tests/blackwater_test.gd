@@ -1282,6 +1282,30 @@ func _initialize() -> void:
 		[0.6, func() -> void:
 			pass],
 
+		# --- Your tool doesn't go into walls --------------------------------------------------------
+		[0.1, func() -> void:
+			mark_v = p.tool_model.position
+			# Find a wall ahead and stand just short of it, facing it.
+			_place(p, Vector3(-3.0, 0.05, -24.0), 0.0, 0.0)],
+		[0.1, func() -> void:
+			var from := p.head.global_position
+			for yaw: float in [0.0, PI / 2.0, PI, -PI / 2.0]:
+				var dir := Vector3(-sin(yaw), 0.0, -cos(yaw))
+				var hit := p.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + dir * 12.0, 1))
+				if not hit.is_empty():
+					var stand: Vector3 = hit.position - dir * 0.45
+					_place(p, Vector3(stand.x, 0.05, stand.z), yaw, 0.0)
+					break],
+		[0.4, func() -> void:
+			var tip := p.head.global_transform * (p.tool_model.position + p.hands.tool_tip)
+			var into := p.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p.head.global_position, tip, 1))
+			_check(p.tool_model.position.distance_to(mark_v) > 0.1 and into.is_empty(), "up against a wall, your tool draws back instead of going into it (%.2f m)" % p.tool_model.position.distance_to(mark_v))
+			var palm := p.hands.arm_r.get_node("Hand/Palm") as Node3D
+			_check(palm.global_position.distance_to(p.tool_model.global_position) < 0.08, "your hand still on it")
+			_place(p, Vector3(-3.0, 0.05, -24.0), 0.0, 0.0)],
+		[0.5, func() -> void:
+			_check(p.tool_model.position.distance_to(mark_v) < 0.02, "step back, and it comes back out (%.3f m off)" % p.tool_model.position.distance_to(mark_v))],
+
 		# --- In your hands: one or two, and what that leaves for tools ------------------------
 		[0.1, func() -> void:
 			_req("hold", "")

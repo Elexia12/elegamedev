@@ -80,6 +80,20 @@ const ALIGN_NAMES := ["free", "upright", "flat"]
 @export var tool_away_tilt := Vector3(-1.2, 0.0, -0.35)
 ## Where other players see your hand go for it, from your feet: the tool belt.
 @export var belt_spot := Vector3(0.32, 0.95, 0.0)
+@export_group("Against walls")
+## Your own tool and hand are drawn in front of you, not simulated, so up against a
+## wall or a crate they'd go into it. Instead they draw back and down, out of the
+## way, like an arm lowering a tool (straight back, it would loom at your face):
+## this way (from your eyes: right, up, back), as far as needed, up to
+## `wall_pull_max` m.
+@export var wall_pull := Vector3(0.0, -0.7, 0.7)
+@export var wall_pull_max := 0.75
+## How far past the tool's head it keeps clear (m).
+@export var wall_margin := 0.05
+## The tool's far end, from where you hold it (m): the part that would hit first.
+@export var tool_tip := Vector3(0.0, 0.15, -0.3)
+## Drawn back all the way, the tool's head tips up this far (radians).
+@export var wall_tilt := 0.6
 @export_group("")
 ## Grab breaks when the prop is this far from where the player holds it.
 @export var break_distance := 3.0
@@ -158,6 +172,10 @@ var _work := 0.0
 var _work_phase := 0.0
 ## Where the working part (a ratchet's lever) rests.
 var _part_rest := {}
+## Your own tool drawn back from a wall: how far it needs to be (found each physics
+## step), and how far it is (eased).
+var _wall_needed := 0.0
+var _wall_back := 0.0
 var _draw_speed := 0.0
 var _tool_home := Vector3.ZERO
 
@@ -329,6 +347,7 @@ func _physics_process(delta: float) -> void:
 			_thrown_time = 0.0
 	_sync_collision_exception()
 	_find_grips()
+	_wall_needed = _tool_clearance() if crew.is_multiplayer_authority() and _tool_in_hand >= 0 else 0.0
 	if _prop == null:
 		return
 	if not is_instance_valid(_prop) or _prop.freeze:
@@ -488,10 +507,14 @@ func _process(delta: float) -> void:
 	var work_turn := Basis.from_euler(t.work_swing * stroke)
 	var work_shift := t.work_pivot - work_turn * t.work_pivot + t.work_push * stroke
 	tilt = tilt * work_turn
+	# Up against something, it draws back toward you, its head tipping up.
+	_wall_back = lerpf(_wall_back, _wall_needed if mine else 0.0, 1.0 - exp(-18.0 * delta))
+	var wall_back := wall_pull.normalized() * _wall_back
+	tilt = tilt * Basis(Vector3.RIGHT, wall_tilt * _wall_back / maxf(wall_pull_max, 0.01))
 	# Scaled up out of the hand as it leaves the belt, where another player can see it.
 	crew.tool_model.basis = tilt.scaled(Vector3.ONE * clampf(_draw / 0.25, 0.01, 1.0))
 	if mine:
-		crew.tool_model.position = _tool_home + tool_away_offset * away + work_shift
+		crew.tool_model.position = _tool_home + tool_away_offset * away + work_shift + wall_back
 	# Physics moves things 60 times a second, but your arms ride your view, which is
 	# drawn every frame. So your own hands go where things are drawn this frame: the
 	# trolley or what you carry between physics steps, your tool on the camera.
@@ -598,6 +621,31 @@ func _work_stroke(delta: float) -> float:
 			_part_rest[t] = t.work_part.basis
 		t.work_part.basis = (_part_rest[t] as Basis) * Basis.from_euler(t.work_part_swing * stroke)
 	return stroke
+
+
+## Owner, each physics step: how far your tool must draw back (along `wall_pull`) so
+## that neither its far end nor your hand is inside a wall or a prop (m). Tries a few
+## depths, nearest first, with rays from your eyes.
+func _tool_clearance() -> float:
+	var steps := 6
+	for i in steps + 1:
+		var back := wall_pull_max * i / steps
+		if _tool_clear(wall_pull.normalized() * back):
+			return back
+	return wall_pull_max
+
+
+func _tool_clear(shift: Vector3) -> bool:
+	var head := crew.head.global_transform
+	var space := crew.get_world_3d().direct_space_state
+	for spot: Vector3 in [_tool_home + tool_tip + shift, _tool_home + shift]:
+		var to := head * spot
+		var along := (to - head.origin).normalized()
+		var query := PhysicsRayQueryParameters3D.create(head.origin, to + along * wall_margin, 1 | 4)
+		query.exclude = [crew.get_rid()]
+		if not space.intersect_ray(query).is_empty():
+			return false
+	return true
 
 
 ## The tool whose model is showing: during a change, the old one until it's down.

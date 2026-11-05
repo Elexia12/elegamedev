@@ -28,6 +28,8 @@ between steps. Without it, anything you keep in view while moving jumps every fe
   item's interpolated transform, and your tool from the camera. Otherwise the hands sit still for a few frames and jump. Don't correct
   afterwards by moving a finished pose from physics to drawn: the offsets from the bar to the palm follow your view, which is already
   current, so they'd be turned twice (that was a sawtooth of 1 px a frame, then 3 px back).
+- **Your own tool keeps out of walls** (`Hands._tool_clearance`, each physics step): rays from your eyes find how far down and back it
+  must go so neither its tip (`tool_tip`) nor your hand is in a wall or a prop; `_process` eases it there.
 - **Game logic uses the head, not the camera:** aim rays are on `Head`, and `Hands` works your tool's position out from the head. The camera is a
   fraction of a step away from where physics has you.
 - **Anything moved every drawn frame turns interpolation off,** or it would be held back to the physics rate: the camera, `ToolModel`, and a client's

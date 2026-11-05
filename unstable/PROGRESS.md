@@ -21,7 +21,7 @@ The owner said there were "several issues" from that test, and has so far report
 menu (both fixed). **Ask what else came up.** They also said nothing differed between what each player saw.
 
 **State:** nothing is half-built. Everything is committed on `main`, and the working tree is clean apart from `../.claude/` and
-`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 330 checks, and the network test agrees. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
+`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 333 checks, and the network test agrees. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
 
 **What this session built, all played and approved by the owner unless noted:** stamina as the health bar, passing out and reviving,
 lifting together, carried items in visible hands, tools you take out, the crew model and its procedural animation (from the
@@ -75,6 +75,13 @@ trolley's handling, debris rules, the hoist unhook. All judged solo. The first r
 - **Other seeds:** the default seed is clean, but seeds 2, 5 and 8 each fail a check that depends on chance (see "Blockers / risks").
 
 ## Log, newest first
+
+Done 2026-11-05, the owner's report: your hand went through walls. Your own tool and hand are drawn, not simulated, so close to a wall or a
+prop they went into it. Now they draw back and down as far as needed (rays from your eyes to the tool's tip and your hand, each physics step,
+trying a few depths), the tool's head tipping up; right up against a wall the tool drops out of view, as you'd lower it. Straight back
+looked wrong in stills: it loomed huge at your face. Tuning: the "Against walls" group on `Hands`. Not covered: things you carry and the
+trolley bar are physical, so hands on them stop at walls already; other players' view of your body isn't checked. Not played yet. The owner
+said the bolt sounds are enough for the wrench (no new sound).
 
 Done 2026-11-05, the owner's ask: **tools move while you work them.** Holding the button on something (`CrewMember.working`, replicated, so
 everyone sees it): the wrench's handle swings back and forth around its head, the bolt, 1.4 strokes a second, your hand and arm going with it;
@@ -345,7 +352,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
     including everyone's footsteps (concrete / shallow water / wading).
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 330 checks.
+- `tests/blackwater_test.gd`: 333 checks.
 - `tests/blackwater_net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
 
