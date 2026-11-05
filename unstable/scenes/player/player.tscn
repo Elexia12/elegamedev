@@ -1,4 +1,4 @@
-[gd_scene load_steps=41 format=3]
+[gd_scene load_steps=42 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/crew_member.gd" id="1_cm"]
 [ext_resource type="PackedScene" path="res://scenes/player/crew_body.tscn" id="17_body"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/player/wrench_tool.gd" id="7_wr"]
 [ext_resource type="Script" path="res://scripts/player/strap_tool.gd" id="12_st"]
 [ext_resource type="Script" path="res://scripts/player/crew_voice.gd" id="20_voice"]
+[ext_resource type="Script" path="res://scripts/player/dangle.gd" id="21_dangle"]
 [ext_resource type="Script" path="res://scripts/audio/footsteps.gd" id="8_fs"]
 [ext_resource type="AudioStream" path="res://audio/sfx/footstep_concrete.tres" id="9_dry"]
 [ext_resource type="AudioStream" path="res://audio/sfx/footstep_wet.tres" id="10_wet"]
@@ -87,6 +88,10 @@ rings = 1
 [sub_resource type="BoxMesh" id="Mesh_s_tail"]
 material = SubResource("Mat_webbing")
 size = Vector3(0.05, 0.006, 0.17)
+
+[sub_resource type="BoxMesh" id="Mesh_s_link"]
+material = SubResource("Mat_webbing")
+size = Vector3(0.05, 0.006, 0.03)
 
 [sub_resource type="BoxMesh" id="Mesh_s_body"]
 material = SubResource("Mat_steel")
@@ -280,13 +285,24 @@ transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.11, -0.17)
 cast_shadow = 0
 mesh = SubResource("Mesh_s_spool")
 
-[node name="HookBase" type="MeshInstance3D" parent="Head/Camera3D/ToolModel/StrapsModel"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, -0.32)
+[node name="Hook" type="Node3D" parent="Head/Camera3D/ToolModel/StrapsModel"]
+editor_description = "The hook on the loose end, on a short length of webbing from the ratchet: it swings when you move (Dangle)."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, -0.285)
+script = ExtResource("21_dangle")
+tip = Vector3(0, 0.02, -0.07)
+
+[node name="Webbing" type="MeshInstance3D" parent="Head/Camera3D/ToolModel/StrapsModel/Hook"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.008)
+cast_shadow = 0
+mesh = SubResource("Mesh_s_link")
+
+[node name="HookBase" type="MeshInstance3D" parent="Head/Camera3D/ToolModel/StrapsModel/Hook"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.035)
 cast_shadow = 0
 mesh = SubResource("Mesh_s_hook")
 
-[node name="HookTip" type="MeshInstance3D" parent="Head/Camera3D/ToolModel/StrapsModel"]
-transform = Transform3D(1, 0, 0, 0, 0.34202, -0.93969, 0, 0.93969, 0.34202, 0, 0.122, -0.365)
+[node name="HookTip" type="MeshInstance3D" parent="Head/Camera3D/ToolModel/StrapsModel/Hook"]
+transform = Transform3D(1, 0, 0, 0, 0.34202, -0.93969, 0, 0.93969, 0.34202, 0, 0.032, -0.08)
 cast_shadow = 0
 mesh = SubResource("Mesh_s_hook")
 

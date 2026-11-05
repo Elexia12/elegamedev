@@ -28,6 +28,10 @@ between steps. Without it, anything you keep in view while moving jumps every fe
   item's interpolated transform, and your tool from the camera. Otherwise the hands sit still for a few frames and jump. Don't correct
   afterwards by moving a finished pose from physics to drawn: the offsets from the bar to the palm follow your view, which is already
   current, so they'd be turned twice (that was a sawtooth of 1 px a frame, then 3 px back).
+- **A held tool's idle motion** (`Hands._idle`): breathing sway, and a step bob from distance walked, so every peer can do it from
+  replicated positions. Scaled down while drawing it and while working it.
+- **Loose ends** (`Dangle`): a node whose children swing when what it hangs from moves or turns (a spring with inertia, no gravity:
+  it rests in its scene pose). Looks only. Used for the strap's hook.
 - **Your own tool keeps out of walls** (`Hands._tool_clearance`, each physics step): rays from your eyes find how far down and back it
   must go so neither its tip (`tool_tip`) nor your hand is in a wall or a prop; `_process` eases it there.
 - **Game logic uses the head, not the camera:** aim rays are on `Head`, and `Hands` works your tool's position out from the head. The camera is a

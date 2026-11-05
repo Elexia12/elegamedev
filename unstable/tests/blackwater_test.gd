@@ -1282,6 +1282,63 @@ func _initialize() -> void:
 		[0.6, func() -> void:
 			pass],
 
+		# --- A tool held breathes and bobs; the strap's hook swings ---------------------------------
+		[0.1, func() -> void:
+			_place(p, Vector3(-3.0, 0.05, -24.0), 0.0, 0.0)
+			mark_v = p.tool_model.position
+			mark_f = 0.0],
+		[0.05, func() -> void:
+			mark_f = maxf(mark_f, p.tool_model.position.distance_to(mark_v))],
+		[1.5, func() -> void:
+			var moved := p.tool_model.position.distance_to(mark_v)
+			_check(moved > 0.001 and moved < 0.03, "standing still, the tool moves gently with your breathing (%.1f mm)" % (moved * 1000.0))
+			mark_v = p.tool_model.position
+			# Somewhere with room to walk: a way with nothing in it for 6 m.
+			var space := p.get_world_3d().direct_space_state
+			for start: Vector3 in [Vector3(-3.0, 0.05, -24.0), Vector3(-10.0, 0.05, -24.0), Vector3(4.0, 0.05, -12.0)]:
+				var free := 0.0
+				var found := false
+				for yaw: float in [0.0, PI / 2.0, PI, -PI / 2.0]:
+					var dir := Vector3(-sin(yaw), 0.0, -cos(yaw))
+					var clear := true
+					for h: float in [0.3, 1.0, 1.6]:
+						var q := PhysicsRayQueryParameters3D.create(start + Vector3.UP * h, start + Vector3.UP * h + dir * 6.0, 1 | 4)
+						q.exclude = [p.get_rid()]
+						if not space.intersect_ray(q).is_empty():
+							clear = false
+					if clear:
+						free = yaw
+						found = true
+						break
+				if found:
+					_place(p, start, free, 0.0)
+					break
+			p.bot_input = Vector2(0, -1)],
+		[0.3, func() -> void:
+			# Over a few steps: the highest and lowest the tool gets.
+			mark = Vector3(INF, -INF, 0.0)
+			tick = func() -> void:
+				mark = Vector3(minf(mark.x, p.tool_model.position.y), maxf(mark.y, p.tool_model.position.y), 0.0)],
+		[0.8, func() -> void:
+			tick = Callable()
+			_check(mark.y - mark.x > 0.006, "walking, it bobs with your steps (%.1f mm at %.1f m/s)" % [(mark.y - mark.x) * 1000.0, (p.velocity * Vector3(1, 0, 1)).length()])
+			p.bot_input = Vector2.ZERO
+			_place(p, Vector3(-3.0, 0.05, -24.0), 0.0, 0.0)
+			p.select_tool(1)],
+		[1.4, func() -> void:
+			var hook := p.tools[1].model.get_node("Hook") as Dangle
+			_check(hook._angle.length() < 0.05, "the strap's hook hangs still while you do (%.2f rad)" % hook._angle.length())
+			p.rotate_y(0.6)],
+		[0.05, func() -> void:
+			var hook := p.tools[1].model.get_node("Hook") as Dangle
+			_check(hook._angle.length() > 0.05, "turn quickly, and the hook swings (%.2f rad)" % hook._angle.length())],
+		[1.5, func() -> void:
+			var hook := p.tools[1].model.get_node("Hook") as Dangle
+			_check(hook._angle.length() < 0.03, "then settles (%.3f rad)" % hook._angle.length())
+			p.select_tool(0)],
+		[0.6, func() -> void:
+			pass],
+
 		# --- Your tool doesn't go into walls --------------------------------------------------------
 		[0.1, func() -> void:
 			mark_v = p.tool_model.position

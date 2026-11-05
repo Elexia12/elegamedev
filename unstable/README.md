@@ -237,7 +237,8 @@ Tune it in the Inspector:
 - Carrying: `one_hand_size` and the "In your hands" group on `Hands`. Sharing a load: `grip_reach`, `overreach_time`, `take_hold_time`.
   How far your own arms stretch: `arm_reach`.
 - How a tool moves while you work it: the "Working it" group on `Tools/Wrench` and `Tools/Straps`.
-- How your tool keeps out of walls: the "Against walls" group on `Hands`. Taking out a tool: its "Taking a tool out" group.
+- How your tool keeps out of walls: the "Against walls" group on `Hands`. How it moves while held: "Holding a tool".
+- How loose the strap's hook is: the `Hook` node (a `Dangle`) under `StrapsModel`. Taking out a tool: its "Taking a tool out" group.
 - Animation: `Body`'s `Walking` and `Passing Out` groups. Fingers: `crew_hand.tscn`. Ragdoll: each part's mass and each joint's limits.
 - Blur: `Faint From` on the HUD, `max_blur` in `shaders/faint_blur.gdshader`.
 

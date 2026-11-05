@@ -80,6 +80,19 @@ const ALIGN_NAMES := ["free", "upright", "flat"]
 @export var tool_away_tilt := Vector3(-1.2, 0.0, -0.35)
 ## Where other players see your hand go for it, from your feet: the tool belt.
 @export var belt_spot := Vector3(0.32, 0.95, 0.0)
+@export_group("Holding a tool")
+## Standing still, the tool moves gently with your breathing: how much it turns
+## (radians) and rises (m), breaths per second.
+@export var idle_sway := Vector3(0.025, 0.012, 0.02)
+@export var idle_rise := 0.006
+@export var idle_rate := 0.3
+## Walking, it bobs with your steps: side to side and up and down (m) per step,
+## and how far a whole step cycle takes you (m), so it keeps time with your feet.
+@export var walk_bob := Vector3(0.012, 0.016, 0.0)
+@export var walk_stride := 1.6
+## Breathing hard (low stamina), the sway grows this many times, and quicker:
+## tired hands aren't steady.
+@export var tired_sway := 3.0
 @export_group("Against walls")
 ## Your own tool and hand are drawn in front of you, not simulated, so up against a
 ## wall or a crate they'd go into it. Instead they draw back and down, out of the
@@ -176,6 +189,11 @@ var _part_rest := {}
 ## step), and how far it is (eased).
 var _wall_needed := 0.0
 var _wall_back := 0.0
+## Idle: time breathing, distance walked (for the step bob), and where we were.
+var _idle_time := 0.0
+var _walked := 0.0
+var _last_feet := Vector3.ZERO
+var _walking := 0.0
 var _draw_speed := 0.0
 var _tool_home := Vector3.ZERO
 
@@ -507,6 +525,11 @@ func _process(delta: float) -> void:
 	var work_turn := Basis.from_euler(t.work_swing * stroke)
 	var work_shift := t.work_pivot - work_turn * t.work_pivot + t.work_push * stroke
 	tilt = tilt * work_turn
+	# Held, not worked: it breathes with you, and bobs as you walk.
+	var idle := _idle(delta)
+	var held_still := _draw * (1.0 - _work)
+	tilt = tilt * Basis.from_euler((idle[0] as Vector3) * held_still)
+	work_shift += (idle[1] as Vector3) * held_still
 	# Up against something, it draws back toward you, its head tipping up.
 	_wall_back = lerpf(_wall_back, _wall_needed if mine else 0.0, 1.0 - exp(-18.0 * delta))
 	var wall_back := wall_pull.normalized() * _wall_back
@@ -602,6 +625,28 @@ func _process(delta: float) -> void:
 		var wrist := crew.body.wrist_r.get_global_transform_interpolated()
 		var into_palm := wrist.basis.z.normalized()
 		crew.tool_model.global_position = wrist * (Vector3.DOWN * PALM) - into_palm * (PALM_THICKNESS + shown_tool().grip_radius)
+
+
+## Every frame: how the held tool turns and moves for breathing and walking
+## ([turn, shift] in ToolModel's space).
+func _idle(delta: float) -> Array:
+	var feet := crew.global_position
+	var step := (feet - _last_feet) * Vector3(1, 0, 1)
+	_last_feet = feet
+	if step.length() > 1.0:
+		step = Vector3.ZERO
+	var on_ground := crew.is_on_floor() or not crew.is_multiplayer_authority()
+	_walking = lerpf(_walking, clampf(step.length() / maxf(delta, 0.0001) / 4.5, 0.0, 1.5) if on_ground else 0.0, 1.0 - exp(-8.0 * delta))
+	_walked += step.length()
+	var tired := 1.0 + (tired_sway - 1.0) * crew.vitals.heavy
+	_idle_time += delta * tired
+	var b := _idle_time * idle_rate * TAU
+	var turn := Vector3(sin(b) * idle_sway.x, sin(b * 0.5 + 1.3) * idle_sway.y, sin(b * 0.7 + 2.1) * idle_sway.z) * tired
+	var shift := Vector3(0.0, sin(b) * idle_rise * tired, 0.0)
+	var w := _walked / maxf(walk_stride, 0.01) * TAU
+	shift += Vector3(sin(w) * walk_bob.x, -absf(sin(w)) * walk_bob.y, 0.0) * _walking
+	turn += Vector3(0.0, 0.0, sin(w) * walk_bob.x * 2.0) * _walking
+	return [turn, shift]
 
 
 ## Every frame: where in a stroke the tool is, -1 to 1, scaled by how much it's
