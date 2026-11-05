@@ -35,6 +35,8 @@ const REVIVE_REACH := 3.0
 @export var sprint_speed := 7.0
 @export var jump_velocity := 4.6
 @export var mouse_sensitivity := 0.0025
+## How fast A/D turn you while you push the trolley (degrees per second).
+@export var steer_speed := 70.0
 ## Speed multiplier when wading (water above the knees).
 @export var water_slow := 0.55
 ## Camera shake (radians) at full tremor strength.
@@ -76,6 +78,8 @@ var _held_button := ""
 var _drive_sent := Vector3.ZERO
 var _stun := 0.0
 var _hit_shake := 0.0
+## A/D on the trolley handle, -1 to 1 (turned in _process).
+var _steer := 0.0
 ## How the view is knocked about right now (tremors, hits, dazed).
 var _view_shake := Basis.IDENTITY
 ## Owner: how fast the trolley is dragging you (on top of your own walking).
@@ -157,7 +161,9 @@ func _ready() -> void:
 ## machine has no tool for, and that mustn't take the game down.
 ## Mine: put the view where your head is drawn this frame (between physics steps),
 ## turned as far as the mouse has turned it.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _steer != 0.0 and is_multiplayer_authority():
+		rotate_y(-_steer * deg_to_rad(steer_speed) * delta)
 	if camera.top_level:
 		camera.global_transform = Transform3D(head.global_basis * _view_shake, head.get_global_transform_interpolated().origin)
 
@@ -519,9 +525,10 @@ func _move(delta: float) -> void:
 		input = Vector2.ZERO
 	elif _drive_sent != Vector3.ZERO:
 		_drive_sent = Vector3.ZERO
+	# Hands on a cart: A/D turn you (and it) instead of side-stepping. The turn itself
+	# happens every drawn frame in _process, like the mouse, so the view stays smooth.
+	_steer = input.x if pushing() else 0.0
 	if pushing():
-		# Hands on a cart: A/D turn it instead of side-stepping.
-		rotate_y(-input.x * deg_to_rad(70.0) * delta)
 		input.x = 0.0
 	var dir := (transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
 	var wants_sprint := (Input.is_action_pressed("sprint") or bot_sprint) and not helpless()

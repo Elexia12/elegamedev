@@ -10,7 +10,8 @@ The "trolley stutter" wasn't the trolley. The owner narrowed it down on 2026-11-
 hoist controls, the trolley while steering); the trolley's movement itself feels fine. Cause, measured: the owner's screen draws at 240 Hz and physics
 runs at 60, so positions changed every fourth frame while mouse look changed every frame. A post you track moved 3, 3, 3, then 14 px per frame, which the
 eye smears. Fixed with physics interpolation and a view placed every drawn frame (see "Drawing between physics steps" in `ARCHITECTURE.md`); the same
-post now moves about 5.7 px every frame. **Not played yet:** the owner should check that it's gone and that mouse look feels as quick as before.
+post now moves about 5.7 px every frame. Hands on the trolley blurred too while steering: fixed the same day (log). **Not played yet:** the owner should check that it's gone, for hands
+too, and that mouse look feels as quick as before.
 Not checked: how it looks to a joiner (other players' bodies come from the network), and with two players.
 
 The owner said there were "several issues" from that test, and has so far reported three: this one, the tool crash and the reactor still in the
@@ -79,6 +80,11 @@ trolley's handling, debris rules, the hoist unhook. All judged solo. The first r
 - **Other seeds:** the default seed is clean, but seeds 2, 5 and 8 each fail a check that depends on chance (see "Blockers / risks").
 
 ## Log, newest first
+
+Done 2026-11-05, the owner's follow-up: your hands on the trolley blurred while steering (the trolley itself didn't). Two causes, both from physics
+running at 60 steps on a 240 Hz screen: the hands were aimed at where physics last had the bar, and A/D steering turned you inside the physics
+step. Measured with a windowed probe pushing and steering: before, your palm slipped up to 7 px against the bar each frame and the view turned
+0, 0, 0, 1.17 degrees; after, at most 0.3 px, and an even 0.29 degrees every frame. The fix applies to carried items too. Not played yet.
 
 Done 2026-11-05, the owner's report: things blur when you keep them in view while moving. Physics runs at 60 steps a second and the owner's screen
 draws 240 frames, so positions moved every fourth frame while mouse look moved every frame. Now the world is drawn between physics steps and your view

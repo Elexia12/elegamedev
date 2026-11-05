@@ -493,10 +493,16 @@ func _process(delta: float) -> void:
 		body_at_r = body_pose[0]
 		body_hand_r = body_pose[1]
 		curl_r = TOOL_CURL
-	if arm_r.visible:
-		_pose_arm(arm_r, at_r, hand_r, false)
-	if arm_l.visible:
-		_pose_arm(arm_l, at_l, hand_l, true)
+	if mine:
+		# Everything above is where physics last had things, 60 times a second. Your
+		# arms ride your view, which is drawn every frame, so move their targets to where
+		# what they hold is drawn this frame. Otherwise they sit still for a few frames
+		# and then jump, and look blurred against the trolley or what you carry.
+		var drawn := _drawn(pushed if pushed else held if held else crew.head)
+		if arm_r.visible:
+			_pose_arm(arm_r, drawn * at_r, drawn.basis * hand_r if hand_r != null else null, false)
+		if arm_l.visible:
+			_pose_arm(arm_l, drawn * at_l, drawn.basis * hand_l if hand_l != null else null, true)
 	# What everyone else sees: the body's own arms.
 	crew.body.reach(true, right, body_at_r, body_hand_r)
 	crew.body.reach(false, left, at_l, hand_l)
@@ -618,8 +624,16 @@ func _curl_around(p: Prop, at: Vector3, normal: Vector3, fingers: Vector3) -> fl
 ## Your own view of an arm: from its shoulder to `at`, as far as the arm reaches.
 ## With a `hand` turn, `at` is the wrist and the hand lies as told. Without, the hand
 ## just carries on along the arm, and `at` is its palm (around a tool).
+## How far something has to move to go from where physics has it to where it's drawn
+## this frame. Your tool rides your view, so for it that's the head to the camera.
+func _drawn(n: Node3D) -> Transform3D:
+	var shown := crew.camera.global_transform if n == crew.head else n.get_global_transform_interpolated()
+	return shown * n.global_transform.affine_inverse()
+
+
+## `at` and `hand` are where they're drawn this frame: the arm rides the camera.
 func _pose_arm(arm: Node3D, at: Vector3, hand: Variant, left: bool) -> void:
-	var to := crew.head.to_local(at) - arm.position
+	var to := (arm.get_parent() as Node3D).to_local(at) - arm.position
 	var length := minf(to.length(), arm_reach)
 	if length < 0.01:
 		return
