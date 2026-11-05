@@ -5,13 +5,16 @@ session with no memory of the conversation: read this section, then `ARCHITECTUR
 
 ## Start here
 
-### Pick up here: the blur when moving is fixed, waiting on the owner's eyes
+### The blur when moving: much better, a little jitter left at very fast turns
 The "trolley stutter" wasn't the trolley. The owner narrowed it down on 2026-11-05: **anything you keep in view while moving looks blurred** (a post, the
 hoist controls, the trolley while steering); the trolley's movement itself feels fine. Cause, measured: the owner's screen draws at 240 Hz and physics
 runs at 60, so positions changed every fourth frame while mouse look changed every frame. A post you track moved 3, 3, 3, then 14 px per frame, which the
 eye smears. Fixed with physics interpolation and a view placed every drawn frame (see "Drawing between physics steps" in `ARCHITECTURE.md`); the same
-post now moves about 5.7 px every frame. Hands on the trolley blurred too while steering: fixed the same day (log). **Not played yet:** the owner should check that it's gone, for hands
-too, and that mouse look feels as quick as before.
+post now moves about 5.7 px every frame. Hands on the trolley blurred too while steering: fixed the same day, in two goes (log). **The owner played it: "it's better", but they can still
+see jitters at very fast speeds,** and will judge in a playtest with friends whether that's negligible. If not, start from a windowed probe
+like the ones in the log (pushing while turning fast, logging the palm and the bar on screen every frame); the remaining jerk at 3 rad/s
+was 0.65 px for 90% of frames. Things not yet ruled out: the hand's fingers and wrist (`CrewHand` eases its curl every frame), the arm's
+reach limit, and the trolley's own turn lagging your view.
 Not checked: how it looks to a joiner (other players' bodies come from the network), and with two players.
 
 The owner said there were "several issues" from that test, and has so far reported three: this one, the tool crash and the reactor still in the
@@ -46,7 +49,7 @@ trolley's handling, debris rules, the hoist unhook. All judged solo. The first r
    hits (ragdoll option B).
 
 ### Next, in the order Claude would do them (the owner decides)
-0. **The blur when moving** (above): fixed; the owner plays to confirm.
+0. **The blur when moving** (above): better; the owner judges what's left in a playtest.
 1. **Network readiness:** a lag and packet-loss test, and a player disconnecting mid-run. Biggest remaining risk before anyone plays
    online. Check especially: a disconnect while carrying or pushing (`Hands._exit_tree` handles the carrier count; `Trolley.pushers`
    drops missing crew), and whether `net_state` (one reliable snapshot) holds up under loss.
@@ -69,7 +72,7 @@ trolley's handling, debris rules, the hoist unhook. All judged solo. The first r
 ### Known problems, not fixed
 - **First-person wrench grip:** the back of the hand shows nearly edge-on, so you see the cuff and thumb, not a clear fist. Three
   attempts, then stopped: stills can't judge it, and the owner then said the hands are good. From outside it looks right. Tuning:
-  `Hands.TOOL_FINGERS`, `TOOL_HAND_BACK`, and `Head/ToolModel`, `Head/ArmR` in the player scene.
+  `Hands.TOOL_FINGERS`, `TOOL_HAND_BACK`, and `Head/Camera3D/ToolModel`, `Head/Camera3D/ArmR` in the player scene.
 - **The straps hide your hand** in first person: the roll is in the way.
 - **Getting up after passing out** swings up fairly stiffly, without really getting its feet under it.
 - **Feet aren't locked to the ground** while walking, so they may slide. The animation hasn't been judged in motion with a second player.
