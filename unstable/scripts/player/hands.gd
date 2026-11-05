@@ -430,9 +430,16 @@ func _process(delta: float) -> void:
 	crew.tool_model.basis = tilt.scaled(Vector3.ONE * clampf(_draw / 0.25, 0.01, 1.0))
 	if mine:
 		crew.tool_model.position = _tool_home + tool_away_offset * away
-	# Where your own tool is, worked out from the head like everything else here (the
-	# camera it rides is placed for drawing, a fraction of a step away).
-	var tool_at := crew.head.to_global(crew.tool_model.position) if mine else crew.tool_model.global_position
+	# Physics moves things 60 times a second, but your arms ride your view, which is
+	# drawn every frame. So your own hands go where things are drawn this frame: the
+	# trolley or what you carry between physics steps, your tool on the camera.
+	# Otherwise they sit still for a few frames, then jump, and look blurred.
+	var item: Node3D = pushed if pushed else held
+	var item_xf := Transform3D()
+	if item:
+		item_xf = item.get_global_transform_interpolated() if mine else item.global_transform
+	var view_basis := crew.camera.global_basis if mine else crew.head.global_basis
+	var tool_at := crew.camera.global_transform * crew.tool_model.position if mine else crew.tool_model.global_position
 	var at_r := tool_at
 	var body_at_r := crew.head.global_transform * body_tool_spot
 	var at_l := Vector3.ZERO
@@ -444,8 +451,8 @@ func _process(delta: float) -> void:
 	var head_basis := crew.head.global_basis
 	if pushed:
 		# Palms down on the bar.
-		var grip: Vector3 = pushed.grip_for(crew)
-		var up: Vector3 = pushed.global_basis.y
+		var grip: Vector3 = item_xf * (pushed.global_transform.affine_inverse() * pushed.grip_for(crew))
+		var up: Vector3 = item_xf.basis.y
 		var top: Vector3 = grip + up * (pushed.handle_bar_radius as float)
 		var pose_l := _palm_on(top - head_basis.x * 0.22, up, -head_basis.z)
 		var pose_r := _palm_on(top + head_basis.x * 0.22, up, -head_basis.z)
@@ -460,12 +467,12 @@ func _process(delta: float) -> void:
 	elif held and both:
 		# Flat on its sides, fingers forward.
 		if not _grip_l.is_empty():
-			var pose_l := _palm_on(held.to_global(_grip_l.at), held.global_basis.orthonormalized() * _grip_l.normal, -head_basis.z)
+			var pose_l := _palm_on(item_xf * _grip_l.at, item_xf.basis.orthonormalized() * _grip_l.normal, -head_basis.z)
 			at_l = pose_l[0]
 			hand_l = pose_l[1]
 			curl_l = _grip_l.curl
 		if not _grip_r.is_empty():
-			var pose_r := _palm_on(held.to_global(_grip_r.at), held.global_basis.orthonormalized() * _grip_r.normal, -head_basis.z)
+			var pose_r := _palm_on(item_xf * _grip_r.at, item_xf.basis.orthonormalized() * _grip_r.normal, -head_basis.z)
 			at_r = pose_r[0]
 			hand_r = pose_r[1]
 			curl_r = _grip_r.curl
@@ -473,7 +480,7 @@ func _process(delta: float) -> void:
 		body_hand_r = hand_r
 	elif held and not _grip_r.is_empty():
 		# Flat on the side facing you, fingers up.
-		var pose_r := _palm_on(held.to_global(_grip_r.at), held.global_basis.orthonormalized() * _grip_r.normal, head_basis.y)
+		var pose_r := _palm_on(item_xf * _grip_r.at, item_xf.basis.orthonormalized() * _grip_r.normal, head_basis.y)
 		at_r = pose_r[0]
 		hand_r = pose_r[1]
 		curl_r = _grip_r.curl
@@ -483,8 +490,8 @@ func _process(delta: float) -> void:
 		# A fist around the handle: the back of the hand up and out, where you can see
 		# it, fingers wrapping down its right side and under.
 		var radius := shown_tool().grip_radius
-		var across := head_basis * tilt * TOOL_FINGERS
-		var back_of_hand := (head_basis * tilt * TOOL_HAND_BACK).normalized()
+		var across := view_basis * tilt * TOOL_FINGERS
+		var back_of_hand := (view_basis * tilt * TOOL_HAND_BACK).normalized()
 		body_at_r = (crew.global_transform * belt_spot).lerp(body_at_r, _draw)
 		var pose_r := _palm_on(tool_at + back_of_hand * radius, back_of_hand, across)
 		at_r = pose_r[0]
@@ -493,16 +500,10 @@ func _process(delta: float) -> void:
 		body_at_r = body_pose[0]
 		body_hand_r = body_pose[1]
 		curl_r = TOOL_CURL
-	if mine:
-		# Everything above is where physics last had things, 60 times a second. Your
-		# arms ride your view, which is drawn every frame, so move their targets to where
-		# what they hold is drawn this frame. Otherwise they sit still for a few frames
-		# and then jump, and look blurred against the trolley or what you carry.
-		var drawn := _drawn(pushed if pushed else held if held else crew.head)
-		if arm_r.visible:
-			_pose_arm(arm_r, drawn * at_r, drawn.basis * hand_r if hand_r != null else null, false)
-		if arm_l.visible:
-			_pose_arm(arm_l, drawn * at_l, drawn.basis * hand_l if hand_l != null else null, true)
+	if arm_r.visible:
+		_pose_arm(arm_r, at_r, hand_r, false)
+	if arm_l.visible:
+		_pose_arm(arm_l, at_l, hand_l, true)
 	# What everyone else sees: the body's own arms.
 	crew.body.reach(true, right, body_at_r, body_hand_r)
 	crew.body.reach(false, left, at_l, hand_l)
@@ -624,13 +625,6 @@ func _curl_around(p: Prop, at: Vector3, normal: Vector3, fingers: Vector3) -> fl
 ## Your own view of an arm: from its shoulder to `at`, as far as the arm reaches.
 ## With a `hand` turn, `at` is the wrist and the hand lies as told. Without, the hand
 ## just carries on along the arm, and `at` is its palm (around a tool).
-## How far something has to move to go from where physics has it to where it's drawn
-## this frame. Your tool rides your view, so for it that's the head to the camera.
-func _drawn(n: Node3D) -> Transform3D:
-	var shown := crew.camera.global_transform if n == crew.head else n.get_global_transform_interpolated()
-	return shown * n.global_transform.affine_inverse()
-
-
 ## `at` and `hand` are where they're drawn this frame: the arm rides the camera.
 func _pose_arm(arm: Node3D, at: Vector3, hand: Variant, left: bool) -> void:
 	var to := (arm.get_parent() as Node3D).to_local(at) - arm.position

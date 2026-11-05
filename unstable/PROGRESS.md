@@ -84,7 +84,11 @@ trolley's handling, debris rules, the hoist unhook. All judged solo. The first r
 Done 2026-11-05, the owner's follow-up: your hands on the trolley blurred while steering (the trolley itself didn't). Two causes, both from physics
 running at 60 steps on a 240 Hz screen: the hands were aimed at where physics last had the bar, and A/D steering turned you inside the physics
 step. Measured with a windowed probe pushing and steering: before, your palm slipped up to 7 px against the bar each frame and the view turned
-0, 0, 0, 1.17 degrees; after, at most 0.3 px, and an even 0.29 degrees every frame. The fix applies to carried items too. Not played yet.
+0, 0, 0, 1.17 degrees; after, at most 0.3 px, and an even 0.29 degrees every frame. The fix applies to carried items too.
+Then, from the owner: smooth slowly, but with a quick mouse turn the arms still blurred while pushing. The first fix moved the finished hand
+pose by however far the trolley's drawn position lagged physics, which turned the view-based offsets twice: the palm went up 1 px a frame
+and then snapped back 3 on each physics step. Now the grip is worked out from the drawn trolley from the start. Measured at 3 rad/s: the palm
+moves exactly with the bar every frame (jerk p90 4.9 px, now 0.65). Not played yet.
 
 Done 2026-11-05, the owner's report: things blur when you keep them in view while moving. Physics runs at 60 steps a second and the owner's screen
 draws 240 frames, so positions moved every fourth frame while mouse look moved every frame. Now the world is drawn between physics steps and your view

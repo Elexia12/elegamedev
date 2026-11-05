@@ -16,8 +16,10 @@ between steps. Without it, anything you keep in view while moving jumps every fe
   puts it at the head's interpolated position, turned as far as the mouse has turned it. Mouse look stays instant. Your arms and tool ride the camera.
 - **Turning you happens every drawn frame, never in a physics step:** the mouse (`_unhandled_input`) and A/D steering on the trolley
   (`CrewMember._process`, `steer_speed`). A turn in a physics step makes the whole view turn in jumps.
-- **Your own arms aim at where things are drawn:** `Hands` works grips out where physics has things, then `Hands._drawn` moves them to
-  where the trolley, the carried item or your tool is drawn this frame. Otherwise the hands sit still for a few frames and jump.
+- **Your own arms aim at where things are drawn:** on the owning peer, `Hands._process` works grips out from the trolley's or carried
+  item's interpolated transform, and your tool from the camera. Otherwise the hands sit still for a few frames and jump. Don't correct
+  afterwards by moving a finished pose from physics to drawn: the offsets from the bar to the palm follow your view, which is already
+  current, so they'd be turned twice (that was a sawtooth of 1 px a frame, then 3 px back).
 - **Game logic uses the head, not the camera:** aim rays are on `Head`, and `Hands` works your tool's position out from the head. The camera is a
   fraction of a step away from where physics has you.
 - **Anything moved every drawn frame turns interpolation off,** or it would be held back to the physics rate: the camera, `ToolModel`, and a client's
