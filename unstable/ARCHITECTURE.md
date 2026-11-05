@@ -200,7 +200,7 @@ Two views of one crew member, both visual only, posed in `Hands._process` from r
   explicitly: pivots go back to `_pivot_homes`, and the head is posed from scratch. Forgetting this left the head down.
 
 ## Mirror
-`scenes/components/mirror.tscn`, `Mirror`: a reusable real mirror. A camera in a `SubViewport`, reflected behind the glass, using an
+`scenes/components/mirror.tscn`, `Mirror`: a reusable real mirror, in no level at the moment. A camera in a `SubViewport`, reflected behind the glass, using an
 off-axis frustum through the glass's edges, starting at the glass. The picture is flipped on the quad's UVs. It renders only while
 someone is within `active_distance` in front of it, since it draws the scene twice.
 

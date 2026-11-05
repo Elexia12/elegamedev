@@ -202,7 +202,7 @@ BlackwaterStation (Mission)
 ├─ Pit                    InletValve, InletGush, Transmitter1-4 + their Mountings
 ├─ Tunnel                 Debris1-3 (60 kg crates in the passage: drag them aside)
 ├─ Bay                    DepositZone (truck_bed = Truck/TruckBed), Truck (TruckDeparture: Ignition, yard = the bay,
-│                         departed → Mission), SupportJack1-2, Mirror (temporary, to check animations)
+│                         departed → Mission), SupportJack1-2
 └─ Rubble
 ```
 Tune it in the Inspector:

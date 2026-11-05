@@ -1,4 +1,4 @@
-[gd_scene load_steps=59 format=3]
+[gd_scene load_steps=58 format=3]
 
 [ext_resource type="Script" path="res://scripts/facility/mission.gd" id="1_missio"]
 [ext_resource type="Script" path="res://scripts/facility/salvage_contract.gd" id="2_salvag"]
@@ -25,7 +25,6 @@
 [ext_resource type="PackedScene" path="res://scenes/props/support_jack.tscn" id="25_suppor"]
 [ext_resource type="PackedScene" path="res://scenes/props/swing_door.tscn" id="26_swing_"]
 [ext_resource type="PackedScene" path="res://scenes/props/rubble.tscn" id="27_rubble"]
-[ext_resource type="PackedScene" path="res://scenes/components/mirror.tscn" id="28_mirror"]
 [ext_resource type="PackedScene" path="res://scenes/props/salvage_crate.tscn" id="28_crate"]
 [ext_resource type="AudioStream" uid="uid://di5rudw6r2j2l" path="res://audio/sfx/tremor_rumble.wav" id="snd_1"]
 [ext_resource type="AudioStream" uid="uid://vlwjgu5nt02" path="res://audio/sfx/water_gush_loop.wav" id="snd_4"]
@@ -1059,10 +1058,6 @@ truck_bed = NodePath("../Truck/TruckBed")
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9, 0, -26.5)
 yard_offset = Vector3(-6.5, 0, 2.5)
 yard_size = Vector3(37, 8, 12)
-
-[node name="Mirror" parent="Bay" instance=ExtResource("28_mirror")]
-transform = Transform3D(-0.78, 0, 0.62, 0, 1, 0, -0.62, 0, -0.78, -10.8, 0, -22.8)
-editor_description = "TEMPORARY, to check the crew animations (you can't see your own body otherwise). Delete this node when done; the component stays in scenes/components."
 
 [node name="SupportJack1" parent="Bay" instance=ExtResource("25_suppor")]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -14.8, 0.5, -20.9)

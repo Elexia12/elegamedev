@@ -1019,9 +1019,12 @@ func _initialize() -> void:
 			(_n("Water/StationFlood") as FloodZone).level = mark_g
 			_place(p2, Vector3(-3.0, 0.05, -27.0), 0.0, 0.0)],
 
-		# --- A mirror at the entrance, to see yourself in ---------------------------------------
+		# --- A mirror, to see yourself in (no level has one now: the test brings its own) ---------
 		[0.1, func() -> void:
-			var mirror := _n("Bay/Mirror") as Mirror
+			var mirror := (load("res://scenes/components/mirror.tscn") as PackedScene).instantiate() as Mirror
+			mirror.name = "Mirror"
+			_n("Bay").add_child(mirror)
+			mirror.global_transform = Transform3D(Basis(Vector3(-0.78, 0, -0.62), Vector3.UP, Vector3(0.62, 0, -0.78)), Vector3(-10.8, 0, -22.8))
 			var vest := p.body.find_child("VestFront", true, false) as MeshInstance3D
 			_check(mirror.camera.cull_mask & vest.layers != 0, "a mirror shows your own body")
 			var glove := p.hands.arm_r.find_child("Palm", true, false) as MeshInstance3D
@@ -1045,7 +1048,8 @@ func _initialize() -> void:
 			_place(p, mirror.to_global(Vector3(0.0, 0.0, -2.0)), 0.0, 0.0)],
 		[0.2, func() -> void:
 			var mirror := _n("Bay/Mirror") as Mirror
-			_check(mirror.viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED, "and not from behind")],
+			_check(mirror.viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED, "and not from behind")
+			mirror.queue_free()],
 
 		# --- Your hand is the one everyone else sees ------------------------------------------
 		[0.1, func() -> void:

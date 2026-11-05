@@ -26,7 +26,7 @@ trolley's feel, debris rules, the hoist unhook. All played solo: **nobody has pl
    chin strap from her sketches were removed at the owner's request: only the goggles stay on the face.
 4. **A two-player look:** run two copies (Debug > Customize Run Instances, or Play twice; Host in one, Join in the other) to judge
    what solo can't show: the ragdoll falling (your own screen goes dark), wading, other players' tools and arms.
-5. **Things offered, not asked for yet:** a copy of your own tool in the mirror (it's hidden there, see the mirror's entry); working
+5. **Things offered, not asked for yet:** working
    motions for the tools (the wrench turning, the ratchet pumping); dragging a passed-out teammate out of the water; limp from big
    hits (ragdoll option B).
 
@@ -60,12 +60,11 @@ trolley's feel, debris rules, the hoist unhook. All played solo: **nobody has pl
 - **A load launched off a crew member** can still set off a second launch when it's put back (caught the same way, see the log).
 - **Other seeds:** the default seed is clean, but seeds 2, 5 and 8 each fail a check that depends on chance (see "Blockers / risks").
 
-### Temporary things to remove
-- **`Bay/Mirror` in `blackwater_station.tscn`** is only there to check animations: delete that node when the owner's done, and keep
-  the component (`scenes/components/mirror.tscn`), as they asked. The "A mirror at the entrance" checks in `tests/blackwater_test.gd`
-  use it and go with it.
-
 ## Log, newest first
+
+Done 2026-11-04, the owner's ask: the mirror at the bay entrance is gone, since they don't need it any more. The component stays
+(`scenes/components/mirror.tscn`) as they asked earlier, and no level uses it: drop it into a level to look at your own body again. Its
+test brings its own copy.
 
 Done 2026-11-04, the owner's ask: taking out and putting away a tool is animated, so it's "not so rough". **Not played yet: the owner
 judges the speed.** In first person the tool swings up from below the screen with your hand on it, and goes back down the same way;
@@ -99,8 +98,8 @@ top (`CrewTool.grip_radius`, `Hands.TOOL_FINGERS`). Relaxed when empty. Same on 
 Items are now held as far out as they're deep from where you stand, not by their longest side, so a tall thin one comes in within an
 arm's reach. Dragged, shared or very long items: the arm still stops at its reach, so a hand can fall short.
 
-Done 2026-11-03: a mirror (`scenes/components/mirror.tscn`, `Mirror`), to check the animations. **The instance at `Bay/Mirror` is
-temporary: delete that node when done, and keep the component**, as the owner asked. Your first-person arms and tool are hidden from
+Done 2026-11-03: a mirror (`scenes/components/mirror.tscn`, `Mirror`), to check the animations. The instance at `Bay/Mirror` has
+since been removed; the component stays. Your first-person arms and tool are hidden from
 it (`CrewMember.FIRST_PERSON_LAYER`), so your tool doesn't show in the mirror's hand; another player's does.
 
 Done 2026-11-03, the first player model, from notebook sketches by the owner's girlfriend, who designed the players (`scenes/player/crew_body.tscn`, `CrewBody`): work boots,
@@ -111,7 +110,7 @@ your own does. Other players' arms are the body's own. Skin tone is a placeholde
 **Animated** (`CrewBody.animate`, procedural, from the replicated position and state, so nothing extra is sent): legs and arms swing
 to the real speed at the Footsteps' pace, walking or running, with lean and hip bob; legs tuck in the air; arms out and slow legs
 wading, a slow kick treading water; arms reach for what's held with elbows bending. Passing out is the ragdoll now (above).
-Tuning: the exports on the `Body` node. Not seen with a real second player; solo, only the mirror shows it.
+Tuning: the exports on the `Body` node. Not seen with a real second player; solo, you can't see it without a second copy of the game or a `Mirror` dropped into the level.
 
 Done 2026-11-03, the owner's ask: tools only show when taken out. You start with empty hands (`CrewMember.tool_out`, replicated).
 A tool's number takes it out and again puts it away; the scroll wheel takes one out and cycles. With no tool out there's no tool
