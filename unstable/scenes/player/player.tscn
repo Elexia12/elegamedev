@@ -172,6 +172,9 @@ properties/9/replication_mode = 2
 properties/10/path = NodePath("Vitals:hurts")
 properties/10/spawn = true
 properties/10/replication_mode = 2
+properties/11/path = NodePath(".:crank_path")
+properties/11/spawn = true
+properties/11/replication_mode = 2
 
 [sub_resource type="AudioStreamMicrophone" id="Stream_mic"]
 

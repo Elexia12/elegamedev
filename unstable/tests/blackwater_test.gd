@@ -193,7 +193,21 @@ func _initialize() -> void:
 		[0.1, func() -> void:
 			_check(not p.tool_out and p.prompt().contains("crank"), "with no tool out, the valve still says how to crank it (\"%s\")" % p.prompt().left(60))
 			p.use_primary()],
-		[2.9, func() -> void:
+		[0.5, func() -> void:
+			var v := _n("Pit/InletValve") as Valve
+			var centre := (v.wheel.get_parent() as Node3D).global_position
+			_check(p.cranked_valve() == v and p.hands.arm_l.visible and p.hands.arm_r.visible, "cranking, both your hands are on the wheel")
+			var palms: Array[float] = []
+			for arm: Node3D in [p.hands.arm_l, p.hands.arm_r]:
+				palms.append((arm.get_node("Hand/Palm") as Node3D).global_position.distance_to(centre))
+			_check(palms[0] > 0.15 and palms[0] < 0.4 and palms[1] > 0.15 and palms[1] < 0.4, "gripping its rim (%.2f and %.2f m from the centre)" % [palms[0], palms[1]])
+			mark = (p.hands.arm_r.get_node("Hand/Palm") as Node3D).global_position
+			mark_v = p.body.palm(true)],
+		[0.4, func() -> void:
+			var moved := (p.hands.arm_r.get_node("Hand/Palm") as Node3D).global_position.distance_to(mark)
+			_check(moved > 0.03, "and they go round with it as it turns (%.2f m)" % moved)
+			_check(p.body.palm(true).distance_to(mark_v) > 0.02, "other players see your body's hands do it too")],
+		[2.0, func() -> void:
 			var v := _n("Pit/InletValve") as Valve
 			_check(v.opening < mark_f - 0.25, "and holding LMB cranks it shut by hand (%d%% → %d%%)" % [roundi(mark_f * 100.0), roundi(v.opening * 100.0)])
 			p._release_hold("primary")

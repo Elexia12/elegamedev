@@ -84,6 +84,9 @@ var _stun := 0.0
 var _hit_shake := 0.0
 ## Owner: A/D held this step (stepping sideways, with or without a trolley).
 var _side_stepping := false
+## The valve this crew member is cranking by hand (replicated, so everyone sees their
+## hands on the wheel), or "".
+var crank_path := ""
 ## Owner: the valve wheel we're cranking by hand. Host: the one being cranked, and which way.
 var _cranking: InteractPoint = null
 var _crank_point: InteractPoint = null
@@ -183,6 +186,11 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if camera.top_level:
 		camera.global_transform = Transform3D(head.global_basis * _view_shake, head.get_global_transform_interpolated().origin)
+
+
+## Every peer: the valve this crew member has both hands on, or null.
+func cranked_valve() -> Valve:
+	return mission.get_node_or_null(crank_path) as Valve if mission and crank_path != "" else null
 
 
 func current_tool() -> CrewTool:
@@ -545,6 +553,8 @@ func _physics_process(delta: float) -> void:
 		if _held_button != "":
 			cancel_hold()
 		_cranking = null
+	if is_multiplayer_authority():
+		crank_path = path_to(_cranking.get_parent()) if _cranking else ""
 	_update_visuals()
 
 

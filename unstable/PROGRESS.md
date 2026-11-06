@@ -30,7 +30,7 @@ The owner said there were "several issues" from that test, and has so far report
 menu (both fixed). **Ask what else came up.** They also said nothing differed between what each player saw.
 
 **State:** nothing is half-built. Everything is committed on `main`, and the working tree is clean apart from `../.claude/` and
-`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 361 checks, Blackwater 2.0 35, and the network test agrees. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
+`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 365 checks, Blackwater 2.0 35, and the network test agrees. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
 
 **What this session built, all played and approved by the owner unless noted:** stamina as the health bar, passing out and reviving,
 lifting together, carried items in visible hands, tools you take out, the crew model and its procedural animation (from the
@@ -84,6 +84,13 @@ trolley's handling, debris rules, the hoist unhook. All judged solo. The first r
 - **Other seeds:** the default seed is clean, but seeds 2, 5 and 8 each fail a check that depends on chance (see "Blockers / risks").
 
 ## Log, newest first
+
+Done 2026-11-05, the owner's ask: **hands on the valve wheel** while you crank it by hand (opening or shutting). Both hands grip
+the rim either side of its top, palms on its front, fingers over the edge, and go round with it as it turns; after about 60° a
+hand lets go, reaches back lifted off the rim and grips again, the two half a stroke apart so they never let go together.
+Replicated (`CrewMember.crank_path`), so other players see your body do it. A tool you had out goes away meanwhile. Tuning: the
+"Cranking a valve" group on `Hands`. Checked in tests and stills; stills can't judge the motion. With the wrench on a valve, the
+wrench's own working motion plays instead (unchanged).
 
 Done 2026-11-05, from the owner's playtest with three friends (four players):
 - **The water closes by hand:** hold LMB on a valve wheel with no tool out (RMB opens it), at the same speed as the wrench. The
@@ -420,7 +427,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
     including everyone's footsteps (concrete / shallow water / wading).
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 361 checks.
+- `tests/blackwater_test.gd`: 365 checks.
 - `tests/blackwater_net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
 

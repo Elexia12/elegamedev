@@ -20,6 +20,9 @@ enum Align { FREE, UPRIGHT, FLAT }
 ## From the wrist to the middle of the palm, and the forearm's length (m): as on
 ## the body's arm.
 const PALM := 0.075
+## A valve wheel's rim: how far round from the centre, and how thick its tube is (valve.tscn).
+const VALVE_RIM_RADIUS := 0.25
+const VALVE_RIM_TUBE := 0.05
 const FOREARM := 0.27
 ## Half a palm's thickness: how far the middle of the hand sits off a surface (m).
 const PALM_THICKNESS := 0.014
@@ -94,6 +97,15 @@ const ALIGN_NAMES := ["free", "upright", "flat"]
 ## Badly hurt (breathing hard), the sway grows this many times, and quicker:
 ## hurt hands aren't steady.
 @export var tired_sway := 3.0
+@export_group("Cranking a valve")
+## Where on the wheel's rim the hands take hold, either side of its top (radians).
+@export var crank_grip_spread := 0.85
+## How far a hand travels round with the rim before it lets go and takes a new
+## grip (radians), and how quickly it reaches back (radians per second).
+@export var crank_travel := 1.05
+@export var crank_regrip_speed := 7.0
+## How far a hand lifts off the rim while it reaches back for a new grip (m).
+@export var crank_lift := 0.05
 @export_group("Against walls")
 ## Your own tool and hand are drawn in front of you, not simulated, so up against a
 ## wall or a crate they'd go into it. Instead they draw back and down, out of the
@@ -186,6 +198,12 @@ var _work := 0.0
 var _work_phase := 0.0
 ## Where the working part (a ratchet's lever) rests.
 var _part_rest := {}
+## Cranking a valve: the wheel, each hand's place round its rim (radians, in the
+## wheel's plane), whether each is reaching back for a new grip, and the spin we saw last.
+var _crank_valve: Valve = null
+var _crank_angle: Array[float] = [0.0, 0.0]
+var _crank_regrip: Array[bool] = [false, false]
+var _crank_spin := 0.0
 ## Your own tool drawn back from a wall: how far it needs to be (found each physics
 ## step), and how far it is (eased).
 var _wall_needed := 0.0
@@ -508,12 +526,13 @@ func _process(delta: float) -> void:
 		holding.local_hold = hand_spot_for(holding)
 	var held := _shown_prop()
 	var pushed := crew.pushing() if crew.mission else null
-	var both := pushed != null or (held != null and both_hands(held))
-	_update_draw(delta, held != null or pushed != null)
+	var valve := crew.cranked_valve() if not held and not pushed else null
+	var both := pushed != null or valve != null or (held != null and both_hands(held))
+	_update_draw(delta, held != null or pushed != null or valve != null)
 	crew.tool_model.visible = _tool_in_hand >= 0
 	var awake := not crew.knocked()
 	# Nothing in it, the right hand is out of sight too.
-	var right := awake and (_tool_in_hand >= 0 or held != null or pushed != null)
+	var right := awake and (_tool_in_hand >= 0 or held != null or pushed != null or valve != null)
 	var left := awake and both
 	var mine := crew.is_multiplayer_authority()
 	arm_r.visible = right and mine
@@ -558,7 +577,18 @@ func _process(delta: float) -> void:
 	var curl_r := RELAXED_CURL
 	var curl_l := RELAXED_CURL
 	var head_basis := crew.head.global_basis
-	if pushed:
+	if valve:
+		# Both hands on the rim, travelling round with it, hand over hand.
+		var poses := _crank_hands(valve, delta)
+		at_l = poses[0][0]
+		hand_l = poses[0][1]
+		at_r = poses[1][0]
+		hand_r = poses[1][1]
+		body_at_r = at_r
+		body_hand_r = hand_r
+		curl_l = BAR_CURL
+		curl_r = BAR_CURL
+	elif pushed:
 		# Palms down on the bar.
 		var grip: Vector3 = item_xf * (pushed.global_transform.affine_inverse() * pushed.grip_for(crew))
 		var up: Vector3 = item_xf.basis.y
@@ -626,6 +656,53 @@ func _process(delta: float) -> void:
 		var wrist := crew.body.wrist_r.get_global_transform_interpolated()
 		var into_palm := wrist.basis.z.normalized()
 		crew.tool_model.global_position = wrist * (Vector3.DOWN * PALM) - into_palm * (PALM_THICKNESS + shown_tool().grip_radius)
+
+
+## Every frame, cranking: where each hand is on the wheel, [[left at, turn], [right at, turn]].
+## Each grip goes round with the rim as it turns; past `crank_travel` it lets go and
+## reaches back to where it took hold, lifted off the rim, then grips again. The hands
+## start half a stroke apart, so they never let go together.
+func _crank_hands(valve: Valve, delta: float) -> Array:
+	var wheel := valve.wheel.get_parent() as Node3D
+	var spin := valve.wheel.rotation.y
+	var to_me := crew.head.global_position - wheel.global_position
+	# The wheel faces you: which way is "out" of it, and where its top and your left are.
+	var axis := wheel.global_basis.y.normalized()
+	if axis.dot(to_me) < 0.0:
+		axis = -axis
+	var local_up := wheel.global_basis.inverse() * Vector3.UP
+	var top := atan2(local_up.z, local_up.x)
+	var left_first := (wheel.global_transform * _rim(top + crank_grip_spread) - wheel.global_position).dot(crew.head.global_basis.x) < 0.0
+	var side := 1.0 if left_first else -1.0
+	var rest: Array[float] = [top + crank_grip_spread * side, top - crank_grip_spread * side]
+	if _crank_valve != valve:
+		_crank_valve = valve
+		_crank_spin = spin
+		_crank_angle.assign([rest[0], rest[1] - crank_travel * 0.5 * signf(rest[1] - rest[0])])
+		_crank_regrip.assign([false, false])
+	var turned := angle_difference(_crank_spin, spin)
+	_crank_spin = spin
+	var out: Array = []
+	for i in 2:
+		if _crank_regrip[i]:
+			_crank_angle[i] = move_toward(_crank_angle[i], rest[i], crank_regrip_speed * delta)
+			if is_equal_approx(_crank_angle[i], rest[i]):
+				_crank_regrip[i] = false
+		else:
+			_crank_angle[i] -= turned
+			if absf(angle_difference(rest[i], _crank_angle[i])) > crank_travel:
+				_crank_regrip[i] = true
+		var rim := wheel.global_transform * _rim(_crank_angle[i])
+		var outward := (rim - wheel.global_position).normalized()
+		var lift := crank_lift if _crank_regrip[i] else 0.0
+		# Palm on the front of the rim, fingers over its outside edge.
+		out.append(_palm_on(rim + axis * (VALVE_RIM_TUBE + lift), axis, outward))
+	return out
+
+
+## A point on the wheel's rim at this angle, in the (unspinning) wheel's space.
+func _rim(angle: float) -> Vector3:
+	return Vector3(cos(angle), 0.0, sin(angle)) * VALVE_RIM_RADIUS
 
 
 ## Every frame: how the held tool turns and moves for breathing and walking
