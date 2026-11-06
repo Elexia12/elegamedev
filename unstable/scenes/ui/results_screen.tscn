@@ -36,7 +36,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(600, 200)
 layout_mode = 2
 bbcode_enabled = true
-fit_content = true
+scroll_following = false
 
 [node name="RestartButton" type="Button" parent="Center/Card/VBox"]
 unique_name_in_owner = true

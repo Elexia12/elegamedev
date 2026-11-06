@@ -6,6 +6,9 @@ extends ColorRect
 signal restart_requested
 signal leave_requested
 
+## Room kept free for the card's margins and the buttons below the report (px).
+@export var chrome_height := 190.0
+
 @onready var text: RichTextLabel = %Text
 @onready var restart_button: Button = %RestartButton
 
@@ -26,8 +29,18 @@ func show_results(data: Dictionary, can_restart: bool) -> void:
 	t += "\n[b]Major incidents[/b]\n"
 	t += ("  " + "\n  ".join(data.incidents)) if not data.incidents.is_empty() else "  None. Suspiciously competent."
 	text.text = t
+	text.scroll_to_line(0)
 	restart_button.visible = can_restart
 	visible = true
+	_fit()
+
+
+## As tall as the report, up to what the screen has room for; past that it scrolls.
+func _fit() -> void:
+	await get_tree().process_frame
+	var room := maxf(200.0, get_viewport_rect().size.y - chrome_height - (restart_button.size.y + 10.0 if restart_button.visible else 0.0))
+	text.custom_minimum_size.y = clampf(text.get_content_height() + 8.0, 200.0, room)
+	text.scroll_active = text.get_content_height() + 8.0 > room
 
 
 func _on_restart_pressed() -> void:
