@@ -1432,7 +1432,8 @@ func _initialize() -> void:
 			sensor.wake()
 			sensor.linear_velocity = Vector3.ZERO
 			var mt := _n("Pit/Transmitter1Mounting") as Mounting
-			_place(p, mt.global_position + Vector3(0, 0.1, 1.0), 0.0, 0.0)
+			# On the pit floor in front of the clamp (it's on the south wall; behind it is outside).
+			_place(p, Vector3(mt.global_position.x, -2.95, mt.global_position.z - 1.0), 0.0, 0.0)
 			sensor.global_transform = Transform3D(Basis(), p.global_position + Vector3(0.3, 1.2, -0.6))
 			_req("hold", "grab", "Pit/Transmitter4", Vector3.ZERO, 1.4)
 			p.hands.holding = sensor],
@@ -1440,6 +1441,9 @@ func _initialize() -> void:
 			var sensor := _n("Pit/Transmitter4") as Prop
 			_check(p.hands._prop == sensor and not p.hands.arm_l.visible and not p.tool_model.visible, "a sensor sits in your right hand, the tool put away")
 			_check(sensor.global_position.distance_to(p.hands._hand_spot()) < 0.15, "(in that hand, %.2f m off)" % sensor.global_position.distance_to(p.hands._hand_spot()))
+			var palm := p.hands.arm_r.get_node("Hand/Palm") as Node3D
+			_check((-palm.global_basis.z).normalized().dot(Vector3.UP) > 0.8 and palm.global_position.y < sensor.global_position.y, "it rests on your palm: the hand underneath, palm up")
+			_check_palm(palm, sensor, "touching its underside")
 			p.select_tool(1)
 			_check(p.tool == 0, "carrying even something small, you can't change tools")
 			p.use_primary()

@@ -30,7 +30,7 @@ The owner said there were "several issues" from that test, and has so far report
 menu (both fixed). **Ask what else came up.** They also said nothing differed between what each player saw.
 
 **State:** nothing is half-built. Everything is committed on `main`, and the working tree is clean apart from `../.claude/` and
-`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 340 checks, Blackwater 2.0 34, and the network test agrees. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
+`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 342 checks, Blackwater 2.0 34, and the network test agrees. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
 
 **What this session built, all played and approved by the owner unless noted:** stamina as the health bar, passing out and reviving,
 lifting together, carried items in visible hands, tools you take out, the crew model and its procedural animation (from the
@@ -84,6 +84,12 @@ trolley's handling, debris rules, the hoist unhook. All judged solo. The first r
 - **Other seeds:** the default seed is clean, but seeds 2, 5 and 8 each fail a check that depends on chance (see "Blockers / risks").
 
 ## Log, newest first
+
+Done 2026-11-05, the owner's report: holding a pressure transmitter felt weird, it should rest on your hand. A one-handed item was held
+with the palm pressed flat on the side facing you, fingers up. Now the hand goes under it, palm up, fingers forward: it rests on your
+palm (`Hands._find_grips`, one-hand branch). The carry spot came up a little (`one_hand_spot` y -0.25 to -0.16, out to 0.6 m) so you see
+your forearm under it; your palm itself is hidden by the item from your eyes, as it would be. Checked in stills from your eyes and
+from outside. The test that checks it had put the player behind the sensor's wall, falling out of the world; it stands in front now.
 
 Done 2026-11-05, three from the owner after playing 2.0:
 - **"Only 6 of 8 pressure transmitters":** there are 6; the other 2 bonus items are the spare-part crates. The HUD lumped them as
@@ -393,7 +399,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
     including everyone's footsteps (concrete / shallow water / wading).
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 340 checks.
+- `tests/blackwater_test.gd`: 342 checks.
 - `tests/blackwater_net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
 

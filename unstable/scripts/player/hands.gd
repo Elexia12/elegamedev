@@ -60,8 +60,9 @@ const ALIGN_NAMES := ["free", "upright", "flat"]
 ## How tightly what you carry alone follows your hands.
 @export var hold_stiffness := 220.0
 @export var hold_damping := 30.0
-## Where a one-handed item sits, from your eyes (right, up, back: m).
-@export var one_hand_spot := Vector3(0.25, -0.25, -0.55)
+## Where a one-handed item sits, from your eyes (right, up, back: m): high enough
+## that you see your hand under it.
+@export var one_hand_spot := Vector3(0.25, -0.16, -0.6)
 ## Where a two-handed item sits, plus however deep it is from here, so it clears
 ## your face.
 @export var two_hand_spot := Vector3(0.0, -0.5, -0.4)
@@ -587,8 +588,8 @@ func _process(delta: float) -> void:
 		body_at_r = at_r
 		body_hand_r = hand_r
 	elif held and not _grip_r.is_empty():
-		# Flat on the side facing you, fingers up.
-		var pose_r := _palm_on(item_xf * _grip_r.at, item_xf.basis.orthonormalized() * _grip_r.normal, head_basis.y)
+		# Under it, palm up, fingers forward: it rests on your hand.
+		var pose_r := _palm_on(item_xf * _grip_r.at, item_xf.basis.orthonormalized() * _grip_r.normal, -head_basis.z)
 		at_r = pose_r[0]
 		hand_r = pose_r[1]
 		curl_r = _grip_r.curl
@@ -754,8 +755,9 @@ func _find_grips() -> void:
 		_grip_l = _surface(held, mid - head_basis.x * half, mid, -head_basis.z)
 		_grip_r = _surface(held, mid + head_basis.x * half, mid, -head_basis.z)
 	else:
-		var near := held.half_width_along(head_basis.z) + REACH_IN
-		_grip_r = _surface(held, held.global_position + head_basis.z * near, held.global_position, head_basis.y)
+		# Underneath it, so it rests on your palm, fingers forward.
+		var below := held.half_width_along(Vector3.UP) + REACH_IN
+		_grip_r = _surface(held, held.global_position + Vector3.DOWN * below, held.global_position, -head_basis.z)
 
 
 ## The first point of `p` on the way `from` -> `to`, in `p`'s space, and how far
