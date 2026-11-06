@@ -95,11 +95,13 @@ SLOTS = [
         ("rubberduck hits", files(BFH, ["bfh1_rock_hit_01.ogg"] + ["bfh1_hit_%02d.ogg" % i for i in (1, 2, 3, 4)])),
         ("Kenney punch heavy", kset("impactPunch_heavy")),
     ]),
-    ("hurt_hit", "var", "A crew member getting hurt (hit, or a fall): everyone hears it", -3.0, 0, [
-        ("Kenney punch medium", kset("impactPunch_medium")),
-        ("Kenney punch heavy", kset("impactPunch_heavy")),
-        ("Kenney soft heavy", kset("impactSoft_heavy")),
-        ("Kenney soft medium", kset("impactSoft_medium")),
+    ("hurt_hit", "var", "A crew member getting hurt (hit, or a fall): everyone hears it. Wanted: a thud", -3.0, 0, [
+        ("Synth deep thud", lambda: [B.synth_thud(95.0 * f, 0.55, 0.09, 0.35, 0.0, 0.24, i) for i, f in enumerate((1.0, 1.04, 0.96, 1.07, 0.93))]),
+        ("Synth tight thud", lambda: [B.synth_thud(130.0 * f, 0.6, 0.05, 0.5, 0.0, 0.15, i) for i, f in enumerate((1.0, 1.04, 0.96, 1.07, 0.93))]),
+        ("Synth thud with a faint tick", lambda: [B.synth_thud(115.0 * f, 0.55, 0.07, 0.4, 0.25, 0.2, i) for i, f in enumerate((1.0, 1.04, 0.96, 1.07, 0.93))]),
+        ("Kenney wood heavy, cut short", lambda: [B.fade_out(B.cut(T(IMP + "impactWood_heavy_%03d.ogg" % i), 0, 0.18), 0.05) for i in range(5)]),
+        ("rubberduck hits, cut short", lambda: [B.fade_out(B.cut(T(C100 + "hit_%02d.ogg" % i), 0, 0.2), 0.05) for i in (1, 2, 3, 4)]),
+        ("Synth dry tick (last round's)", lambda: [B.synth_tick(3400.0 * f, 0.018, 0.003, 0.0, 0.07, i) for i, f in enumerate((1.0, 1.03, 0.97, 1.05, 0.95))]),
     ]),
     ("damage_crunch", "var", "Salvage taking damage", -3.0, 0, [
         ("rubberduck metal falling", files(BFH, ["bfh1_metal_falling_01.ogg", "bfh1_metal_falling_03.ogg",

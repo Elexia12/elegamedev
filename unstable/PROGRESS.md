@@ -95,8 +95,9 @@ Done 2026-11-05, three from the owner after playing 2.0:
   0.8 m deep doesn't), and water over your head (10 s of air). It heals 3 a second, 6 s after you were last hurt. Zero: you pass
   out as before. Heavy breathing and the blur now come from being badly hurt (below 30%), getting your breath back from healing.
   A health bar is always on screen. **Everyone hears a hit sound** when someone gets hurt by 3 or more, from where they are
-  (`HurtSound`, from the replicated `Vitals.hurts`; checked over the network too). The sound is Kenney "punch medium", a placeholder:
-  **the owner picks it on the listening page** (slot `hurt_hit`; the other options are punch heavy and two soft hits). Claude's
+  (`HurtSound`, from the replicated `Vitals.hurts`; checked over the network too). The sound is the owner's pick, by ear, after
+  turning down punches and synthesised hitmarker ticks: a dull thud (rubberduck "100 CC0 SFX" hit_01, cut to 0.2 s), one sound,
+  no variations. `tools/build_sfx.py` also has `synth_tick` and `synth_thud` now, from those rounds. Claude's
   numbers, not played yet; drowning stayed although the owner only named hits and falls.
 
 Done 2026-11-05, from playtest feedback ("the level felt shallow"): **Blackwater Station 2.0**, a second mission. An east wing:

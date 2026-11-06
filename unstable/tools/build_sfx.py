@@ -124,6 +124,42 @@ def synth_breaths(seconds, rate, bright=1.0, voice=0.0, rough=0.0, inhale=0.4, s
     return y
 
 
+def synth_tick(freq=3200.0, ring=0.03, snap=0.004, body=0.0, length=0.09, seed=1):
+    """A hitmarker-style tick: a sharp, bright click with a short metallic ring, no boom.
+    `freq` is the ring's pitch, `ring` how long it rings (s), `snap` how long the noisy
+    attack lasts (s), `body` a little low thump under it (0..1)."""
+    r = np.random.default_rng(seed)
+    t = np.arange(int(SR * length)) / SR
+    x = np.sin(2 * np.pi * freq * t) * np.exp(-t / ring)
+    x += 0.55 * np.sin(2 * np.pi * freq * 1.47 * t + 0.6) * np.exp(-t / (ring * 0.6))
+    x += 1.3 * r.standard_normal(len(t)) * np.exp(-t / snap)
+    if body > 0.0:
+        x += body * np.sin(2 * np.pi * 420.0 * t) * np.exp(-t / 0.012)
+    x *= np.clip(t / 0.0008, 0.0, 1.0)
+    return highpass(x, 900.0)
+
+
+def synth_thud(freq=110.0, drop=0.55, decay=0.08, knock=0.4, tick=0.0, length=0.22, seed=1):
+    """A short, dull, low thud: a body blow, felt more than heard. A low sine that
+    falls in pitch (`freq` down to freq * drop) and dies over `decay` s, a muffled
+    noisy knock on top (`knock`, 0..1), and optionally a faint bright tick (`tick`)
+    so it still reads as feedback."""
+    r = np.random.default_rng(seed)
+    t = np.arange(int(SR * length)) / SR
+    f = freq * (drop + (1.0 - drop) * np.exp(-t / 0.03))
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    x = np.sin(phase) * np.exp(-t / decay)
+    x += 0.35 * np.sin(phase * 2.0) * np.exp(-t / (decay * 0.5))
+    noise = r.standard_normal(len(t)) * np.exp(-t / 0.012)
+    # Muffled: smooth the knock so it's a thump, not a hiss.
+    k = np.ones(24) / 24.0
+    x += knock * np.convolve(noise, k, mode="same") * 3.0
+    if tick > 0.0:
+        x += tick * np.sin(2 * np.pi * 2600.0 * t) * np.exp(-t / 0.008)
+    x *= np.clip(t / 0.001, 0.0, 1.0)
+    return x
+
+
 def fade_out(x, seconds=0.03):
     k = min(len(x), int(seconds * SR))
     x = x.copy()
@@ -225,8 +261,8 @@ def build():
                                    ["bfh1_rock_falling_01.ogg", "bfh1_rock_falling_03.ogg", "bfh1_rock_falling_05.ogg",
                                     "bfh1_rock_falling_09.ogg", "bfh1_rock_breaking_01.ogg"]])
     variations("damage_crunch", [load(BFH + "bfh1_metal_falling_%02d.ogg" % i) for i in (1, 3, 5)], -3.0)
-    # A crew member getting hurt: everyone hears it.
-    variations("hurt_hit", k("impactPunch_medium"), -3.0)
+    # A crew member getting hurt: everyone hears it. One sound, a dull thud (the owner's pick).
+    variations("hurt_hit", [fade_out(cut(trim(load("oga/100-CC0-SFX_0/hit_01.ogg")), 0, 0.2), 0.05)], -3.0)
     variations("crack_snap", [pitched(load(BFH + "bfh1_rock_breaking_%02d.ogg" % i), 0.75) for i in (1, 2, 3)])
     # --- Footsteps (Footsteps on each crew member picks one by water depth) ------
     variations("footstep_concrete", k("footstep_concrete"))
