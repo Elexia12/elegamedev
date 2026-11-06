@@ -38,6 +38,7 @@ func _ready() -> void:
 		(row.get_node("Name") as Label).text = a[1]
 		var pair: Array[Button] = [row.get_node("Primary") as Button, row.get_node("Secondary") as Button]
 		for slot in 2:
+			pair[slot].toggle_mode = true
 			pair[slot].pressed.connect(_listen.bind(a[0], slot))
 			pair[slot].gui_input.connect(_on_binding_gui_input.bind(a[0], slot))
 		_buttons[a[0]] = pair
@@ -61,6 +62,7 @@ func _refresh() -> void:
 		for slot in 2:
 			var e := GameSettings.current.binding(action, slot)
 			_buttons[action][slot].text = GameSettings.current.event_name(e) if e else "—"
+			_buttons[action][slot].set_pressed_no_signal(false)
 	sensitivity.set_value_no_signal(GameSettings.current.mouse_sensitivity)
 	sensitivity_value.text = "%.2f" % GameSettings.current.mouse_sensitivity
 	invert_y.set_pressed_no_signal(GameSettings.current.invert_y)
@@ -84,8 +86,10 @@ func _refresh() -> void:
 # --- Rebinding ---------------------------------------------------------------------------
 
 func _listen(action: String, slot: int) -> void:
+	_refresh()
 	_waiting = [action, slot]
-	_buttons[action][slot].text = "…"
+	_buttons[action][slot].text = "press a key"
+	_buttons[action][slot].set_pressed_no_signal(true)
 	listening.text = "Press a key or mouse button for \"%s\" (Esc cancels)" % _label(action)
 
 
