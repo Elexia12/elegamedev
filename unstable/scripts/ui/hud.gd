@@ -7,7 +7,7 @@ extends CanvasLayer
 
 const FEED_LINES := 6
 ## Below this share of health the view starts closing in and blurring.
-@export_range(0.0, 1.0) var faint_from := 0.35
+@export_range(0.0, 1.0) var faint_from := 0.1
 ## Seconds until the tool bar fades.
 @export var tool_bar_hold := 4.0
 const KIND_COLORS := {

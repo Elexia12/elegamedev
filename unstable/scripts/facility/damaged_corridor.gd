@@ -102,6 +102,21 @@ func installed_jack() -> SupportJack:
 	return null
 
 
+## Host: is `b` really weighing on the deck? Something hanging from a hoist isn't,
+## however close above it swings (the LoadArea reaches 2.2 m up, for crew and
+## stacked cargo), and neither is cargo strapped to a trolley that's hanging.
+func counts_as_load(b: Node) -> bool:
+	for m in mission.machines():
+		if not m.has_method("load_prop"):
+			continue
+		var hung: Prop = m.load_prop()
+		if hung == null:
+			continue
+		if b == hung or (hung is Trolley and b in (hung as Trolley).strapped):
+			return false
+	return true
+
+
 func _physics_process(delta: float) -> void:
 	if mission and multiplayer.is_server() and mission.running() and not is_collapsed:
 		_simulate(delta)
@@ -119,7 +134,7 @@ func _simulate(delta: float) -> void:
 			kg = crew_mass
 		elif b is RigidBody3D and not b.freeze:
 			kg = b.mass
-		if kg <= 0.0:
+		if kg <= 0.0 or not counts_as_load(b):
 			continue
 		load_kg += kg
 		on_now[b] = true

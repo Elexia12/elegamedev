@@ -276,6 +276,8 @@ func _initialize() -> void:
 			_drive(Vector3.ZERO)
 			var motor := _n("PumpHall/PumpMotor") as Prop
 			_check(motor.global_position.y > 3.6, "W hauls it all the way up out of the pit (y=%.2f)" % motor.global_position.y)
+			var deck := _n("DamagedCorridor") as DamagedCorridor
+			_check(not deck.counts_as_load(motor) and deck.counts_as_load(_n("PumpHall/Trolley")), "hanging from the hoist, it's no weight on the corridor deck, however close it swings")
 			_drive(Vector3(1, 0, 0))],
 		[2.4, func() -> void:
 			_drive(Vector3.ZERO)
@@ -975,8 +977,8 @@ func _initialize() -> void:
 			(_n("Water/StationFlood") as FloodZone).level = 3.0
 			p.vitals.health = 100.0],
 		[1.0, func() -> void:
-			_check(p.vitals.health < 92.0, "underwater you run out of air, and it hurts (%d)" % roundi(p.vitals.health))
-			p.vitals.health = 3.0],
+			_check(p.vitals.health < 97.0 and p.vitals.health > 93.0, "underwater you run out of air, slowly: it hurts (%d after 1 s)" % roundi(p.vitals.health))
+			p.vitals.health = 2.0],
 		[0.5, func() -> void:
 			_check(p.knocked(), "with nothing left you black out")
 			mark_f = p.vitals.drown_time
@@ -1171,8 +1173,6 @@ func _initialize() -> void:
 			p2.voice._voice(_voice_packet(0.3))
 			_check(p2.voice.speaking and p2.voice.heard >= 1920 and p2.voice.speaker.playing, "a teammate's voice plays from their head")
 			_check(p2.voice.speaker.attenuation_filter_cutoff_hz > 15000.0, "nothing in the way, it's clear")
-			_check(p.heavy_sound.duck_db < -5.0, "and your breathing makes room for it (%.0f dB)" % p.heavy_sound.duck_db)
-			_check(p2.heavy_sound.max_distance <= p2.teammate_breath_range, "a teammate's breathing only carries %.0f m" % p2.heavy_sound.max_distance)
 			# Behind a wall.
 			var space := p.get_world_3d().direct_space_state
 			for dir: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
@@ -1194,8 +1194,7 @@ func _initialize() -> void:
 			_check(p2.voice.heard == mark_steps, "and someone who passed out is silent")
 			p2.vitals.knocked = false],
 		[1.2, func() -> void:
-			_check(not p2.voice.speaking, "when the packets stop, so does the voice")
-			_check(p.heavy_sound.duck_db > -3.0, "and your breathing comes back up (%.0f dB)" % p.heavy_sound.duck_db)],
+			_check(not p2.voice.speaking, "when the packets stop, so does the voice")],
 
 		# --- Your hand is the one everyone else sees ------------------------------------------
 		[0.1, func() -> void:
@@ -1587,31 +1586,22 @@ func _initialize() -> void:
 			p.vitals.health = 100.0
 			_place(p, Vector3(-8.0, 0.05, -26.0), 0.0, 0.0)],
 		[0.3, func() -> void:
-			_check(not p.heavy_sound.playing and not _n("HUD").faint_blur.visible, "fresh, you breathe quietly and see clearly")
-			_check(p.heavy_sound.attenuation_model == AudioStreamPlayer3D.ATTENUATION_DISABLED and p2.heavy_sound.attenuation_model != AudioStreamPlayer3D.ATTENUATION_DISABLED, "your own breathing is a plain sound, so its volume works; others hear you in 3D")
-			p.bot_input = Vector2(0, 0.3)
-			p.bot_sprint = true
-			p.vitals.health = 45.0],
-		[0.5, func() -> void:
-			_check(not p.heavy_sound.playing and not _n("HUD").faint_blur.visible, "hurt, halfway down: still quiet, still clear (health %d, heavy %.1f, knocked %s, stun %.2f)" % [roundi(p.vitals.health), p.vitals.heavy, p.knocked(), p._stun])
+			_check(not _n("HUD").faint_blur.visible, "fresh, you see clearly")
+			_check(p.find_child("HeavyBreathSound", true, false) == null and p.find_child("CatchBreathSound", true, false) == null, "and there's no breathing sound")
+			_check(p.hurt_sound.attenuation_model == AudioStreamPlayer3D.ATTENUATION_DISABLED and p2.hurt_sound.attenuation_model != AudioStreamPlayer3D.ATTENUATION_DISABLED, "your own hit sound is a plain sound, so its volume works; others hear you in 3D")
 			p.vitals.health = 22.0],
-		[0.5, func() -> void:
-			_check(p.heavy_sound.playing, "lower, heavy breathing starts (%.1f)" % p.vitals.heavy)
-			_check(_n("HUD").faint_blur.visible, "and the view starts to blur")
-			mark_f = (_n("HUD").faint_blur.material as ShaderMaterial).get_shader_parameter("amount")
+		[0.3, func() -> void:
+			_check(not _n("HUD").faint_blur.visible, "badly hurt, still clear (health %d)" % roundi(p.vitals.health))
 			p.vitals.health = 8.0],
+		[0.3, func() -> void:
+			_check(_n("HUD").faint_blur.visible, "below 10%, the view starts to blur")
+			mark_f = (_n("HUD").faint_blur.material as ShaderMaterial).get_shader_parameter("amount")
+			p.vitals.health = 3.0],
 		[0.1, func() -> void:
 			var now: float = (_n("HUD").faint_blur.material as ShaderMaterial).get_shader_parameter("amount")
 			_check(now > mark_f, "the blur grows as you get closer to fainting (%.2f -> %.2f)" % [mark_f, now])
-			p.bot_input = Vector2.ZERO
-			p.bot_sprint = false
-			p.vitals.health = 40.0
-			p.vitals._since_hurt = p.vitals.regen_delay],
-		[1.6, func() -> void:
-			_check(p.vitals.catching_breath > 0.0 and p.catch_breath_sound.playing and p.vitals.heavy == 0.0, "healing, you get your breath back (%.1f)" % p.vitals.catching_breath)
-			p.vitals.health = 70.0],
-		[1.0, func() -> void:
-			_check(p.vitals.catching_breath == 0.0, "and it fades out as your health returns (%d)" % roundi(p.vitals.health))
+			p.vitals.health = 100.0],
+		[0.3, func() -> void:
 			fresh = true
 			# Centred on the deck again: the jolt needs room to slide it before the handle stops it.
 			_trolley_ahead_of(p, true)],

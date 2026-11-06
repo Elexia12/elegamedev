@@ -92,9 +92,9 @@ rate cap, field of view. Audio: volume, voice chat volume, microphone, push to t
   the last bolt is out. One wrench per bolt, so two people on two bolts work in parallel. Keep LMB held and slide onto
   the next bolt to carry on. A tremor knocks the wrench off and undoes part of that bolt.
 - **Health.** A bar at the bottom of the screen. Hits hurt (rubble, a swinging motor, a thrown crate), falls hurt (from about
-  2.5 m up; landing in deep water doesn't), and so does water over your head (about 10 s of air). Everyone hears a hit sound
-  when someone gets hurt, from where they are. Six seconds after you were last hurt it slowly comes back. Badly hurt, you
-  breathe hard (players near you hear it) and the view closes in and blurs. At zero, whatever took it there, you pass out
+  2.5 m up; landing in deep water doesn't), and so does water over your head (about 20 s of air). Everyone hears a hit sound
+  when someone gets hurt, from where they are. Six seconds after you were last hurt it slowly comes back. Nearly out
+  (below 10%), the view closes in and blurs. At zero, whatever took it there, you pass out
   where you stand and drop everything. A teammate revives you with [E] (alone: [R]), or you come round after 30 s.
   Underwater you respawn at the start after 30 s instead. Effort costs nothing: sprinting, carrying and pushing are free.
 - **In your hands.** What you carry alone sits in your hands: small things (the sensors) in one, bigger or heavier things in

@@ -35,8 +35,6 @@ const REVIVE_REACH := 3.0
 @export var sprint_speed := 7.0
 @export var jump_velocity := 4.6
 @export var mouse_sensitivity := 0.0025
-## How far a teammate's breathing carries (m). Your own is always with you.
-@export var teammate_breath_range := 7.0
 ## Speed multiplier when wading (water above the knees).
 @export var water_slow := 0.55
 ## Camera shake (radians) at full tremor strength.
@@ -107,8 +105,6 @@ var tools: Array[CrewTool] = []
 @onready var grab_ray: RayCast3D = $Head/GrabRay
 @onready var tool_model: Node3D = $Head/Camera3D/ToolModel
 @onready var tool_box: MeshInstance3D = $Head/Camera3D/ToolModel/Box
-@onready var heavy_sound: LoopSound = $Head/HeavyBreathSound
-@onready var catch_breath_sound: LoopSound = $Head/CatchBreathSound
 @onready var body: CrewBody = $Body
 @onready var footsteps: Footsteps = $Footsteps
 @onready var floor_ray: RayCast3D = $Footsteps/FloorRay
@@ -149,21 +145,16 @@ func _ready() -> void:
 		# every drawn frame, so mouse look is never held back to the physics rate.
 		camera.top_level = true
 		camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	if not mine:
-		# Someone else's breathing only carries a short way, so it doesn't talk over voices.
-		for s: AudioStreamPlayer3D in [heavy_sound, catch_breath_sound]:
-			s.max_distance = teammate_breath_range
 	# Another player's tool is put in their hand every frame (Hands).
 	tool_model.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	interact_ray.enabled = mine
 	grab_ray.enabled = mine
 	if mine:
 		_first_person_only([tool_model, hands.arm_l, hands.arm_r])
-		# Your own breathing is at the listener. A 3D sound at zero distance goes
-		# to its maximum whatever its volume is set to (measured: -9 and -40 dB
-		# come out the same), so you hear yours as a plain sound.
-		for s: AudioStreamPlayer3D in [heavy_sound, catch_breath_sound, hurt_sound]:
-			s.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
+		# Your own hit sound is at the listener. A 3D sound at zero distance goes to
+		# its maximum whatever its volume is set to (measured: -9 and -40 dB come out
+		# the same), so you hear yours as a plain sound.
+		hurt_sound.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
 		var spawn := mission.crew.spawn_marker(id)
 		global_position = spawn.global_position
 		rotation.y = spawn.global_rotation.y
@@ -738,8 +729,6 @@ func _downed_teammate_in_aim(wall_dist: float) -> CrewMember:
 
 
 func _update_visuals() -> void:
-	heavy_sound.level = vitals.heavy
-	catch_breath_sound.level = vitals.catching_breath
 	# Hurt: everyone hears it (a hit sound, from them).
 	if vitals.hurts != _heard_hurts:
 		if _heard_hurts >= 0:

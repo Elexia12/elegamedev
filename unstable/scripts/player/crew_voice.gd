@@ -24,8 +24,6 @@ const SETTINGS := "user://settings.cfg"
 @export var wall_db := -7.0
 ## Under water, the speaker's or yours: what's left of its highs (Hz).
 @export var water_cutoff := 420.0
-## Your own breathing dips this much while someone near you talks (dB).
-@export var breath_duck_db := -14.0
 ## How much of a voice arrives before it starts playing (s): rides out a bumpy
 ## connection, at the cost of that much delay.
 @export var jitter := 0.08
@@ -115,8 +113,6 @@ func _process(delta: float) -> void:
 	if _capture:
 		_listen()
 	_play(delta)
-	if crew.is_multiplayer_authority():
-		_duck_breathing(delta)
 
 
 # --- Sending (the owner) ------------------------------------------------------------
@@ -244,22 +240,6 @@ func _muffle_through_the_world(delta: float) -> void:
 	speaker.attenuation_filter_cutoff_hz = lerpf(speaker.attenuation_filter_cutoff_hz, cutoff, t)
 	_muffle = lerpf(_muffle, quieter, t)
 	speaker.volume_db = _muffle
-
-
-# --- Your breathing makes room --------------------------------------------------------
-
-func _duck_breathing(delta: float) -> void:
-	if crew.mission == null:
-		return
-	var near := false
-	for c in crew.mission.crew.members():
-		if c != crew and c.voice.speaking and c.global_position.distance_to(crew.global_position) < c.voice.speaker.max_distance:
-			near = true
-			break
-	var want := breath_duck_db if near else 0.0
-	var t := 1.0 - exp(-8.0 * delta)
-	for s: LoopSound in [crew.heavy_sound, crew.catch_breath_sound]:
-		s.duck_db = lerpf(s.duck_db, want, t)
 
 
 # --- Mu-law: 8 bits per sample, finer near silence where ears are sharpest --------------

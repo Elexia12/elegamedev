@@ -85,6 +85,16 @@ trolley's handling, debris rules, the hoist unhook. All judged solo. The first r
 
 ## Log, newest first
 
+Done 2026-11-05, more playtest feedback:
+- **A motor on the hoist collapsed the corridor without touching it** ("you could even see it swinging"). The deck counts everything
+  inside a box reaching 2.2 m above it, so a load hanging there counted as weight on it. Now nothing hanging from a hoist counts,
+  nor cargo strapped to a hoisted trolley (`DamagedCorridor.counts_as_load`). A load that really hits the deck still costs it, as
+  an impact.
+- **Breathing sounds removed altogether** (both loops and voice chat dipping them). "Badly hurt" stays as a state, for the shaky hands.
+  The sound files are still in `audio/sfx/` and the build script, unused.
+- **The blur starts at 10% health** (`faint_from`, from 35%).
+- **Drowning slower:** 5 a second instead of 10, so 20 s of air from full health.
+
 Done 2026-11-05, the owner's ask: **hands on the valve wheel** while you crank it by hand (opening or shutting). Both hands grip
 the rim either side of its top, palms on its front, fingers over the edge, and go round with it as it turns; after about 60° a
 hand lets go, reaches back lifted off the rim and grips again, the two half a stroke apart so they never let go together.

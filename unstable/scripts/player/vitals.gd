@@ -11,7 +11,7 @@ extends Node
 ## sooner if a teammate revives you; alone in the mission, [R] gets you up.
 ## Underwater you don't come round: after `drown_time` you respawn at the start.
 ## `knocked` is replicated so everyone sees you go down, and `hurts` so everyone
-## hears it when you get hurt.
+## hears it when you get hurt. (Breathing sounds were removed on 2026-11-05.)
 
 signal knocked_out(reason: String)
 ## Respawned at the start.
@@ -21,10 +21,8 @@ signal recovered
 ## Healed per second, once you've gone `regen_delay` seconds without getting hurt.
 @export var regen_rate := 3.0
 @export var regen_delay := 6.0
-## Badly hurt (below this share), you breathe hard and the view starts to swim.
+## Badly hurt, below this share: your hands aren't steady (Hands' tool sway).
 @export_range(0.0, 1.0) var heavy_below := 0.3
-## Healing below this share, you can be heard getting your breath back.
-@export_range(0.0, 1.0) var recover_below := 0.6
 @export_group("Damage")
 ## Per kg·m/s of a hit's momentum (60 kg of rubble falling 2 m: about 37).
 @export var hit_damage := 0.1
@@ -34,8 +32,8 @@ signal recovered
 @export var fall_damage := 12.0
 ## Landing in water at least this deep (m) doesn't hurt.
 @export var fall_water_depth := 0.8
-## Per second with your head underwater (10 s of air from full health).
-@export var drown_damage := 10.0
+## Per second with your head underwater (20 s of air from full health).
+@export var drown_damage := 5.0
 ## Hurt by less than this, nobody hears it (a scrape, a breath of water).
 @export var hurt_sound_from := 3.0
 @export_group("Passed out")
@@ -48,10 +46,8 @@ signal recovered
 
 var health := 100.0
 var knocked := false
-## How loud each breathing sound is, 0..1 in steps; only one plays at a time
-## (replicated, so everyone near you hears it).
+## How badly hurt, 0..1 in steps (replicated: a teammate's hands shake too).
 var heavy := 0.0
-var catching_breath := 0.0
 ## How many times this crew member has been hurt (replicated: each peer plays the
 ## hit sound when it goes up).
 var hurts := 0
@@ -108,22 +104,10 @@ func wake_up() -> void:
 	_since_hurt = 0.0
 
 
-## Owner: which breathing sound fits right now.
-func _update_breathing(under: bool) -> void:
+## Owner: how badly hurt, for the hands.
+func _update_hurt() -> void:
 	var left := health / health_max
-	if under:
-		_set_breathing(0.0, 0.0)
-	elif left < heavy_below:
-		_set_breathing(lerpf(1.0, 0.6, left / heavy_below), 0.0)
-	elif _since_hurt >= regen_delay and left < recover_below:
-		_set_breathing(0.0, clampf((recover_below - left) / recover_below * 1.5, 0.0, 1.0))
-	else:
-		_set_breathing(0.0, 0.0)
-
-
-func _set_breathing(heavy_level: float, catching_level: float) -> void:
-	heavy = snappedf(heavy_level, 0.1)
-	catching_breath = snappedf(catching_level, 0.1)
+	heavy = snappedf(lerpf(1.0, 0.6, left / heavy_below) if left < heavy_below else 0.0, 0.1)
 
 
 func _head_underwater() -> bool:
@@ -136,7 +120,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var under := _head_underwater()
 	if knocked:
-		_set_breathing(0.0, 0.0)
+		heavy = 0.0
 		_out_time += delta
 		if under and _out_time >= drown_time:
 			knocked = false
@@ -151,4 +135,4 @@ func _physics_process(delta: float) -> void:
 		_since_hurt += delta
 		if _since_hurt >= regen_delay:
 			health = minf(health_max, health + regen_rate * delta)
-	_update_breathing(under)
+	_update_hurt()
