@@ -54,6 +54,9 @@ Why Godot drops them wasn't investigated. It was measured by exporting and print
   `SalvageContract` so far. It owns the HUD status, objectives/manifest, banner, briefing, controls
   hint, how the run ends, and the results data. The HUD (`scripts/ui/hud.gd`) and the results screen only display
   what the Contract returns. New levels add a Contract; they don't touch Mission.
+- **A `SalvageContract` is set up per level** ("What the job is" group): how many contract items are needed (`contract_needed`),
+  what the results call them, extra deposit zones (`more_deposits`, all loading the same truck) and extra damaged decks that come
+  down when the station fails (`more_corridors`). The defaults are Blackwater's, so it reads as it always did.
 - `Crew.loadout` picks which of the player's tools a level hands out (Blackwater: Wrench and Straps).
 - **Decision:** systems are editor-visible nodes, with tuning in `@export`s and reactions as signal connections in the
   `.tscn`. The owner reads the game through the scene tree.

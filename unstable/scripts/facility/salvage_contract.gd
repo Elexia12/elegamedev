@@ -1,10 +1,10 @@
 class_name SalvageContract
 extends Contract
-## Blackwater Station's insurance salvage contract.
-##   CONTRACT  the VFD power module (role primary)
-##   JACKPOT   the pump motor (role optional)
-##   BONUS     the pressure transmitters (role salvage)
-## Salvage counts once it's secured at the DepositZone, at whatever condition
+## An insurance salvage contract (Blackwater Station, and 2.0).
+##   CONTRACT  role primary: secure `contract_needed` of them (the VFD modules)
+##   JACKPOT   role optional: any one of them (the pump motors)
+##   BONUS     role salvage: as many as you can (sensors, spare parts)
+## Salvage counts once it's secured at a DepositZone, at whatever condition
 ## it's in then. The run ends when the crew leaves in the truck (or when the
 ## station fails and the clock runs out). Partial extraction is the point:
 ## whatever is secured gets paid, minus a rescue fee for anyone left inside.
@@ -20,14 +20,29 @@ extends Contract
 @export var rescue_fee := 250
 ## Shown on screen until you first step inside the station.
 @export_multiline var briefing_text := ""
+@export_group("What the job is")
+## How many of the contract items (role primary) must be secured for the contract.
+@export var contract_needed := 1
+## What the results call them: "Contract: <contract_name>", "Jackpot: <jackpot_name>",
+## "Bonus: <bonus_name> (n/m)"; the HUD's bonus line says <bonus_short>.
+@export var contract_name := "VFD power module"
+@export var jackpot_name := "pump motor"
+@export var bonus_name := "pressure transmitters"
+@export var bonus_short := "sensors"
+## More places that secure salvage (all load the same truck), and more damaged
+## decks that come down when the station fails.
+@export var more_deposits: Array[DepositZone] = []
+@export var more_corridors: Array[DamagedCorridor] = []
+@export_group("")
 
 var _entered := false
 
 
 func _ready() -> void:
 	super._ready()
-	if deposit:
-		deposit.secured.connect(_on_secured)
+	for d in [deposit] + more_deposits:
+		if d:
+			d.secured.connect(_on_secured)
 
 
 func money(amount: float) -> String:
@@ -99,7 +114,7 @@ func objective_lines(expanded: bool) -> Array[String]:
 					bonus_got += 1
 	lines.append_array(jackpot)
 	if bonus_total > 0:
-		lines.append("BONUS  sensors  %d/%d" % [bonus_got, bonus_total])
+		lines.append("BONUS  %s  %d/%d" % [bonus_short, bonus_got, bonus_total])
 	lines.append("Secured: %s" % money(secured_value()))
 	if expanded:
 		lines.append("")
@@ -144,8 +159,9 @@ func _on_secured(p: Prop) -> void:
 
 
 func on_collapse() -> void:
-	if corridor:
-		corridor.collapse()
+	for c in [corridor] + more_corridors:
+		if c:
+			c.collapse()
 	if flood_zone:
 		flood_zone.add_water(failure_surge)
 
@@ -158,21 +174,25 @@ func results(collapsed: bool) -> Dictionary:
 	var cargo: Array[String] = []
 	## display name -> [count, value]
 	var missing := {}
-	var primary := false
-	var optional := false
+	var primary := 0
+	var primary_total := 0
+	var optional := 0
+	var optional_total := 0
 	var bonus := 0
 	var bonus_total := 0
 	for p in _salvage():
-		if p.role == "salvage":
-			bonus_total += 1
+		match p.role:
+			"salvage": bonus_total += 1
+			"primary": primary_total += 1
+			"optional": optional_total += 1
 		if p.secured:
 			value += p.current_value
 			damage_lost += p.value - p.current_value
 			var dmg := "" if p.condition >= 99.5 else "  (−%s damage)" % money(p.value - p.current_value)
 			cargo.append("%s  %d%%  %s%s" % [p.display_name, ceili(p.condition), money(p.current_value), dmg])
 			match p.role:
-				"primary": primary = true
-				"optional": optional = true
+				"primary": primary += 1
+				"optional": optional += 1
 				"salvage": bonus += 1
 		else:
 			var entry: Array = missing.get(p.display_name, [0, 0.0])
@@ -185,10 +205,11 @@ func results(collapsed: bool) -> Dictionary:
 		incidents.append("%s  %s %s" % [stamp, c.display_name,
 			"was inside when the station failed" if collapsed else "was left behind when the truck left"])
 	var payout := maxf(0.0, value - fees)
+	var contract_done := primary >= mini(contract_needed, maxi(primary_total, 1))
 	var outcome := "NOTHING RECOVERED"
-	if primary and optional:
+	if contract_done and optional > 0:
 		outcome = "CONTRACT COMPLETE + JACKPOT"
-	elif primary:
+	elif contract_done:
 		outcome = "CONTRACT COMPLETE"
 	elif value > 0.0:
 		outcome = "PARTIAL SALVAGE"
@@ -209,8 +230,10 @@ func results(collapsed: bool) -> Dictionary:
 		"subtitle": "The station failed before the truck left." if collapsed else "",
 		"value_text": "Payout  %s" % money(payout),
 		"duration": mission.clock.elapsed,
-		"objectives": [["Contract: VFD power module", primary], ["Jackpot: pump motor", optional],
-			["Bonus: pressure transmitters (%d/%d)" % [bonus, bonus_total], bonus > 0]],
+		"objectives": [
+			["Contract: %s%s" % [contract_name, " (%d/%d of %d)" % [primary, contract_needed, primary_total] if contract_needed > 1 else ""], contract_done],
+			["Jackpot: %s%s" % [jackpot_name, " (%d/%d)" % [optional, optional_total] if optional_total > 1 else ""], optional > 0],
+			["Bonus: %s (%d/%d)" % [bonus_name, bonus, bonus_total], bonus > 0]],
 		"cargo_title": "Secured salvage",
 		"cargo": cargo,
 		"notes": notes,

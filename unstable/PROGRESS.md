@@ -5,6 +5,15 @@ session with no memory of the conversation: read this section, then `ARCHITECTUR
 
 ## Start here
 
+### Newest: Blackwater Station 2.0, waiting on a playtest
+Built 2026-11-05 because playtesters found the level shallow (README, "Blackwater Station 2.0"). It's the second mission in the menu;
+the original stays as it was (its tests use it). **Nobody has played it yet:** Claude walked every route with a test bot and checked
+reach, flooding and the contract, but not whether it's fun, too long, or too hard. Things the owner might want to change after
+playing: the 20 minutes, needing 2 of 3 VFDs, the stair and ramp angles, and where things are. The layout's coordinates are in
+`tools/make_blackwater2.py`; edit the scene itself from now on (re-running the script would overwrite edits). Not tested: pushing a
+loaded trolley the long way (down the basement ramp, through the 2.5 m annex doorway, round into the tunnel), and a hoist 2
+lowering run by players (the test checks the reach, not a full run).
+
 ### The blur when moving: much better, a little jitter left at very fast turns
 The "trolley stutter" wasn't the trolley. The owner narrowed it down on 2026-11-05: **anything you keep in view while moving looks blurred** (a post, the
 hoist controls, the trolley while steering); the trolley's movement itself feels fine. Cause, measured: the owner's screen draws at 240 Hz and physics
@@ -21,7 +30,7 @@ The owner said there were "several issues" from that test, and has so far report
 menu (both fixed). **Ask what else came up.** They also said nothing differed between what each player saw.
 
 **State:** nothing is half-built. Everything is committed on `main`, and the working tree is clean apart from `../.claude/` and
-`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 338 checks, and the network test agrees. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
+`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 338 checks, Blackwater 2.0 33, and the network test agrees. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
 
 **What this session built, all played and approved by the owner unless noted:** stamina as the health bar, passing out and reviving,
 lifting together, carried items in visible hands, tools you take out, the crew model and its procedural animation (from the
@@ -75,6 +84,15 @@ trolley's handling, debris rules, the hoist unhook. All judged solo. The first r
 - **Other seeds:** the default seed is clean, but seeds 2, 5 and 8 each fail a check that depends on chance (see "Blockers / risks").
 
 ## Log, newest first
+
+Done 2026-11-05, from playtest feedback ("the level felt shallow"): **Blackwater Station 2.0**, a second mission. An east wing:
+pump hall 2 with motor 2 on a mezzanine and a second hoist that lowers it to trolley 2; a flooded bridge to the bay (a second
+damaged deck, jack point in the channel below); a switchgear basement at pit level with VFD 3, joined to the tunnel annex; VFD 2
+on a platform in the control room; two more sensors, two 90 kg spare-part crates, a third jack, a second deposit zone, 20 minutes.
+The owner approved the plan first. Built only from existing parts; the one code change is that `SalvageContract`'s text and rules
+are settings now (how many contract items, their names, more deposit zones, more damaged decks), defaulting to Blackwater's.
+The first stair onto the mezzanine started against a wall, so you could only step onto its side, which you can't: the test bot
+slipped under it. It now starts on open floor.
 
 Done 2026-11-05, the owner's ask: **idle motion for tools, and a strap end that isn't stiff.** A tool you hold breathes with you (a slow
 sway of about 3 mm) and bobs with your steps when you walk (about 20 mm at full speed), keeping time with distance walked. Low on

@@ -4,6 +4,7 @@ Greybox prototype of an online co-op physics salvage game, built in Godot 4.7 (J
 
 - **Blackwater Station** (prototype 01): an insurance salvage job in a flooding pumping station.
   Built from the *Blackwater Station: Interaction and Implementation Specification*.
+- **Blackwater Station 2.0**: the same station with an east wing and more to salvage (below).
 
 > The environment is the enemy, physics is the puzzle, and cooperation is the solution — until cooperation becomes the problem.
 
@@ -14,7 +15,7 @@ and the collapse happens *to* you: the floor shakes, water rises, and the floor 
 
 - Open `unstable/` in Godot 4.7 and press F5. Pick a **Mission**, then **Play solo**, **Host**, or **Join** (IP, port 24565).
   Clients get whichever mission the host runs.
-- Command-line shortcuts: `-- --solo`, `-- --host`, `-- --join=192.168.1.20`.
+- Command-line shortcuts: `-- --solo`, `-- --host`, `-- --join=192.168.1.20`, `-- --mission=1` (Blackwater 2.0).
 - Two-machine test: one player hosts (forward UDP 24565 if not on LAN), the other joins by IP.
 - To send someone the game: Project > Export > Export Project (preset "Windows Desktop", one `UNSTABLE.exe` with everything in it; git ignores it). Both players need the same build.
 
@@ -244,6 +245,36 @@ Tune it in the Inspector:
 
 ---
 
+## Blackwater Station 2.0
+
+The playtesters found Blackwater shallow, so 2.0 adds an east wing with more salvage and more ways to get it out, all from the
+same parts. Everything in "How the run works" above still holds. 20 minutes before the station fails.
+```
++------------------------- A  EXTRACTION BAY (deposit zone 1 west, deposit zone 2 by the bridge) -----------------------+
++--opening--+--1 m door--[BOOTH]--+ tunnel exit +---------------------------| bridge mouth |---------------------------+
+| B CONTROL | C PUMP HALL 1        |  F SERVICE  |                       H FLOODED BRIDGE  (channel below, jack point)     |
+| ROOM  VFD |  hoist, trolley 1    |   TUNNEL    |  +----------------------| stair |---------------------------------+   |
+| +platform |                      |   ramp      |  | G PUMP HALL 2   trolley 2   hoist 2 ===========  MEZZANINE   |   |
+| VFD 2     |                      |             |  |   crates        stair up the mezzanine's west face  motor 2   |   |
++-----------+  D CORRIDOR          |   annex  door---  J SWITCHGEAR BASEMENT (floods with the pit)  ramp up to G     |   |
+| E PIT  motor 1, sensors          |                 |  VFD 3 low on the south wall, a sensor                          |   |
++----------------------------------+                 +-----------------------------------------------------------------+---+
+```
+| Salvage | Where | The problem |
+|---|---|---|
+| **3 VFD power modules** (contract: secure 2) | the control room cabinet; a cabinet on a raised platform in the control room; the switchgear basement | Fragile. VFD 2 has to come down a stair. VFD 3 sits low in a basement that floods with the pit: get it out early. |
+| **2 pump motors** (jackpot: either one) | the pit (as before); the mezzanine in pump hall 2 | Motor 1 is hoisted **up** out of the pit. Motor 2 is hooked on the mezzanine and **lowered** by hoist 2 onto trolley 2 on the floor (clear the railing and the stair on the way). |
+| **6 sensors, 2 spare-part crates** (bonus) | the pit, the basement, the channel; pump hall 2 | The crates weigh 90 kg: two of you lift one, and stay close (`grip_reach`). |
+
+Ways out for motor 2: across the **flooded bridge** (a second damaged deck: jack it from the channel below, down the narrow stair
+beside it; the bay has three jacks now), or the long way: down the ramp into the basement, through the doorway into the tunnel
+annex, and up the service tunnel ramp (two pushers). The station failing brings both damaged decks down.
+
+The scene is `scenes/facility/blackwater_station_2.tscn`. It was first written from the original by `tools/make_blackwater2.py`
+(read it for the coordinates); edit the scene directly now. Its test: `tests/blackwater2_test.gd`.
+
+---
+
 ## How it's built
 
 A level is one generic `Mission` with a level-specific `Contract`, host-authoritative physics and a single
@@ -254,7 +285,12 @@ the physics rules the code follows.
 
 ```
 godot --headless --path . --fixed-fps 60 -s res://tests/blackwater_test.gd
+godot --headless --path . --fixed-fps 60 -s res://tests/blackwater2_test.gd
 ```
+`blackwater2_test.gd` checks what 2.0 adds: every new route can be walked, everything rests where it's placed, hoist 2 reaches
+motor 2 and the trolley, the bridge gives way under a motor, the basement floods over VFD 3, and the contract counts 2 of 3 VFDs
+from either deposit zone.
+
 `blackwater_test.gd` plays a whole Blackwater run through `Mission.request()`, then a second run for the hazards. It
 follows the spec's acceptance tests:
 - unbolting (solo vs two wrenches, a tremor knocking the wrench off)

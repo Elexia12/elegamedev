@@ -28,9 +28,10 @@ Read first, as needed:
 $g = "C:\Program Files\Godot\Godot.exe"
 & $g --headless --path . --editor --quit-after 150      # build the class cache (needed in a fresh checkout/worktree)
 & $g --headless --path . --fixed-fps 60 -s res://tests/blackwater_test.gd   # Blackwater acceptance run (338 checks, default seed; -- --seed=N for others)
+& $g --headless --path . --fixed-fps 60 -s res://tests/blackwater2_test.gd  # Blackwater 2.0: its routes, salvage and contract (33 checks)
 ```
 Network tests run two processes in real time (no `--fixed-fps`, or the host finishes before the client joins): start `-s res://tests/blackwater_net_test.gd -- --role=host` with `Start-Process`,
-then the same with `--role=client`. Compare the `[host]` / `[client]` lines; they must agree. Run both before committing gameplay changes.
+then the same with `--role=client`. Compare the `[host]` / `[client]` lines; they must agree. Run all three before committing gameplay changes.
 
 An exported game can behave differently from the editor (see "Exports keep scenes as text" in `ARCHITECTURE.md`), and `-s` is ignored in an
 export. To check one: temporarily add prints to `main.gd`, export to the scratchpad (`--headless --path . --export-release '"Windows Desktop"' <path>`,

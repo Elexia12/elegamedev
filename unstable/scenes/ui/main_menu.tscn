@@ -13,7 +13,7 @@ grow_vertical = 2
 theme = ExtResource("2_th")
 color = Color(0.04, 0.05, 0.06, 1)
 script = ExtResource("1_mm")
-mission_help = PackedStringArray("Wrench [1]: hold LMB on bolts / valves · E grab, carry, use · LMB throw · R turn held item · Tab salvage manifest · hoist pendant: W/S raise/lower, A/D move")
+mission_help = PackedStringArray("Wrench [1]: hold LMB on bolts / valves · E grab, carry, use · LMB throw · R turn held item · Tab salvage manifest · hoist pendant: W/S raise/lower, A/D move", "Wrench [1]: hold LMB on bolts / valves · E grab, carry, use · LMB throw · R turn held item · Tab salvage manifest · hoist pendant: W/S raise/lower, A/D move")
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
