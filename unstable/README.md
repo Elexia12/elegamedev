@@ -69,7 +69,12 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
 | WASD / Shift / Space | Move / sprint / jump (hold Space to swim up) |
 | E | Grab / let go (light things are carried, heavy things dragged). Use things: the hoist controls, the hook, a support jack, a door, the truck. On a teammate who passed out: revive them |
 | R when you've passed out | Get up, when you're alone in the mission |
-| Talk / V | Proximity chat, online: an open mic by default; with "Push to talk" on (pause menu), hold V. Pick your microphone in the pause menu. Wear headphones |
+| Talk / V | Proximity chat, online: an open mic by default; with "Push to talk" on (Settings > Audio), hold V. Wear headphones |
+
+Every key above can be changed in **Settings** (main menu or pause menu): Controls lists every action with a key and a second
+key (click one, press the new key; right-click clears it; taking a key another action uses swaps them; "Reset keys to default").
+The prompts follow: rebind grab to F and the game says "[F]". Mouse: sensitivity, invert. Video: window mode, VSync, a frame
+rate cap, field of view. Audio: volume, voice chat volume, microphone, push to talk. Saved to `user://settings.cfg`.
 | RMB while holding | Throw it |
 | A tool's number | Take it out; again to put it away. You start with empty hands, and tools need to be out to use them |
 | R while holding | Turn it: free → upright → flat (stand a support jack up) |

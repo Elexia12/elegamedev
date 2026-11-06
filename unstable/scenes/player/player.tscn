@@ -381,6 +381,7 @@ editor_description = "This crew member's voice as others hear it. Its stream is 
 unit_size = 4.0
 max_distance = 30.0
 attenuation_filter_db = 0.0
+bus = &"Voice"
 
 [node name="Mic" type="AudioStreamPlayer" parent="Head/Voice"]
 editor_description = "The microphone, playing into the muted Mic bus, whose capture effect reads it. Only the owner plays it."

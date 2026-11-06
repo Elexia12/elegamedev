@@ -18,6 +18,7 @@ var _mission_count := 0
 @onready var menu: Control = %MainMenu
 @onready var results: Control = %ResultsScreen
 @onready var pause: Control = %PauseMenu
+@onready var settings: SettingsMenu = %SettingsMenu
 
 
 func _ready() -> void:
@@ -119,13 +120,19 @@ func show_results(data: Dictionary) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+## Wired to the menus' Settings buttons. It opens over the menu, which is still
+## there when it closes.
+func open_settings() -> void:
+	settings.open()
+
+
 func resume() -> void:
 	pause.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if menu.visible or mission() == null:
+	if menu.visible or mission() == null or settings.visible:
 		return
 	if event.is_action_pressed("pause") and not results.visible:
 		if pause.visible:

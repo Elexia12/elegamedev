@@ -58,6 +58,9 @@ var _decode := PackedFloat32Array()
 
 
 static func _static_init() -> void:
+	var loop := Engine.get_main_loop()
+	if loop != null and loop.get_script() != null:
+		return  # a test run: the player's settings stay out of it (see Settings.testing)
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS) == OK:
 		push_to_talk = cfg.get_value("voice", "push_to_talk", false)
@@ -78,6 +81,9 @@ static func set_microphone(device: String) -> void:
 
 
 static func _save(key: String, value: Variant) -> void:
+	var loop := Engine.get_main_loop()
+	if loop != null and loop.get_script() != null:
+		return
 	var cfg := ConfigFile.new()
 	cfg.load(SETTINGS)
 	cfg.set_value("voice", key, value)

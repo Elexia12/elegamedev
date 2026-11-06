@@ -59,13 +59,13 @@ func _process(delta: float) -> void:
 	status.visible = status.text != ""
 	# The top-left box only shows when it has something to say (Blackwater: never).
 	status_panel.visible = status.visible
-	objectives.text = "\n".join(contract.objective_lines(_manifest_open))
+	objectives.text = GameSettings.current.keys("\n".join(contract.objective_lines(_manifest_open)))
 	var b := contract.banner()
 	banner.text = b[0]
 	banner.modulate = b[1]
 	var brief := contract.briefing()
 	briefing_panel.visible = brief != ""
-	briefing.text = brief
+	briefing.text = GameSettings.current.keys(brief)
 	if me:
 		_update_player(me, delta)
 
@@ -94,7 +94,7 @@ func _update_player(me: CrewMember, delta: float) -> void:
 			if me.hands.holding:
 				label.modulate.a = 0.2
 	var text := me.prompt()
-	prompt.text = text
+	prompt.text = GameSettings.current.keys(text)
 	_toast_time -= delta
 	toast.visible = _toast_time > 0.0
 	var vitals := me.vitals
@@ -116,7 +116,7 @@ func _update_player(me: CrewMember, delta: float) -> void:
 
 func _on_client_event(kind: String, text: String) -> void:
 	if kind == "toast" and text != "":
-		toast.text = text
+		toast.text = GameSettings.current.keys(text)
 		_toast_time = 3.5
 
 

@@ -136,6 +136,9 @@ func _ready() -> void:
 	var mine := is_multiplayer_authority()
 	camera.current = mine
 	if mine:
+		camera.fov = GameSettings.current.fov
+		GameSettings.current.changed.connect(func() -> void: camera.fov = GameSettings.current.fov)
+	if mine:
 		# Physics moves you 60 times a second, but screens draw up to 240. The world is
 		# drawn between physics steps (physics interpolation), and your view is placed
 		# every drawn frame, so mouse look is never held back to the physics rate.
@@ -260,8 +263,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		revive_self()
 	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and captured:
-		rotate_y(-event.relative.x * mouse_sensitivity)
-		head.rotate_x(-event.relative.y * mouse_sensitivity)
+		var look := mouse_sensitivity * GameSettings.current.mouse_sensitivity
+		rotate_y(-event.relative.x * look)
+		head.rotate_x(-event.relative.y * look * (-1.0 if GameSettings.current.invert_y else 1.0))
 		head.rotation.x = clampf(head.rotation.x, -1.45, 1.45)
 		return
 	if not captured or knocked() or not mission.running():

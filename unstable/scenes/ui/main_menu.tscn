@@ -87,6 +87,10 @@ custom_minimum_size = Vector2(90, 40)
 layout_mode = 2
 text = "Join"
 
+[node name="SettingsButton" type="Button" parent="Center/Card/VBox"]
+layout_mode = 2
+text = "Settings"
+
 [node name="QuitButton" type="Button" parent="Center/Card/VBox"]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
@@ -111,5 +115,6 @@ autowrap_mode = 3
 [connection signal="pressed" from="Center/Card/VBox/HostButton" to="." method="_on_host_pressed"]
 [connection signal="pressed" from="Center/Card/VBox/JoinRow/JoinButton" to="." method="_on_join_pressed"]
 [connection signal="text_submitted" from="Center/Card/VBox/JoinRow/Address" to="." method="_on_join_pressed" unbinds=1]
+[connection signal="pressed" from="Center/Card/VBox/SettingsButton" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="Center/Card/VBox/QuitButton" to="." method="_on_quit_pressed"]
 [connection signal="item_selected" from="Center/Card/VBox/MissionRow/MissionSelect" to="." method="_on_mission_selected"]

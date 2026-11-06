@@ -9,6 +9,15 @@ How the code is organised, and the decisions behind it that should hold. Level l
   `MissionSpawner` replicates it to clients.
 - `scripts/net.gd` (autoload `Net`) is a thin ENet wrapper. Solo uses `OfflineMultiplayerPeer` and runs the same code.
 
+## Settings
+`scripts/settings.gd` is the autoload "Settings" and the class `GameSettings`; scripts use `GameSettings.current`, never the autoload's
+name, because a test loads class scripts (CrewMember, the HUD) before autoloads exist, and an autoload's name doesn't compile there.
+It holds the bindings (InputMap, saved per action), mouse, video and volume, saves to `user://settings.cfg` on every change, and
+applies them (`apply()`, then `changed`). **Text names default keys** ("[E]", "LMB", "W/S"); `GameSettings.current.keys()` swaps in
+the bound ones, and the HUD, the pause menu and the main menu pass their text through it. A test run (`testing()`: a script is the
+main loop) neither reads nor writes the file, so tests never depend on or change the player's settings; CrewVoice does the same.
+The screen is `scenes/ui/settings_menu.tscn` (`SettingsMenu`), over whichever menu opened it.
+
 ## Proximity chat
 `CrewVoice` (`Head/Voice` on the player). The owner's `Mic` player plays the microphone into the muted `Mic` bus; its capture effect hands it
 back. 20 ms packets at 16 kHz, mu-law (8 bits a sample), go out by an `unreliable_ordered` RPC on the voice node; the host relays them (Godot's

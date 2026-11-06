@@ -1,0 +1,304 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/settings_menu.gd" id="1_sm"]
+[ext_resource type="Theme" path="res://scenes/ui/unstable_theme.tres" id="2_th"]
+
+[node name="SettingsMenu" type="ColorRect"]
+editor_description = "SETTINGS (SettingsMenu): controls (rebind any key), mouse, video and audio. Opened from the main menu and the pause menu; Back (or Esc) emits closed. Everything is saved by the Settings autoload as it changes. The Controls tab's rows are copies of BindingRowTemplate, one per Settings.ACTIONS entry."
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_th")
+color = Color(0, 0, 0, 0.7)
+script = ExtResource("1_sm")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(720, 560)
+layout_mode = 2
+theme_type_variation = &"Card"
+
+[node name="VBox" type="VBoxContainer" parent="Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/Card/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="Tabs" type="TabContainer" parent="Center/Card/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+current_tab = 0
+
+[node name="Controls" type="VBoxContainer" parent="Center/Card/VBox/Tabs"]
+layout_mode = 2
+metadata/_tab_index = 0
+
+[node name="Header" type="HBoxContainer" parent="Center/Card/VBox/Tabs/Controls"]
+layout_mode = 2
+
+[node name="Action" type="Label" parent="Center/Card/VBox/Tabs/Controls/Header"]
+modulate = Color(1, 1, 1, 0.6)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Action"
+
+[node name="Primary" type="Label" parent="Center/Card/VBox/Tabs/Controls/Header"]
+modulate = Color(1, 1, 1, 0.6)
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Key"
+horizontal_alignment = 1
+
+[node name="Secondary" type="Label" parent="Center/Card/VBox/Tabs/Controls/Header"]
+modulate = Color(1, 1, 1, 0.6)
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Second key"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Center/Card/VBox/Tabs/Controls"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Bindings" type="VBoxContainer" parent="Center/Card/VBox/Tabs/Controls/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BindingRowTemplate" type="HBoxContainer" parent="Center/Card/VBox/Tabs/Controls/Scroll/Bindings"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Center/Card/VBox/Tabs/Controls/Scroll/Bindings/BindingRowTemplate"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Action"
+
+[node name="Primary" type="Button" parent="Center/Card/VBox/Tabs/Controls/Scroll/Bindings/BindingRowTemplate"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+tooltip_text = "Click, then press a key or mouse button. Right-click to clear."
+text = "E"
+
+[node name="Secondary" type="Button" parent="Center/Card/VBox/Tabs/Controls/Scroll/Bindings/BindingRowTemplate"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+tooltip_text = "Click, then press a key or mouse button. Right-click to clear."
+text = "—"
+
+[node name="Listening" type="Label" parent="Center/Card/VBox/Tabs/Controls"]
+unique_name_in_owner = true
+modulate = Color(1, 0.85, 0.3, 1)
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="ResetKeys" type="Button" parent="Center/Card/VBox/Tabs/Controls"]
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Reset keys to default"
+
+[node name="Mouse" type="VBoxContainer" parent="Center/Card/VBox/Tabs"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+metadata/_tab_index = 1
+
+[node name="SensitivityRow" type="HBoxContainer" parent="Center/Card/VBox/Tabs/Mouse"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Card/VBox/Tabs/Mouse/SensitivityRow"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+text = "Mouse sensitivity"
+
+[node name="Sensitivity" type="HSlider" parent="Center/Card/VBox/Tabs/Mouse/SensitivityRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 0.1
+max_value = 3.0
+step = 0.05
+value = 1.0
+
+[node name="Value" type="Label" parent="Center/Card/VBox/Tabs/Mouse/SensitivityRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+text = "1.00"
+horizontal_alignment = 2
+
+[node name="InvertY" type="CheckButton" parent="Center/Card/VBox/Tabs/Mouse"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Invert mouse up/down"
+
+[node name="Video" type="VBoxContainer" parent="Center/Card/VBox/Tabs"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+metadata/_tab_index = 2
+
+[node name="WindowRow" type="HBoxContainer" parent="Center/Card/VBox/Tabs/Video"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Card/VBox/Tabs/Video/WindowRow"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+text = "Window"
+
+[node name="WindowMode" type="OptionButton" parent="Center/Card/VBox/Tabs/Video/WindowRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VSync" type="CheckButton" parent="Center/Card/VBox/Tabs/Video"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "VSync (no tearing; off can lower input lag)"
+
+[node name="FpsRow" type="HBoxContainer" parent="Center/Card/VBox/Tabs/Video"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Card/VBox/Tabs/Video/FpsRow"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+text = "Frame rate cap"
+
+[node name="MaxFps" type="OptionButton" parent="Center/Card/VBox/Tabs/Video/FpsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="FovRow" type="HBoxContainer" parent="Center/Card/VBox/Tabs/Video"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Card/VBox/Tabs/Video/FovRow"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+text = "Field of view"
+
+[node name="Fov" type="HSlider" parent="Center/Card/VBox/Tabs/Video/FovRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 60.0
+max_value = 110.0
+step = 1.0
+value = 80.0
+
+[node name="FovValue" type="Label" parent="Center/Card/VBox/Tabs/Video/FovRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+text = "80°"
+horizontal_alignment = 2
+
+[node name="Audio" type="VBoxContainer" parent="Center/Card/VBox/Tabs"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+metadata/_tab_index = 3
+
+[node name="MasterRow" type="HBoxContainer" parent="Center/Card/VBox/Tabs/Audio"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Card/VBox/Tabs/Audio/MasterRow"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+text = "Volume"
+
+[node name="Master" type="HSlider" parent="Center/Card/VBox/Tabs/Audio/MasterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="MasterValue" type="Label" parent="Center/Card/VBox/Tabs/Audio/MasterRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="VoiceRow" type="HBoxContainer" parent="Center/Card/VBox/Tabs/Audio"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Card/VBox/Tabs/Audio/VoiceRow"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+text = "Voice chat volume"
+
+[node name="Voice" type="HSlider" parent="Center/Card/VBox/Tabs/Audio/VoiceRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="VoiceValue" type="Label" parent="Center/Card/VBox/Tabs/Audio/VoiceRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="MicRow" type="HBoxContainer" parent="Center/Card/VBox/Tabs/Audio"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Card/VBox/Tabs/Audio/MicRow"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+text = "Microphone"
+
+[node name="Microphone" type="OptionButton" parent="Center/Card/VBox/Tabs/Audio/MicRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+fit_to_longest_item = false
+
+[node name="PushToTalk" type="CheckButton" parent="Center/Card/VBox/Tabs/Audio"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Push to talk (off: open mic, it sends while you talk)"
+
+[node name="Back" type="Button" parent="Center/Card/VBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Back"
+
+[connection signal="pressed" from="Center/Card/VBox/Tabs/Controls/ResetKeys" to="." method="_on_reset_keys_pressed"]
+[connection signal="value_changed" from="Center/Card/VBox/Tabs/Mouse/SensitivityRow/Sensitivity" to="." method="_on_sensitivity_changed"]
+[connection signal="toggled" from="Center/Card/VBox/Tabs/Mouse/InvertY" to="." method="_on_invert_y_toggled"]
+[connection signal="item_selected" from="Center/Card/VBox/Tabs/Video/WindowRow/WindowMode" to="." method="_on_window_mode_selected"]
+[connection signal="toggled" from="Center/Card/VBox/Tabs/Video/VSync" to="." method="_on_vsync_toggled"]
+[connection signal="item_selected" from="Center/Card/VBox/Tabs/Video/FpsRow/MaxFps" to="." method="_on_max_fps_selected"]
+[connection signal="value_changed" from="Center/Card/VBox/Tabs/Video/FovRow/Fov" to="." method="_on_fov_changed"]
+[connection signal="value_changed" from="Center/Card/VBox/Tabs/Audio/MasterRow/Master" to="." method="_on_master_changed"]
+[connection signal="value_changed" from="Center/Card/VBox/Tabs/Audio/VoiceRow/Voice" to="." method="_on_voice_changed"]
+[connection signal="item_selected" from="Center/Card/VBox/Tabs/Audio/MicRow/Microphone" to="." method="_on_microphone_selected"]
+[connection signal="toggled" from="Center/Card/VBox/Tabs/Audio/PushToTalk" to="." method="_on_push_to_talk_toggled"]
+[connection signal="pressed" from="Center/Card/VBox/Back" to="." method="_on_back_pressed"]

@@ -1075,6 +1075,39 @@ func _initialize() -> void:
 			_check(mirror.viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED, "and not from behind")
 			mirror.queue_free()],
 
+		# --- Settings: keys, mouse, video, sound ---------------------------------------------------
+		[0.1, func() -> void:
+			var st := root.get_node("Settings")
+			_check(st.testing(), "a test run leaves the player's settings file alone")
+			var menu := main.get_node("UI/SettingsMenu") as SettingsMenu
+			main.open_settings()
+			_check(menu.visible and menu.bindings.get_child_count() - 1 == st.ACTIONS.size(), "the settings screen lists every action to rebind (%d)" % (menu.bindings.get_child_count() - 1))
+			_check(st.keys("[E] grab · hold LMB · [R] turn") == "[E] grab · hold LMB · [R] turn", "with the default keys, prompts read as written")
+			var f := InputEventKey.new()
+			f.physical_keycode = KEY_F
+			st.bind("interact", 0, f)
+			_check(st.key("interact") == "F" and st.keys("[E] grab") == "[F] grab", "rebind grab to F, and the prompts say [F] (\"%s\")" % st.keys("[E] grab"))
+			var r := InputEventKey.new()
+			r.physical_keycode = KEY_R
+			st.bind("interact", 0, r)
+			_check(st.key("interact") == "R" and st.key("remove") == "F", "taking a key another action has swaps them (grab %s, turn %s)" % [st.key("interact"), st.key("remove")])
+			_check(st.keys("[E] use · [R] turn") == "[R] use · [F] turn", "and the prompts swap with them (\"%s\")" % st.keys("[E] use · [R] turn"))
+			var hoist_hint: String = st.keys("W/S raise/lower, A/D move")
+			_check(hoist_hint == "W/S raise/lower, A/D move", "movement keys in hints follow too (\"%s\")" % hoist_hint)
+			st.reset_keys()
+			_check(st.key("interact") == "E" and st.key("remove") == "R", "reset puts every key back")
+			st.fov = 95.0
+			st.master_volume = 0.5
+			st.apply()
+			_check(is_equal_approx(p.camera.fov, 95.0), "field of view changes your view at once")
+			_check(absf(AudioServer.get_bus_volume_db(0) - linear_to_db(0.5)) < 0.1, "the volume slider sets the game's volume")
+			_check(AudioServer.get_bus_index("Voice") >= 0 and p2.voice.speaker.bus == &"Voice", "voice chat has its own volume (its own bus)")
+			st.fov = 80.0
+			st.master_volume = 1.0
+			st.apply()
+			menu._on_back_pressed()
+			_check(not menu.visible, "Back closes it")],
+
 		# --- Proximity chat ------------------------------------------------------------------------
 		[0.1, func() -> void:
 			var worst := 0.0

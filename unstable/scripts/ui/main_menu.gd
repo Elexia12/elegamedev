@@ -7,6 +7,7 @@ signal host_requested
 signal join_requested(address: String)
 signal quit_requested
 signal mission_selected(index: int)
+signal settings_requested
 
 ## Controls shown under the buttons, one entry per mission (same order as Main.missions).
 @export var mission_help: PackedStringArray = []
@@ -35,7 +36,7 @@ func set_status(text: String) -> void:
 
 
 func _show_help(index: int) -> void:
-	help.text = mission_help[index] if index < mission_help.size() else ""
+	help.text = GameSettings.current.keys(mission_help[index]) if index < mission_help.size() else ""
 
 
 func _on_mission_selected(index: int) -> void:
@@ -53,6 +54,10 @@ func _on_host_pressed() -> void:
 
 func _on_join_pressed() -> void:
 	join_requested.emit(address.text.strip_edges())
+
+
+func _on_settings_pressed() -> void:
+	settings_requested.emit()
 
 
 func _on_quit_pressed() -> void:

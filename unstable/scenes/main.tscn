@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/facility/blackwater_station.tscn" id="6_bw"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/main_menu.tscn" id="3_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/results_screen.tscn" id="4_results"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="5_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="8_settings"]
 
 [node name="Main" type="Node"]
 editor_description = "GAME ENTRY. Menu -> pick a mission -> solo/host/join -> mission -> results -> restart.
@@ -36,6 +37,9 @@ unique_name_in_owner = true
 [node name="PauseMenu" parent="UI" instance=ExtResource("5_pause")]
 unique_name_in_owner = true
 
+[node name="SettingsMenu" parent="UI" instance=ExtResource("8_settings")]
+unique_name_in_owner = true
+
 [connection signal="spawned" from="MissionSpawner" to="." method="_on_mission_started"]
 [connection signal="solo_requested" from="UI/MainMenu" to="." method="start_solo"]
 [connection signal="host_requested" from="UI/MainMenu" to="." method="start_host"]
@@ -47,6 +51,8 @@ unique_name_in_owner = true
 [connection signal="resume_requested" from="UI/PauseMenu" to="." method="resume"]
 [connection signal="restart_requested" from="UI/PauseMenu" to="." method="start_mission"]
 [connection signal="leave_requested" from="UI/PauseMenu" to="." method="leave"]
+[connection signal="settings_requested" from="UI/MainMenu" to="." method="open_settings"]
+[connection signal="settings_requested" from="UI/PauseMenu" to="." method="open_settings"]
 
 [editable path="UI/MainMenu"]
 [editable path="UI/ResultsScreen"]
