@@ -262,7 +262,7 @@ def build():
                                     "bfh1_rock_falling_09.ogg", "bfh1_rock_breaking_01.ogg"]])
     variations("damage_crunch", [load(BFH + "bfh1_metal_falling_%02d.ogg" % i) for i in (1, 3, 5)], -3.0)
     # A crew member getting hurt: everyone hears it. One sound, a dull thud (the owner's pick).
-    variations("hurt_hit", [fade_out(cut(trim(load("oga/100-CC0-SFX_0/hit_01.ogg")), 0, 0.2), 0.05)], -3.0)
+    variations("hurt_hit", [fade_out(cut(trim(load("oga/100-CC0-SFX_0/hit_01.ogg")), 0, 0.12), 0.04)], -3.0)
     variations("crack_snap", [pitched(load(BFH + "bfh1_rock_breaking_%02d.ogg" % i), 0.75) for i in (1, 2, 3)])
     # --- Footsteps (Footsteps on each crew member picks one by water depth) ------
     variations("footstep_concrete", k("footstep_concrete"))

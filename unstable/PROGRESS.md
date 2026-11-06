@@ -96,7 +96,8 @@ Done 2026-11-05, three from the owner after playing 2.0:
   out as before. Heavy breathing and the blur now come from being badly hurt (below 30%), getting your breath back from healing.
   A health bar is always on screen. **Everyone hears a hit sound** when someone gets hurt by 3 or more, from where they are
   (`HurtSound`, from the replicated `Vitals.hurts`; checked over the network too). The sound is the owner's pick, by ear, after
-  turning down punches and synthesised hitmarker ticks: a dull thud (rubberduck "100 CC0 SFX" hit_01, cut to 0.2 s), one sound,
+  turning down punches and synthesised hitmarker ticks: a dull thud (rubberduck "100 CC0 SFX" hit_01, cut to 0.12 s and 6 dB down on
+  `HurtSound` after a first listen), one sound,
   no variations. `tools/build_sfx.py` also has `synth_tick` and `synth_thud` now, from those rounds. Claude's
   numbers, not played yet; drowning stayed although the owner only named hits and falls.
 

@@ -391,6 +391,7 @@ bus = &"Mic"
 editor_description = "A hit sound when this crew member gets hurt (a hit, a fall), from them, so every player hears it and where. Played on every peer from the replicated Vitals.hurts."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 stream = ExtResource("22_hurt")
+volume_db = -6.0
 unit_size = 8.0
 max_distance = 60.0
 
