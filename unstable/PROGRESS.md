@@ -9,7 +9,7 @@ session with no memory of the conversation: read this section, then `ARCHITECTUR
 Built 2026-11-05 because playtesters found the level shallow (README, "Blackwater Station 2.0"). It's the second mission in the menu;
 the original stays as it was (its tests use it). **Nobody has played it yet:** Claude walked every route with a test bot and checked
 reach, flooding and the contract, but not whether it's fun, too long, or too hard. Things the owner might want to change after
-playing: the 20 minutes, needing 2 of 3 VFDs, the stair and ramp angles, and where things are. The layout's coordinates are in
+playing: the time (back to 15 minutes, the owner's call), needing 2 of 3 VFDs, the stair and ramp angles, and where things are. The layout's coordinates are in
 `tools/make_blackwater2.py`; edit the scene itself from now on (re-running the script would overwrite edits). Not tested: pushing a
 loaded trolley the long way (down the basement ramp, through the 2.5 m annex doorway, round into the tunnel), and a hoist 2
 lowering run by players (the test checks the reach, not a full run).
@@ -117,7 +117,7 @@ Done 2026-11-05, three from the owner after playing 2.0:
 Done 2026-11-05, from playtest feedback ("the level felt shallow"): **Blackwater Station 2.0**, a second mission. An east wing:
 pump hall 2 with motor 2 on a mezzanine and a second hoist that lowers it to trolley 2; a flooded bridge to the bay (a second
 damaged deck, jack point in the channel below); a switchgear basement at pit level with VFD 3, joined to the tunnel annex; VFD 2
-on a platform in the control room; two more sensors, two 90 kg spare-part crates, a third jack, a second deposit zone, 20 minutes.
+on a platform in the control room; two more sensors, two 90 kg spare-part crates, a third jack, a second deposit zone, 20 minutes (later back to 15, the owner's call).
 The owner approved the plan first. Built only from existing parts; the one code change is that `SalvageContract`'s text and rules
 are settings now (how many contract items, their names, more deposit zones, more damaged decks), defaulting to Blackwater's.
 The first stair onto the mezzanine started against a wall, so you could only step onto its side, which you can't: the test bot

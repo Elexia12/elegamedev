@@ -120,8 +120,6 @@ bonus_kinds = {
 }
 more_deposits = [NodePath("../Bay/DepositZone2")]
 more_corridors = [NodePath("../FloodedBridge")]''')
-replace('''editor_description = "15 min to station failure.''', '''editor_description = "20 min to station failure (a bigger station).''')
-replace('collapse_time = 900', 'collapse_time = 1200')
 
 # --- Geometry --------------------------------------------------------------------------------
 cut_node('BayFenceEast', 'Geometry')

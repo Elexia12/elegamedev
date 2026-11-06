@@ -183,9 +183,9 @@ more_corridors = [NodePath("../FloodedBridge")]
 [node name="MissionClock" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("3_missio")
-editor_description = "20 min to station failure (a bigger station). Instability 0 -> 1 raises seepage and tremors.
+editor_description = "15 min to station failure. Instability 0 -> 1 raises seepage and tremors.
 Signals: phase_changed -> Mission (tremor), collapsed -> Mission."
-collapse_time = 1200
+collapse_time = 900
 
 [node name="Tremors" type="Node3D" parent="." node_paths=PackedStringArray("sun")]
 unique_name_in_owner = true

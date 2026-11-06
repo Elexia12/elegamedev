@@ -172,7 +172,7 @@ func _start() -> void:
 			roles[pr.role] += 1
 			homes[pr] = pr.global_position
 	_check(roles.primary == 3 and roles.optional == 2 and roles.salvage == 8, "3 VFDs, 2 motors, 6 sensors and 2 crates to salvage (%s)" % roles)
-	_check(is_equal_approx(m.clock.collapse_time, 1200.0), "20 minutes before the station fails")
+	_check(is_equal_approx(m.clock.collapse_time, 900.0), "15 minutes before the station fails, as in Blackwater")
 	_check((m.contract as SalvageContract).contract_needed == 2, "the contract wants 2 of the 3 VFDs")
 	for tr: String in ["PumpHall/Trolley", "PumpHall2/Trolley2", "PumpHall2/Crate1", "PumpHall2/Crate2", "Bay/SupportJack3"]:
 		homes[m.get_node(tr)] = (m.get_node(tr) as Node3D).global_position

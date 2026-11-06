@@ -254,7 +254,7 @@ Tune it in the Inspector:
 ## Blackwater Station 2.0
 
 The playtesters found Blackwater shallow, so 2.0 adds an east wing with more salvage and more ways to get it out, all from the
-same parts. Everything in "How the run works" above still holds. 20 minutes before the station fails.
+same parts. Everything in "How the run works" above still holds, including 15 minutes before the station fails.
 ```
 +------------------------- A  EXTRACTION BAY (deposit zone 1 west, deposit zone 2 by the bridge) -----------------------+
 +--opening--+--1 m door--[BOOTH]--+ tunnel exit +---------------------------| bridge mouth |---------------------------+
