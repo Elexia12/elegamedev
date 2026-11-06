@@ -5,83 +5,64 @@ session with no memory of the conversation: read this section, then `ARCHITECTUR
 
 ## Start here
 
-### Newest: Blackwater Station 2.0, waiting on a playtest
-Built 2026-11-05 because playtesters found the level shallow (README, "Blackwater Station 2.0"). It's the second mission in the menu;
-the original stays as it was (its tests use it). **Nobody has played it yet:** Claude walked every route with a test bot and checked
-reach, flooding and the contract, but not whether it's fun, too long, or too hard. Things the owner might want to change after
-playing: the time (back to 15 minutes, the owner's call), needing 2 of 3 VFDs, the stair and ramp angles, and where things are. The layout's coordinates are in
-`tools/make_blackwater2.py`; edit the scene itself from now on (re-running the script would overwrite edits). Not tested: pushing a
-loaded trolley the long way (down the basement ramp, through the 2.5 m annex doorway, round into the tunnel), and a hoist 2
-lowering run by players (the test checks the reach, not a full run).
+_Wrapped up 2026-11-05 at the end of a long session. Written for a fresh session: read this section, then `ARCHITECTURE.md`._
 
-### The blur when moving: much better, a little jitter left at very fast turns
-The "trolley stutter" wasn't the trolley. The owner narrowed it down on 2026-11-05: **anything you keep in view while moving looks blurred** (a post, the
-hoist controls, the trolley while steering); the trolley's movement itself feels fine. Cause, measured: the owner's screen draws at 240 Hz and physics
-runs at 60, so positions changed every fourth frame while mouse look changed every frame. A post you track moved 3, 3, 3, then 14 px per frame, which the
-eye smears. Fixed with physics interpolation and a view placed every drawn frame (see "Drawing between physics steps" in `ARCHITECTURE.md`); the same
-post now moves about 5.7 px every frame. Hands on the trolley blurred too while steering: fixed the same day, in two goes (log). **The owner played it: "it's better", but they can still
-see jitters at very fast speeds,** and will judge in a playtest with friends whether that's negligible. If not, start from a windowed probe
-like the ones in the log (pushing while turning fast, logging the palm and the bar on screen every frame); the remaining jerk at 3 rad/s
-was 0.65 px for 90% of frames. Things not yet ruled out: the hand's fingers and wrist (`CrewHand` eases its curl every frame), the arm's
-reach limit, and the trolley's own turn lagging your view.
-Not checked: how it looks to a joiner (other players' bodies come from the network), and with two players.
+**State:** nothing is half-built. Everything is committed on `main` (`git log` has 22 commits from 2026-11-05), and the working tree
+is clean apart from `../.claude/` and `../.mcp.json`, the owner's, untracked. Tests on the default seed: Blackwater 361 checks,
+Blackwater 2.0 35, and the network test agrees (host and client). The owner tests from `main` in
+`C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open, and plays online with friends over Tailscale (no UPnP:
+decided) from an exported `UNSTABLE.exe` (`export_presets.cfg` is committed; `*.exe` is git-ignored). **Every change since their last
+export needs a new export** before they play together.
 
-The owner said there were "several issues" from that test, and has so far reported three: this one, the tool crash and the reactor still in the
-menu (both fixed). **Ask what else came up.** They also said nothing differed between what each player saw.
+### What 2026-11-05 changed, in play (the log below has the detail)
+- **Smooth view:** physics interpolation and a camera placed every drawn frame (the owner's screen is 240 Hz, physics 60). Hands follow
+  the drawn trolley, tool and carried item. Owner: "better", a little jitter left at very fast turns.
+- **Health instead of stamina:** effort is free; hits, falls (from ~2.5 m) and drowning (20 s of air) hurt; it heals slowly; zero =
+  pass out as before. A health bar. A hit sound everyone hears (the owner's pick: a single dull thud, quieter and short). **No
+  breathing sounds** any more; the blur starts below 10% health.
+- **Proximity chat** (open mic with a gate, or push to talk on V; walls and water muffle; 80 m range). Played with three friends: the
+  range was too short at 30 m, so it's 80 now. Not judged since.
+- **Settings menu** (main menu and pause menu): rebind every key (prompts follow), mouse sensitivity and invert, window mode, VSync,
+  frame cap, field of view, volume, voice volume, microphone, push to talk.
+- **Blackwater Station 2.0** (second mission): an east wing with a second motor on a mezzanine and hoist 2, a flooded bridge, a
+  switchgear basement, 3 VFDs (secure 2), crates, two deposit zones; 15 minutes. Played by the owner and friends.
+- **Hands and tools:** tools animate out/in, while worked (wrench swings, ratchet pumps), at idle (breathe, bob with steps); the
+  strap's hook swings; tools draw back from walls; one-handed items rest on your palm; both hands crank a valve wheel, hand over hand.
+- **From the four-player playtest:** valves close by hand (LMB/RMB on the wheel); the trolley steers with the mouse and A/D step it
+  sideways (loaded, it barely moves sideways); a jack extends anywhere; lifting together, you lose your grip out of reach; arms
+  stretch less.
+- **Fixes:** exports dropped every scene list (all tools, crashes between players: scenes now export as text); the after-action report
+  scrolls; a hoisted motor no longer weighs on the corridor deck; the reactor level is gone.
 
-**State:** nothing is half-built. Everything is committed on `main`, and the working tree is clean apart from `../.claude/` and
-`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 365 checks, Blackwater 2.0 35, and the network test agrees. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
-
-**What this session built, all played and approved by the owner unless noted:** stamina as the health bar, passing out and reviving,
-lifting together, carried items in visible hands, tools you take out, the crew model and its procedural animation (from the
-owner's girlfriend's design), a mirror, a limp ragdoll, real hands with curling fingers, breathing sounds, a fainting blur, a fix for
-heavy loads being launched off crew members, and a repeatable Blackwater test. Details are in the log below.
-
-**What the owner has said is good:** hands ("they're good!"), carrying, breathing sounds and volumes, the blur, the
-trolley's handling, debris rules, the hoist unhook. All judged solo. The first real two-player test happened on 2026-11-04.
+### Not played yet (the owner should try these)
+The valve hands; the trolley sidestep and mouse steering; jacks anywhere; 80 m voices; slower drowning and the 10% blur; one-handed items
+on the palm; tool idle and wall pull-back; the settings menu with real rebinding. Stills and tests can't judge motion or feel.
 
 ### Waiting on the owner (ask, don't assume)
-1. **Re-export before the next test, and send the friend the new copy.** The `UNSTABLE.exe` from that test predates the export fix, so it still gives
-   every tool and can crash whoever it plays with. Claude only tested the fix on one PC, so the next two-player test is its real check.
-   Build the same version for both players, and if both use the export, this kind of editor-only difference can't hide.
-2. **Her questions, on the sketch page:** the owner's girlfriend designed the players, and she asks: do crews already have their
-   tools, do they buy them, or do they have a base, and which tools would they be? The game hands tools out per mission
-   (`Crew.loadout`), with no buying or base. Her answer could shape a lot.
-3. **Her view of the model:** the proportions, colours and skin tone (a placeholder) are Claude's guesses. The breathing valve and
-   chin strap from her sketches were removed at the owner's request: only the goggles stay on the face.
-4. **How it looked with two players:** did the owner judge the ragdoll falling, wading, other players' tools and arms, and the new tool animation?
-5. **Rejoining:** the owner still has to test a player leaving and joining again (said 2026-11-05). They connect over Tailscale and don't want UPnP
-   (decided). Steam stays the idea for release. Joining has no version check or password; both were mentioned, not asked for.
-6. **Things offered, not asked for yet:** dragging a passed-out teammate out of the water; limp from big
-   hits (ragdoll option B).
+1. **What else came up** in the four-player test, beyond the seven things already fixed.
+2. **Rejoining:** a player leaving and joining again mid-run hasn't been tested (said 2026-11-05).
+3. **Her questions, on the sketch page:** the owner's girlfriend designed the players and asks whether crews already have their
+   tools, buy them, or have a base, and which tools. The game hands tools out per mission (`Crew.loadout`).
+4. **Her view of the model:** proportions, colours and skin tone are Claude's guesses; only the goggles stay on the face (owner's call).
+5. **Offered, not asked for:** a jack that props things up (its ram has no collision now); gamepad support; graphics presets; a version
+   check when joining; the Opus voice plugin if the voice sounds rough; dragging a passed-out teammate; limp from big hits.
 
 ### Next, in the order Claude would do them (the owner decides)
-0. **The blur when moving** (above): better; the owner judges what's left in a playtest.
-1. **Network readiness:** a lag and packet-loss test, and a player disconnecting mid-run. Biggest remaining risk before anyone plays
-   online. Check especially: a disconnect while carrying or pushing (`Hands._exit_tree` handles the carrier count; `Trolley.pushers`
-   drops missing crew), and whether `net_state` (one reliable snapshot) holds up under loss.
-2. **Proximity chat: built 2026-11-05, NOT TESTED by the owner yet** (log; they'll test it later, with friends). Next: they judge the sound,
-   the gate and the delay.
-   Possible follow-ups: the Opus plugin if the built-in compression sounds too rough or uses too much bandwidth; a level meter so you can see
-   your mic works; voices weakening when you're out of breath (the north-star idea not built).
-3. **"Careful hoisting costs nothing more"** (fails on seed 5, 38% lost; the owner hasn't seen this). Players may lose value for doing
-   everything right. Look when tuning the hoist.
-4. **Test gaps:** a client seeing straps go on, and a hoist lifting a strapped trolley; a wall holding back a client's carried item;
-   a prop landing on a limp body; the pause menu's controls label (no test opens it, and nobody has looked at it).
-5. Then "Next steps" further down: sound in play, the playtest, the drain pump, art, and making new levels easier.
+1. **Network readiness:** a lag and packet-loss test, and a player disconnecting mid-run (`Hands._exit_tree`, `Trolley.pushers`, the
+   single reliable `net_state` snapshot). Biggest remaining risk now that four people play.
+2. **"Careful hoisting costs nothing more"** fails on seed 5 (38% lost).
+3. **Test gaps:** a client seeing straps go on; a hoist lifting a strapped trolley; a loaded trolley the long way in 2.0 (basement ramp,
+   annex doorway, tunnel); a full hoist 2 lowering run; a prop landing on a limp body.
+4. Then "Next steps" further down.
 
 ### Known problems, not fixed
-- **First-person wrench grip:** the back of the hand shows nearly edge-on, so you see the cuff and thumb, not a clear fist. Three
-  attempts, then stopped: stills can't judge it, and the owner then said the hands are good. From outside it looks right. Tuning:
-  `Hands.TOOL_FINGERS`, `TOOL_HAND_BACK`, and `Head/Camera3D/ToolModel`, `Head/Camera3D/ArmR` in the player scene.
-- **The straps hide your hand** in first person: the roll is in the way.
-- **Getting up after passing out** swings up fairly stiffly, without really getting its feet under it.
-- **Feet aren't locked to the ground** while walking, so they may slide. The animation hasn't been judged in motion with a second player.
-- **A load launched off a crew member** can still set off a second launch when it's put back (caught the same way, see the log).
-- **Tool animation not judged:** taking a tool out and putting it away hasn't had the owner's verdict on speed. Grabbing something with a tool out
-  still hides the tool at once.
-- **The tool bar has 3 slots,** so a fourth tool wouldn't show (that's how the export bug hid Straps). Blackwater has 2.
-- **Other seeds:** the default seed is clean, but seeds 2, 5 and 8 each fail a check that depends on chance (see "Blockers / risks").
+- **A little view jitter at very fast turns** (above; the owner will judge if it matters).
+- **First-person wrench grip** shows the back of the hand nearly edge-on; **the straps hide your hand**.
+- **Getting up after passing out** is stiff; **feet slide** a little while walking.
+- **The tool bar has 3 slots:** a fourth tool wouldn't show.
+- **Other seeds:** seeds 2, 5 and 8 each fail a chance-dependent check ("Blockers / risks").
+- **Unused sound files:** the breathing loops are still in `audio/sfx/` and the build scripts.
+- The "solo test teammate" (peer 99) logs "RPC with unknown peer ID" when hit: harmless, it isn't a real peer.
 
 ## Log, newest first
 

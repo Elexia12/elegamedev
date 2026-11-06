@@ -195,8 +195,7 @@ Why Godot drops them wasn't investigated. It was measured by exporting and print
 - The Master bus has a light reverb (`default_bus_layout.tres`): concrete rooms.
 - **A 3D sound at zero distance from the listener goes to its maximum whatever its volume** (measured: -9 and -40 dB came out the
   same). Anything played at the camera must be a plain sound for its owner: `CrewMember._ready` disables attenuation on your own
-  breathing; other players' stays 3D.
-- Breathing (`Vitals.heavy`, `catching_breath`, replicated in steps): one sound at a time, from replicated state like the rest.
+  hit sound (`HurtSound`); other players' stays 3D.
 - Sound files are slots with stable names (`audio/sfx/<slot>.wav`, or `<slot>.tres` = an `AudioStreamRandomizer` of
   variations). Scenes reference slots, so swapping or rebuilding a sound never touches a scene. All import uncompressed.
 

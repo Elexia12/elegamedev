@@ -234,10 +234,9 @@ Player (CrewMember)
 │  ├─ Camera3D            your view, placed every drawn frame; your own arms and tool ride it:
 │  │  ├─ ToolModel        Box (a tool with no model), WrenchModel, StrapsModel
 │  │  └─ ArmL, ArmR       what you see of your own arms: Sleeve, Forearm, Hand (crew_hand.tscn)
-│  └─ HeavyBreathSound, CatchBreathSound
-├─ Tools                  Winch, Pressure, Wrench, Straps (the level's loadout picks them)
+├─ Tools                  Wrench, Straps (the level's loadout picks them)
 ├─ Hands                  grab, carry, throw, turn; poses the arms
-├─ Vitals                 health (the Damage group), passing out, breathing; HurtSound: everyone hears you get hurt
+├─ Vitals                 health (the Damage group), passing out; HurtSound: everyone hears you get hurt
 ├─ Head/Voice             proximity chat (CrewVoice): Speaker (their voice, at the head), Mic (your microphone)
 ├─ Footsteps (FloorRay), NameLabel, Sync
 ```
@@ -326,7 +325,7 @@ follows the spec's acceptance tests:
 - station failure with a rescue fee
 - health (hits, falls, water, healing, the hit sound), passing out and reviving; lifting together; carrying in your hands and what that blocks; tools taken out and put away
 - the crew's body: seeing it, walking, the elbow, hands the right way round, fingers closing, palms on surfaces; the ragdoll and getting up
-- breathing, the blur, the mirror component, a launched load put back
+- the blur, the hit sound, the mirror component, a launched load put back; settings (rebinding, prompts, volume, field of view)
 
 It runs one fixed random seed with no random tremors, so a failure means something changed. Add `-- --seed=N` to try others, which is
 worth doing after physics changes (rare physics shows up there, and a few checks depend on chance).
