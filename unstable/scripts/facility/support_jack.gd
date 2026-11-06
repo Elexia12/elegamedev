@@ -1,9 +1,10 @@
 class_name SupportJack
 extends Prop
 ## Portable support jack. Carry it ([E]), stand it upright ([R] while
-## carrying) inside a JackPoint, let go, then [E] on it to extend the Ram up
-## to the structure. Installed, it's fixed in place and holds the structure
-## up. [E] again retracts it. A big impact on what it holds can make it slip:
+## carrying), let go, then [E] on it: the Ram extends up until it meets
+## whatever is above it (up to `max_reach`), and it's fixed in place. On a
+## JackPoint it holds that structure up (the damaged corridor); anywhere else
+## it just stands there braced. [E] again retracts it. A big impact on what it holds can make it slip:
 ## it springs loose and falls over.
 ## Sounds, on every peer from the replicated `installed` and the ram it
 ## animates: RamSound runs while the ram moves, SeatSound clunks when it meets
@@ -13,6 +14,11 @@ extends Prop
 @export var max_tilt := 0.5
 ## Ram speed (m/s) at which RamSound is at full level.
 @export var ram_sound_speed := 2.0
+## Off a jack point, how far the ram can reach up from the top of the jack (m).
+@export var max_reach := 3.0
+
+## How far the ram extends while installed (m): the jack point's, or up to what's above.
+var _reach := 0.05
 
 var installed := false
 var _seated := false
@@ -52,8 +58,8 @@ func is_grabbable() -> bool:
 ## What [E] does to this jack ("" = just grab it).
 func use_prompt(_crew: CrewMember) -> String:
 	if installed:
-		return "[E] retract the support jack (it's holding the corridor up)"
-	if jack_point_here() and is_upright() and linear_velocity.length() < 0.5:
+		return "[E] retract the support jack%s" % (" (it's holding the corridor up)" if jack_point_here() else "")
+	if is_upright() and linear_velocity.length() < 0.5:
 		return "[E] extend the support jack"
 	return ""
 
@@ -64,15 +70,29 @@ func use(_player: CrewMember, _target: Node) -> String:
 		freeze = false
 		sleeping = false
 		return "Jack retracted"
+	if not is_upright():
+		return "Stand the jack upright first ([R] while carrying turns it upright)"
 	var jp := jack_point_here()
-	if jp == null or not is_upright():
-		return "Stand the jack upright on a jack point first ([R] while carrying turns it upright)"
 	installed = true
 	freeze = true
-	# Square it up on the point so the ram meets the structure.
-	global_transform = Transform3D(Basis(Vector3.UP, global_rotation.y), Vector3(jp.global_position.x, global_position.y, jp.global_position.z))
-	mission.incident_log.incident("Support jack installed")
-	return "Jack extended — it's holding the structure up"
+	if jp:
+		# Square it up on the point so the ram meets the structure.
+		global_transform = Transform3D(Basis(Vector3.UP, global_rotation.y), Vector3(jp.global_position.x, global_position.y, jp.global_position.z))
+		_reach = jp.ram_height
+		mission.incident_log.incident("Support jack installed")
+		return "Jack extended — it's holding the structure up"
+	global_transform = Transform3D(Basis(Vector3.UP, global_rotation.y), global_position)
+	_reach = _room_above()
+	return "Jack extended"
+
+
+## Host: how far the ram can go up before it meets something (or `max_reach`).
+func _room_above() -> float:
+	var top := global_position + Vector3.UP * height / 2.0
+	var query := PhysicsRayQueryParameters3D.create(top + Vector3.UP * 0.02, top + Vector3.UP * max_reach, 1 | 4)
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return maxf((hit.position as Vector3).distance_to(top) if not hit.is_empty() else max_reach, 0.05)
 
 
 ## Host: knocked loose by an impact.
@@ -88,18 +108,17 @@ func slip() -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
-	var jp := jack_point_here() if installed else null
-	var reach := maxf(jp.ram_height if jp else 0.05, 0.05)
+	var reach := maxf(_reach if installed else 0.05, 0.05)
 	var was := ram.scale.y
 	ram.scale.y = lerpf(ram.scale.y, reach, 1.0 - exp(-6.0 * delta))
 	ram.position.y = height / 2.0 + ram.scale.y / 2.0
 	_update_sound(absf(ram.scale.y - was) / delta, absf(ram.scale.y - reach) < 0.03)
 	if installed:
-		note = "EXTENDED · holding the corridor"
+		note = "EXTENDED · holding the corridor" if jack_point_here() else "EXTENDED"
 	elif jack_point_here():
 		note = "on the jack point · %s" % ("[E] extend" if is_upright() else "stand it upright ([R] while carrying)")
 	else:
-		note = "stand it on a jack point"
+		note = "[E] extend" if is_upright() else "stand it upright ([R] while carrying)"
 
 
 func _update_sound(ram_speed: float, ram_home: bool) -> void:
@@ -113,9 +132,10 @@ func _update_sound(ram_speed: float, ram_home: bool) -> void:
 
 
 func net_get() -> Array:
-	return super.net_get() + [installed]
+	return super.net_get() + [installed, _reach]
 
 
 func net_set(s: Array) -> void:
 	super.net_set(s)
-	installed = s[s.size() - 1]
+	installed = s[s.size() - 2]
+	_reach = s[s.size() - 1]

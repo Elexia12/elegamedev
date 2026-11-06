@@ -37,8 +37,6 @@ const REVIVE_REACH := 3.0
 @export var mouse_sensitivity := 0.0025
 ## How far a teammate's breathing carries (m). Your own is always with you.
 @export var teammate_breath_range := 7.0
-## How fast A/D turn you while you push the trolley (degrees per second).
-@export var steer_speed := 70.0
 ## Speed multiplier when wading (water above the knees).
 @export var water_slow := 0.55
 ## Camera shake (radians) at full tremor strength.
@@ -84,10 +82,14 @@ var _held_button := ""
 var _drive_sent := Vector3.ZERO
 var _stun := 0.0
 var _hit_shake := 0.0
+## Owner: A/D held this step (stepping sideways, with or without a trolley).
+var _side_stepping := false
+## Owner: the valve wheel we're cranking by hand. Host: the one being cranked, and which way.
+var _cranking: InteractPoint = null
+var _crank_point: InteractPoint = null
+var _crank_dir := 0.0
 ## The hurt count last heard (-1: not yet, so joining doesn't play old hurts).
 var _heard_hurts := -1
-## A/D on the trolley handle, -1 to 1 (turned in _process).
-var _steer := 0.0
 ## How the view is knocked about right now (tremors, hits, dazed).
 var _view_shake := Basis.IDENTITY
 ## Owner: how fast the trolley is dragging you (on top of your own walking).
@@ -178,9 +180,7 @@ func _ready() -> void:
 ## machine has no tool for, and that mustn't take the game down.
 ## Mine: put the view where your head is drawn this frame (between physics steps),
 ## turned as far as the mouse has turned it.
-func _process(delta: float) -> void:
-	if _steer != 0.0 and is_multiplayer_authority():
-		rotate_y(-_steer * deg_to_rad(steer_speed) * delta)
+func _process(_delta: float) -> void:
 	if camera.top_level:
 		camera.global_transform = Transform3D(head.global_basis * _view_shake, head.get_global_transform_interpolated().origin)
 
@@ -299,18 +299,35 @@ func _first_person_only(nodes: Array) -> void:
 		_first_person_only(n.get_children())
 
 
-## Owner: LMB is the tool, unless you're carrying something.
+## Owner: LMB is the tool, unless you're carrying something. On a valve wheel your
+## hands crank it shut, no tool needed (the wrench does it too, if it's out).
 func use_primary() -> void:
+	if _crank_by_hand(-1.0):
+		return
 	if can_use_tool():
 		current_tool().primary(aim_target as InteractPoint)
 
 
-## Owner: RMB is the tool's other action. Carrying something, it throws.
+## Owner: RMB is the tool's other action. Carrying something, it throws. On a
+## valve wheel it cranks it open.
 func use_secondary() -> void:
 	if hands.holding:
 		hands.throw()
-	else:
+	elif not _crank_by_hand(1.0):
 		current_tool().secondary(aim_target as InteractPoint)
+
+
+## Owner: aiming at a valve wheel with your hands free (or a tool that doesn't
+## turn it), take hold of the wheel and crank it while the button is held.
+func _crank_by_hand(dir: float) -> bool:
+	var t := aim_target as InteractPoint
+	if t == null or hands.holding or not t.get_parent() is Valve:
+		return false
+	if tool_out and current_tool().handles_point(t):
+		return false
+	_cranking = t
+	start_hold("primary" if dir < 0.0 else "secondary", "crank", t, dir)
+	return true
 
 
 ## Owner: is a tool out, with your hands free to use it? Carrying anything, they're
@@ -418,7 +435,7 @@ func prompt() -> String:
 	if revive_target:
 		return "[E] revive %s" % revive_target.display_name
 	if pushing():
-		return "Pushing the trolley · walk to push, turn to steer · [E] let go"
+		return "Pushing the trolley · walk to push, mouse to steer, A/D to step it sideways · [E] let go"
 	var t := aim_target
 	if t is InteractPoint:
 		if tool_out and current_tool().handles_point(t):
@@ -426,6 +443,10 @@ func prompt() -> String:
 		var h: Node = t.handler()
 		if h.has_method("prompt_for"):
 			return h.prompt_for(self, t)
+		if t.get_parent() is Valve and not hands.holding:
+			var v := t.get_parent() as Valve
+			var drives := " (drives %s)" % v.feeds if v.feeds != "" else ""
+			return "%s%s · hold LMB crank shut · hold RMB crank open" % [v.display_name, drives]
 		for i in tools.size():
 			if tools[i].handles_point(t):
 				return "%s — switch to %s [%d]" % [t.describe(), tools[i].display_name, i + 1]
@@ -485,12 +506,26 @@ func set_hold(kind: String, path: String, v: Vector3, f: float) -> void:
 	hands.host_stop()
 	for t in tools:
 		t.host_stop()
+	_crank_point = null
 	if kind == "grab":
 		hands.host_start(path, v, f)
+		return
+	if kind == "crank":
+		_crank_point = mission.get_node_or_null(path) as InteractPoint
+		_crank_dir = v.x
 		return
 	for t in tools:
 		if kind in t.hold_kinds():
 			t.host_start(path, v, f)
+
+
+## Host: turn the valve this crew member has hold of, while they're close enough.
+func _host_crank(delta: float) -> void:
+	if head.global_position.distance_to(_crank_point.global_position) > AIM_REACH + 1.0:
+		_crank_point = null
+		mission.incident_log.end_hold(get_multiplayer_authority(), "Too far away")
+		return
+	(_crank_point.get_parent() as Valve).crank(_crank_dir, delta)
 
 
 # --- Simulation ----------------------------------------------------------------
@@ -503,6 +538,13 @@ func _physics_process(delta: float) -> void:
 		_update_aim()
 	if multiplayer.is_server() and (knocked() or not mission.running()):
 		set_hold("", "", Vector3.ZERO, 0.0)
+	if multiplayer.is_server() and _crank_point:
+		_host_crank(delta)
+	# Owner: the wheel only turns while you stay on it.
+	if is_multiplayer_authority() and _cranking and (_held_button == "" or aim_target != _cranking):
+		if _held_button != "":
+			cancel_hold()
+		_cranking = null
 	_update_visuals()
 
 
@@ -521,11 +563,9 @@ func _move(delta: float) -> void:
 		input = Vector2.ZERO
 	elif _drive_sent != Vector3.ZERO:
 		_drive_sent = Vector3.ZERO
-	# Hands on a cart: A/D turn you (and it) instead of side-stepping. The turn itself
-	# happens every drawn frame in _process, like the mouse, so the view stays smooth.
-	_steer = input.x if pushing() else 0.0
-	if pushing():
-		input.x = 0.0
+	# Hands on a cart, you steer it with the mouse (it turns with you), and A/D step
+	# sideways like anywhere else: the trolley comes with you as far as its wheels let it.
+	_side_stepping = absf(input.x) > 0.1
 	var dir := (transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
 	var wants_sprint := (Input.is_action_pressed("sprint") or bot_sprint) and not helpless()
 	_sprinting = wants_sprint and dir != Vector3.ZERO
@@ -592,10 +632,21 @@ func _tether_to(pushed: Node, delta: float) -> void:
 	var off := (global_position - stand) * Vector3(1, 0, 1)
 	# Sideways: you line up behind the handle. These corrections are moves,
 	# not teleports: a trolley swinging next to a wall can't shove you through it.
+	# Sideways: you line up behind the handle (these corrections are moves, not
+	# teleports: a trolley swinging next to a wall can't shove you through it).
+	# Stepping aside (A/D), you get some room, and it comes along as far as its
+	# wheels let it; past that you can't get away from the handle either.
 	var side := fwd.cross(Vector3.UP)
 	var lateral := off.dot(side)
-	_shift(-side * lateral * 0.5)
-	velocity -= side * velocity.dot(side)
+	if _side_stepping:
+		var room := 0.5
+		if absf(lateral) > room:
+			_shift(-side * (lateral - signf(lateral) * room))
+			if velocity.dot(side) * lateral > 0.0:
+				velocity -= side * velocity.dot(side)
+	else:
+		_shift(-side * lateral * 0.5)
+		velocity -= side * velocity.dot(side)
 	# Forward: walking into a trolley that won't go stops you. (If it rolls
 	# ahead, you don't get dragged after it: your hands hold it back.)
 	var ahead := off.dot(fwd)

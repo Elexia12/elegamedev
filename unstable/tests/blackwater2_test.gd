@@ -50,6 +50,29 @@ func _initialize() -> void:
 			var long := tr.half_width_along(Vector3.FORWARD) * 2.0
 			_check(minf(wide, long) < 2.5 - 0.4 and minf(wide, long) < 3.0 - 0.6, "trolley 2 fits the 2.5 m annex doorway and the 3 m ramp (%.1f m wide)" % minf(wide, long))],
 
+		[0.1, func() -> void:
+			var tr := m.get_node("PumpHall2/Trolley2") as Trolley
+			# Behind its handle, facing along it, and take it.
+			var hp: Vector3 = tr.handle_point.global_position
+			var out: Vector3 = ((hp - tr.global_position) * Vector3(1, 0, 1)).normalized()
+			p.global_position = Vector3(hp.x, 0.05, hp.z) + out * 0.8
+			p.rotation = Vector3(0, atan2(out.x, out.z), 0)
+			p.velocity = Vector3.ZERO
+			p.reset_physics_interpolation()],
+		[0.3, func() -> void:
+			var tr := m.get_node("PumpHall2/Trolley2") as Trolley
+			m.request("use", "PumpHall2/Trolley2", "", Vector3.ZERO, 0.0, Vector3.ZERO)
+			mark = tr.global_position
+			p.bot_input = Vector2(1, 0)],
+		[1.0, func() -> void:
+			var tr := m.get_node("PumpHall2/Trolley2") as Trolley
+			var aside := (tr.global_position - mark).dot(p.global_basis.x)
+			_check(p.pushing() == tr and aside > 1.0, "with an empty trolley, D steps you sideways and it comes along (%.2f m)" % aside)
+			p.bot_input = Vector2.ZERO
+			m.request("use", "PumpHall2/Trolley2", "", Vector3.ZERO, 0.0, Vector3.ZERO)
+			tr.global_position = homes[tr]
+			tr.reset_physics_interpolation()],
+
 		# --- Hoist 2 --------------------------------------------------------------------------------
 		[0.1, func() -> void:
 			var h := m.get_node("PumpHall2/Hoist2") as OverheadHoist

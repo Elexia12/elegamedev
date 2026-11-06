@@ -116,8 +116,9 @@ rate cap, field of view. Audio: volume, voice chat volume, microphone, push to t
   so stopping makes the load swing. Haul the motor all the way up before moving it: the pit's floor edge and the **water
   main** (head height, across the hall between the pit and the trolley) are in the way. Swing it into the pipe and it bursts.
 - **The trolley** starts in the hall under the north end of the hoist rail. It handles like a shopping cart. [E] takes the handle (two people can push together), [E] again lets
-  go. While you hold it, it's held rigidly in front of you: walk and it goes where you walk, turn (mouse, or A/D) and it
-  turns with you. It can't be shoved sideways: you line up behind it. The fixed wheels are at the handle end, the swivel
+  go. While you hold it, it's held rigidly in front of you: walk and it goes where you walk, turn with the mouse and it
+  turns with you. A/D step sideways and it comes with you, as far as its fixed wheels let it: an empty trolley slides
+  across, one carrying the motor barely moves. The fixed wheels are at the handle end, the swivel
   casters at the far end. Your hands only have so much strength, so a loaded trolley is slow to get going, slow to turn
   and slow to stop, and you can't turn faster than it does. If it runs away from you (a heavy load rolling on, going
   over a ledge), holding it back pulls you after it: an empty one your feet can hold, one carrying the motor drags you.
@@ -136,7 +137,8 @@ rate cap, field of view. Audio: volume, voice chat volume, microphone, push to t
   (before hoisting the load off, or at the truck: securing it unstraps it).
 - **The damaged corridor.** Its cracked deck spans a void over the pit. It warns by sound, dust and trembling, not text. It holds about
   280 kg: two crew are fine; the trolley with the motor is not. Extend a **support jack** (two in the bay) at the **jack
-  point** in the void under it (walk in from the pit), and it holds 800 kg. A big impact on the deck can make the jack slip.
+  point** in the void under it (walk in from the pit), and it holds 800 kg. A jack extends anywhere you stand it upright
+  (its ram runs up to whatever is above, up to 3 m), but only on a jack point does it hold a deck up. A big impact on the deck can make the jack slip.
   **It warns you, without words, louder the closer you are to its limit:** weight coming on makes it settle under you
   (a stressed creak, a small crunch, dust shaken out of that slab - even for one person); it keeps creaking under load; near the limit it cracks (a snap, a puff of dust, the slab dips); over the limit it
   groans hard, cracks fast, grit and dust pour from the seams and the slabs tremble. The cracks in the slabs widen and
@@ -149,7 +151,8 @@ rate cap, field of view. Audio: volume, voice chat volume, microphone, push to t
   the fallen slabs (the void floods first) and hooks the motor. The trolley has a lifting lug in the middle of its deck,
   so the hoist can lift it out too. Set the trolley down in the hall, then the motor on it, and take the service tunnel.
 - **Flooding.** One water level for the whole station, measured from the pit floor. It rises with seepage (faster as the
-  station destabilises), through the **inlet valve** in the pit (crank it shut with the wrench), and much faster through a
+  station destabilises), through the **inlet valve** in the pit (hold LMB on its wheel to crank it shut, by hand or with
+  the wrench; RMB opens it), and much faster through a
   burst pipe (the inlet valve shuts that off too). There are no gauges: you see it rise. Shallow water slows you, deep
   water wrecks electronics, critical water is over your head.
 - **Doors.** The control room opens straight onto the bay. Its door to the pump hall is a heavy swing door: walk into it
@@ -240,7 +243,7 @@ Player (CrewMember)
 ```
 Tune it in the Inspector:
 - Health: `regen_rate`/`regen_delay`, and the `Damage` and `Passed Out` groups on `Vitals` (falls: `fall_safe_speed`, `fall_damage`).
-- Steering the trolley: `steer_speed` on the player.
+- The trolley sideways (A/D): `side_force`, `side_dead_zone` on the trolley.
 - Carrying: `one_hand_size` and the "In your hands" group on `Hands`. Sharing a load: `grip_reach`, `overreach_time`, `take_hold_time`.
   How far your own arms stretch: `arm_reach`.
 - How a tool moves while you work it: the "Working it" group on `Tools/Wrench` and `Tools/Straps`.

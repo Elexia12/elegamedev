@@ -34,6 +34,12 @@ const JOLT := 25.0
 @export_group("Pushing")
 ## Most force (N) and twisting torque (N·m) one crew member's hands can apply.
 @export var push_force := 1100.0
+## Most force (N) one crew member's hands pull it sideways with, stepping aside
+## (A/D). Separate from pushing, so a sideways tug never weakens a push. The fixed
+## wheels' grip fights it: an empty trolley slides across, a loaded one barely moves.
+@export var side_force := 600.0
+## How far out of line (m) you must step before it's pulled sideways.
+@export var side_dead_zone := 0.12
 @export var push_torque := 1400.0
 ## How stiffly the trolley is held in your hands (1/s): position and turning.
 @export var hold_stiffness := 12.0
@@ -492,13 +498,22 @@ func _push(delta: float) -> void:
 		var pusher_v: Vector3 = (c.global_position - last[0]) / delta * Vector3(1, 0, 1)
 		var pusher_w := angle_difference(last[1], c.global_rotation.y) / delta
 		_pusher_last[id] = [c.global_position, c.global_rotation.y]
-		# Position: critically damped, as accelerations, capped by the hands.
-		# Only along the trolley's length: like a cart, you can push it and
-		# turn it, not shove it sideways (you line up behind it instead).
+		# Position: critically damped, as accelerations, capped by the hands. Along its
+		# length you push it; sideways (stepping aside) you pull it over, and the fixed
+		# wheels' grip fights that: an empty one slides across, a loaded one barely.
 		var k := hold_stiffness
+		var v_flat := linear_velocity * Vector3(1, 0, 1)
 		var along := global_basis.x
-		var accel := (err * k * k + (pusher_v - linear_velocity * Vector3(1, 0, 1)) * 2.0 * k).dot(along)
-		var f := (along * accel * rigid_mass / n).limit_length(push_force)
+		var aside := global_basis.z
+		var push := (err * k * k + (pusher_v - v_flat) * 2.0 * k).dot(along)
+		# Sideways it only follows when you've stepped out of line (A/D): pushing and
+		# turning keep you within `side_dead_zone` of it, so nothing tugs it sideways then.
+		var lateral := err.dot(aside)
+		var step := 0.0
+		if absf(lateral) > side_dead_zone:
+			# (No damping here: the fixed wheels' sideways grip already does that.)
+			step = (lateral - signf(lateral) * side_dead_zone) * k * k
+		var f := along * clampf(push * rigid_mass / n, -push_force, push_force) 			+ aside * clampf(step * rigid_mass / n, -side_force, side_force)
 		# Heading: same on the yaw.
 		var heading := heading()
 		var yaw_err := angle_difference(heading, yaw)

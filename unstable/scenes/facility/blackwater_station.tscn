@@ -777,7 +777,7 @@ size = Vector2(4.8, 6.5)
 
 [node name="WaterMain" type="Node" parent="Water" node_paths=PackedStringArray("zone", "valve", "inlet_gush", "inlet_sound")]
 script = ExtResource("8_water_")
-editor_description = "The water main: inlet_flow through the open InletValve, plus leak_flow per ruptured pipe. Crank the valve shut (WRENCH, hold LMB) to stop both."
+editor_description = "The water main: inlet_flow through the open InletValve, plus leak_flow per ruptured pipe. Crank the valve shut (hold LMB on it, by hand or with the wrench) to stop both."
 zone = NodePath("../StationFlood")
 valve = NodePath("../../Pit/InletValve")
 inlet_gush = NodePath("../../Pit/InletGush")

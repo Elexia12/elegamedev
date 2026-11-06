@@ -185,7 +185,19 @@ func _initialize() -> void:
 			var v := _n("Pit/InletValve") as Valve
 			var f := (_n("Water/WaterMain") as WaterMain).flow()
 			_check(v.opening < mark_f - 0.25 and f < mark_g, "holding LMB cranks the inlet valve shut (%d%% → %d%%), slowing the flooding" % [roundi(mark_f * 100.0), roundi(v.opening * 100.0)])
-			_req("hold", "")],
+			_req("hold", "")
+			# Now with bare hands: no tool out.
+			p._put_tool_away()
+			v.opening = mark_f
+			_aim_at(p, _n("Pit/InletValve/Point").global_position)],
+		[0.1, func() -> void:
+			_check(not p.tool_out and p.prompt().contains("crank"), "with no tool out, the valve still says how to crank it (\"%s\")" % p.prompt().left(60))
+			p.use_primary()],
+		[2.9, func() -> void:
+			var v := _n("Pit/InletValve") as Valve
+			_check(v.opening < mark_f - 0.25, "and holding LMB cranks it shut by hand (%d%% → %d%%)" % [roundi(mark_f * 100.0), roundi(v.opening * 100.0)])
+			p._release_hold("primary")
+			p.select_tool(0)],
 
 		# --- The hoist: from the booth, motor up out of the pit ----------------------
 		[0.1, func() -> void:
@@ -346,16 +358,28 @@ func _initialize() -> void:
 			_check(_n("PumpHall/PumpMotor") in trolley.cargo(), "the motor rides along on the deck")
 			var stand: Vector3 = trolley.handle_for(p) - (-p.global_basis.z) * trolley.handle_reach
 			_check(((p.global_position - stand) * Vector3(1, 0, 1)).length() < 0.45, "the pusher stays at the handle")
-			# Keep walking and hold A: steer it like a cart.
+			# Keep walking and turn (the mouse): steer it like a cart.
 			mark_f = trolley.heading()
-			p.bot_input = Vector2(-1, -1)],
+			p.bot_input = Vector2(0, -1)
+			tick = func() -> void:
+				p.rotate_y(deg_to_rad(70.0) / 60.0)],
 		[0.8, func() -> void:
+			tick = Callable()
 			var trolley := _n("PumpHall/Trolley") as Trolley
 			var turned := rad_to_deg(absf(angle_difference(mark_f, trolley.heading())))
 			var off := rad_to_deg(absf(angle_difference(trolley.heading(), p.rotation.y + PI / 2.0)))
-			_check(turned > 25.0, "A/D steer the trolley (it turned %.0f° in 0.8 s)" % turned)
+			_check(turned > 25.0, "the mouse steers the trolley (it turned %.0f° in 0.8 s)" % turned)
 			_check(off < 15.0, "it turns with you, held in your hands (%.0f° off your heading)" % off)
 			_check(_n("PumpHall/PumpMotor") in trolley.cargo(), "and the motor stays on through the turn")
+			# A sideways step with the motor on: it barely comes.
+			mark = trolley.global_position
+			mark_v = -p.global_basis.x
+			p.bot_input = Vector2(-1, 0)],
+		[0.6, func() -> void:
+			var trolley := _n("PumpHall/Trolley") as Trolley
+			var aside := (trolley.global_position - mark).dot(mark_v)
+			_check(aside < 0.35, "A/D step sideways; with the motor on, the trolley barely comes along (%.2f m)" % aside)
+			_check(p.pushing() == trolley, "and you keep hold of it")
 			p.bot_input = Vector2.ZERO
 			_req("use", "PumpHall/Trolley")],
 		[0.1, func() -> void:
@@ -1406,6 +1430,28 @@ func _initialize() -> void:
 			_place(p, Vector3(-3.0, 0.05, -24.0), 0.0, 0.0)],
 		[0.5, func() -> void:
 			_check(p.tool_model.position.distance_to(mark_v) < 0.02, "step back, and it comes back out (%.3f m off)" % p.tool_model.position.distance_to(mark_v))],
+
+		# --- A support jack extends anywhere ---------------------------------------------------
+		[0.1, func() -> void:
+			var jack := _n("Bay/SupportJack2") as SupportJack
+			jack.freeze = false
+			jack.linear_velocity = Vector3.ZERO
+			jack.angular_velocity = Vector3.ZERO
+			# Upright on the hall floor, under the hoist booth's floor (3.3 m up).
+			jack.global_transform = Transform3D(Basis(), Vector3(15.8, 0.48, -16.0))
+			jack.reset_physics_interpolation()],
+		[0.6, func() -> void:
+			var jack := _n("Bay/SupportJack2") as SupportJack
+			_check(jack.use_prompt(p).contains("extend"), "upright anywhere, a jack offers to extend (\"%s\")" % jack.use_prompt(p))
+			jack.use(p, null)],
+		[1.0, func() -> void:
+			var jack := _n("Bay/SupportJack2") as SupportJack
+			var top := jack.global_position + Vector3.UP * (jack.height / 2.0 + jack.ram.scale.y)
+			_check(jack.installed and absf(top.y - 3.3) < 0.15, "and its ram runs up until it meets what's above (top at %.2f m, the booth floor at 3.3)" % top.y)
+			jack.use(p, null)
+			_check(not jack.installed, "[E] retracts it")
+			jack.global_transform = jack._home
+			jack.freeze = true],
 
 		# --- In your hands: one or two, and what that leaves for tools ------------------------
 		[0.1, func() -> void:

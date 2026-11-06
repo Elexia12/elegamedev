@@ -30,7 +30,7 @@ The owner said there were "several issues" from that test, and has so far report
 menu (both fixed). **Ask what else came up.** They also said nothing differed between what each player saw.
 
 **State:** nothing is half-built. Everything is committed on `main`, and the working tree is clean apart from `../.claude/` and
-`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 354 checks, Blackwater 2.0 34, and the network test agrees. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
+`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 361 checks, Blackwater 2.0 35, and the network test agrees. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
 
 **What this session built, all played and approved by the owner unless noted:** stamina as the health bar, passing out and reviving,
 lifting together, carried items in visible hands, tools you take out, the crew model and its procedural animation (from the
@@ -84,6 +84,20 @@ trolley's handling, debris rules, the hoist unhook. All judged solo. The first r
 - **Other seeds:** the default seed is clean, but seeds 2, 5 and 8 each fail a check that depends on chance (see "Blockers / risks").
 
 ## Log, newest first
+
+Done 2026-11-05, from the owner's playtest with three friends (four players):
+- **The water closes by hand:** hold LMB on a valve wheel with no tool out (RMB opens it), at the same speed as the wrench. The
+  wrench still works. (`CrewMember._crank_by_hand`, host side `_host_crank`.)
+- **Voices carry further:** "while still seeing my crewmates I was not able to hear them". Range 30 m to 80 m, and louder at a
+  distance (`unit_size` 4 to 9) on `Head/Voice/Speaker`. Not heard by Claude; the owner judges in the next session.
+- **The trolley:** "A/D should move left and right (like when taking steps), and steering should happen through the mouse."
+  Steering by A/D is gone (`steer_speed` with it); the mouse turns you and it turns with you. A/D step sideways: once you're more
+  than `side_dead_zone` (0.12 m) out of line, the trolley is pulled across toward you, up to `side_force` (600 N, separate from the
+  push so it never weakens one), against the fixed wheels' grip: an empty trolley comes about 1 m in a second's step, the loaded
+  one barely moves. Within the dead zone nothing pulls sideways, which kept the tunnel ramp climb as it was: an earlier version
+  that pulled sideways all the time (sharing the push's strength) left two pushers stuck on the ramp.
+- **A jack extends anywhere:** stood upright anywhere, [E] runs its ram up to what's above it (up to `max_reach`, 3 m). Only on a
+  jack point does it hold a deck up; elsewhere the ram has no collision, so it braces nothing (it doesn't push or lift things).
 
 Done 2026-11-05, the owner's ask: **a settings menu** "with all the things a normal game would have", from the main menu and the
 pause menu. Controls (every action, a key and a second key: click and press to rebind, right-click to clear, conflicts swap,
@@ -406,7 +420,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
     including everyone's footsteps (concrete / shallow water / wading).
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 354 checks.
+- `tests/blackwater_test.gd`: 361 checks.
 - `tests/blackwater_net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
 
