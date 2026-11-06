@@ -42,6 +42,9 @@ extends Node3D
 ## stops there, so an intact corridor deck keeps the hook up, and only once it
 ## has fallen in does the hook reach the void below.
 @export var hook_drop := 0.15
+## Swap A and D: set when the controls face the rail so that, standing at them, D
+## would carry the load to your left.
+@export var flip_controls := false
 @export var start_x := 0.0
 @export var start_length := 2.0
 
@@ -173,6 +176,8 @@ func _nearest_eye_distance() -> float:
 
 func drive(_player: CrewMember, v: Vector3) -> void:
 	input = v.clamp(-Vector3.ONE, Vector3.ONE)
+	if flip_controls:
+		input.x = -input.x
 
 
 func release(_player: CrewMember) -> String:

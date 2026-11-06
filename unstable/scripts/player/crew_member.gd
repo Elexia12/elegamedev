@@ -9,7 +9,7 @@ extends CharacterBody3D
 ##                              level's Crew roster `loadout` picks which ones
 ##                              this mission hands out.
 ##   Hands                      grab, carry, drag, throw, turn things upright
-##   Vitals                     stamina and passing out
+##   Vitals                     health and passing out
 ##   Sync                       replicates transform, aim, tool and knocked
 ## This script does movement, mouse look, aiming and input routing. [E] on a
 ## facility thing (a hoist pendant, a hook, an ignition) asks that thing to
@@ -76,7 +76,7 @@ var bot_input = null
 var bot_sprint := false
 ## Owner: a passed-out teammate the crosshair is on.
 var revive_target: CrewMember = null
-## Owner: this step's sprinting and swimming (they cost stamina).
+## Owner: this step's sprinting and swimming (the footsteps and the body use them).
 var _sprinting := false
 var _swimming := false
 var _held_button := ""
@@ -84,6 +84,8 @@ var _held_button := ""
 var _drive_sent := Vector3.ZERO
 var _stun := 0.0
 var _hit_shake := 0.0
+## The hurt count last heard (-1: not yet, so joining doesn't play old hurts).
+var _heard_hurts := -1
 ## A/D on the trolley handle, -1 to 1 (turned in _process).
 var _steer := 0.0
 ## How the view is knocked about right now (tremors, hits, dazed).
@@ -109,6 +111,7 @@ var tools: Array[CrewTool] = []
 @onready var hands: Hands = $Hands
 @onready var vitals: Vitals = $Vitals
 @onready var voice: CrewVoice = $Head/Voice
+@onready var hurt_sound: AudioStreamPlayer3D = $HurtSound
 
 
 func _enter_tree() -> void:
@@ -151,7 +154,7 @@ func _ready() -> void:
 		# Your own breathing is at the listener. A 3D sound at zero distance goes
 		# to its maximum whatever its volume is set to (measured: -9 and -40 dB
 		# come out the same), so you hear yours as a plain sound.
-		for s: AudioStreamPlayer3D in [heavy_sound, catch_breath_sound]:
+		for s: AudioStreamPlayer3D in [heavy_sound, catch_breath_sound, hurt_sound]:
 			s.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
 		var spawn := mission.crew.spawn_marker(id)
 		global_position = spawn.global_position
@@ -467,28 +470,6 @@ func revive_self() -> void:
 		vitals.wake_up()
 
 
-## Owner: what you're putting yourself through right now (stamina per second).
-func exertion() -> float:
-	var e := 0.0
-	if _sprinting:
-		e += vitals.sprint_cost
-	if _swimming:
-		e += vitals.swim_cost
-	if _held_button != "":
-		e += vitals.tool_cost
-	if hands.holding:
-		e += _effort_cost(hands.strain(hands.holding), vitals.carry_cost)
-	var pushed := pushing()
-	if pushed:
-		e += _effort_cost((pushed.pull_on(self) as Vector3).length() / pushed.push_force, vitals.push_cost)
-	return e
-
-
-func _effort_cost(share: float, full_cost: float) -> float:
-	var s := minf(share, 1.0)
-	return full_cost * s * s if s >= vitals.easy_share else 0.0
-
-
 # --- Host: holds ---------------------------------------------------------------
 
 ## Host: start/stop a continuous action for this player ("" stops everything).
@@ -572,8 +553,12 @@ func _move(delta: float) -> void:
 		velocity.y -= _gravity * delta
 	elif can_act and Input.is_action_just_pressed("jump"):
 		velocity.y = jump_velocity
-		vitals.spend(vitals.jump_cost)
+	# Falls hurt: how fast you were coming down when you landed.
+	var was_flying := not is_on_floor()
+	var coming_down := -velocity.y
 	move_and_slide()
+	if was_flying and is_on_floor():
+		vitals.land(coming_down, depth)
 
 	if pushed:
 		_tether_to(pushed, delta)
@@ -690,6 +675,11 @@ func _downed_teammate_in_aim(wall_dist: float) -> CrewMember:
 func _update_visuals() -> void:
 	heavy_sound.level = vitals.heavy
 	catch_breath_sound.level = vitals.catching_breath
+	# Hurt: everyone hears it (a hit sound, from them).
+	if vitals.hurts != _heard_hurts:
+		if _heard_hurts >= 0:
+			hurt_sound.play()
+		_heard_hurts = vitals.hurts
 	body.look_pitch = head.rotation.x * 0.8
 	if is_multiplayer_authority():
 		working = tool_out and _held_button != "" and hands.holding == null and not knocked()

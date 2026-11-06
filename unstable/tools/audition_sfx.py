@@ -95,6 +95,12 @@ SLOTS = [
         ("rubberduck hits", files(BFH, ["bfh1_rock_hit_01.ogg"] + ["bfh1_hit_%02d.ogg" % i for i in (1, 2, 3, 4)])),
         ("Kenney punch heavy", kset("impactPunch_heavy")),
     ]),
+    ("hurt_hit", "var", "A crew member getting hurt (hit, or a fall): everyone hears it", -3.0, 0, [
+        ("Kenney punch medium", kset("impactPunch_medium")),
+        ("Kenney punch heavy", kset("impactPunch_heavy")),
+        ("Kenney soft heavy", kset("impactSoft_heavy")),
+        ("Kenney soft medium", kset("impactSoft_medium")),
+    ]),
     ("damage_crunch", "var", "Salvage taking damage", -3.0, 0, [
         ("rubberduck metal falling", files(BFH, ["bfh1_metal_falling_01.ogg", "bfh1_metal_falling_03.ogg",
                                                  "bfh1_metal_falling_05.ogg"])),

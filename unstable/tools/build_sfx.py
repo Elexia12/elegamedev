@@ -225,6 +225,8 @@ def build():
                                    ["bfh1_rock_falling_01.ogg", "bfh1_rock_falling_03.ogg", "bfh1_rock_falling_05.ogg",
                                     "bfh1_rock_falling_09.ogg", "bfh1_rock_breaking_01.ogg"]])
     variations("damage_crunch", [load(BFH + "bfh1_metal_falling_%02d.ogg" % i) for i in (1, 3, 5)], -3.0)
+    # A crew member getting hurt: everyone hears it.
+    variations("hurt_hit", k("impactPunch_medium"), -3.0)
     variations("crack_snap", [pitched(load(BFH + "bfh1_rock_breaking_%02d.ogg" % i), 0.75) for i in (1, 2, 3)])
     # --- Footsteps (Footsteps on each crew member picks one by water depth) ------
     variations("footstep_concrete", k("footstep_concrete"))

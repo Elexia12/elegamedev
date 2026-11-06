@@ -90,8 +90,8 @@ const ALIGN_NAMES := ["free", "upright", "flat"]
 ## and how far a whole step cycle takes you (m), so it keeps time with your feet.
 @export var walk_bob := Vector3(0.012, 0.016, 0.0)
 @export var walk_stride := 1.6
-## Breathing hard (low stamina), the sway grows this many times, and quicker:
-## tired hands aren't steady.
+## Badly hurt (breathing hard), the sway grows this many times, and quicker:
+## hurt hands aren't steady.
 @export var tired_sway := 3.0
 @export_group("Against walls")
 ## Your own tool and hand are drawn in front of you, not simulated, so up against a

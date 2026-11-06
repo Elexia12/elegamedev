@@ -29,6 +29,9 @@ extends Contract
 @export var jackpot_name := "pump motor"
 @export var bonus_name := "pressure transmitters"
 @export var bonus_short := "sensors"
+## The bonus line, by kind: display name -> what the HUD calls it ("Pressure
+## transmitter" -> "sensors"). Empty: one line, `bonus_short`.
+@export var bonus_kinds: Dictionary = {}
 ## More places that secure salvage (all load the same truck), and more damaged
 ## decks that come down when the station fails.
 @export var more_deposits: Array[DepositZone] = []
@@ -101,6 +104,8 @@ func objective_lines(expanded: bool) -> Array[String]:
 	var lines: Array[String] = []
 	var bonus_total := 0
 	var bonus_got := 0
+	## kind -> [secured, total]
+	var kinds := {}
 	var jackpot: Array[String] = []
 	for p in _salvage():
 		match p.role:
@@ -112,8 +117,16 @@ func objective_lines(expanded: bool) -> Array[String]:
 				bonus_total += 1
 				if p.secured:
 					bonus_got += 1
+				var kind: String = bonus_kinds.get(p.display_name, bonus_short)
+				var k: Array = kinds.get(kind, [0, 0])
+				kinds[kind] = [k[0] + (1 if p.secured else 0), k[1] + 1]
 	lines.append_array(jackpot)
-	if bonus_total > 0:
+	if kinds.size() > 1:
+		var parts: Array[String] = []
+		for kind in kinds:
+			parts.append("%s %d/%d" % [kind, kinds[kind][0], kinds[kind][1]])
+		lines.append("BONUS  " + "  ·  ".join(parts))
+	elif bonus_total > 0:
 		lines.append("BONUS  %s  %d/%d" % [bonus_short, bonus_got, bonus_total])
 	lines.append("Secured: %s" % money(secured_value()))
 	if expanded:

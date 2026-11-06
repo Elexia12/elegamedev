@@ -26,7 +26,7 @@ var mark_g := 0.0
 var mark_steps := 0
 var swing := 0.0
 ## Most checks aren't about being tired: keep the player fresh, except where set
-## false (the tunnel ramp's cost, the stamina checks).
+## false (the health checks).
 var fresh := true
 
 
@@ -631,9 +631,8 @@ func _initialize() -> void:
 			_check(trolley.global_position.y < -1.9, "alone, you can't push the loaded trolley up the steep tunnel ramp (y=%.2f)" % trolley.global_position.y)
 			_check(_n("PumpHall/PumpMotor") in trolley.cargo(), "and the motor stays on it")
 			mark_f = (_n("PumpHall/PumpMotor") as Prop).condition
-			# Fresh for this push: what it costs is checked below.
 			fresh = false
-			p.vitals.stamina = 100.0
+			p.vitals.health = 100.0
 			m.crew.add_member(99)
 			p2 = m.crew.member(99)
 			_place(p2, p.global_position - p.global_basis.x * 0.8, p.rotation.y, 0.0)
@@ -648,7 +647,7 @@ func _initialize() -> void:
 			var trolley := _n("PumpHall/Trolley") as Trolley
 			var motor := _n("PumpHall/PumpMotor") as Prop
 			_check(trolley.global_position.z < -16.0 and trolley.global_position.y > 0.3, "two crew push it up the ramp and out into the bay (%s)" % trolley.global_position.snapped(Vector3.ONE * 0.1))
-			_check(p.vitals.stamina > 10.0 and p.vitals.stamina < 75.0, "and it takes it out of you, but a fresh pair make it (%d left)" % roundi(p.vitals.stamina))
+			_check(p.vitals.health >= 99.0, "pushing doesn't hurt you (health %d)" % roundi(p.vitals.health))
 			fresh = true
 			_check(motor in trolley.cargo() and motor.condition >= mark_f - 0.01, "with the motor still on it, no worse for the climb (%d%%)" % roundi(motor.condition))
 			var shift := trolley.to_local(motor.global_position).x
@@ -824,31 +823,45 @@ func _initialize() -> void:
 			_req("hold", "")
 			_place(p, Vector3(-8.0, 0.05, -26.0), 0.0, 0.0)
 			_place(p2, Vector3(-6.4, 0.05, -27.6), PI / 2.0, 0.0)
-			p.vitals.stamina = 100.0
+			p.vitals.health = 100.0
 			p.bot_input = Vector2(0, -1)
 			p.bot_sprint = true],
 		[2.0, func() -> void:
-			_check(p.vitals.stamina > 78.0 and p.vitals.stamina < 86.0, "sprinting costs stamina (%d left after 2 s)" % roundi(p.vitals.stamina))
-			p.vitals.stamina = 1.0],
-		[0.3, func() -> void:
-			_check(p.knocked(), "sprint until it's gone and you pass out")
+			_check(p.vitals.health >= 100.0, "sprinting doesn't cost anything (health %d)" % roundi(p.vitals.health))
 			p.bot_input = Vector2.ZERO
 			p.bot_sprint = false
-			m.incident_log.revive(1)],
-		[3.0, func() -> void:
-			_check(p.vitals.stamina > p.vitals.wake_stamina + 10.0, "standing still, it comes back (%d)" % roundi(p.vitals.stamina))
-			p.vitals.stamina = 100.0
-			mark_f = p.vitals.stamina
+			# A short drop: nothing.
+			_place(p, Vector3(-8.0, 1.5, -26.0), 0.0, 0.0)
+			mark_steps = p.vitals.hurts],
+		[1.0, func() -> void:
+			_check(p.vitals.health >= 100.0 and p.vitals.hurts == mark_steps, "a short drop doesn't hurt")
+			# A long fall: 6 m onto the bay's concrete.
+			_place(p, Vector3(-8.0, 6.0, -26.0), 0.0, 0.0)],
+		[1.4, func() -> void:
+			_check(p.vitals.health < 75.0 and p.vitals.health > 25.0 and not p.knocked(), "falling 6 m hurts (health %d)" % roundi(p.vitals.health))
+			_check(p.vitals.hurts == mark_steps + 1 and p.hurt_sound.playing, "and you hear it (the hit sound)")
+			mark_f = p.vitals.health],
+		[1.0, func() -> void:
+			_check(p.vitals.health <= mark_f + 0.01, "it doesn't come back straight away")
+			p.vitals._since_hurt = p.vitals.regen_delay],
+		[1.0, func() -> void:
+			_check(p.vitals.health > mark_f + 1.0, "but a while after getting hurt, it slowly does (%d)" % roundi(p.vitals.health))
+			p.vitals.health = 100.0
+			mark_f = p.vitals.health
+			mark_steps = p2.vitals.hurts
+			p.knock(Vector3.ZERO, 0.1, 100.0)
+			# (A teammate's own machine takes their hits; a solo test has no other machine.)
+			p2.vitals.take_hit(100.0)],
+		[0.05, func() -> void:
+			_check(p.vitals.health < mark_f - 8.0 and not p.knocked(), "a hit hurts (health %d)" % roundi(p.vitals.health))
+			_check(p2.vitals.hurts == mark_steps + 1 and p2.hurt_sound.playing and p2.hurt_sound.attenuation_model != AudioStreamPlayer3D.ATTENUATION_DISABLED, "a teammate getting hit: you hear it, from where they are")
+			p.vitals.health = 5.0
 			p.knock(Vector3.ZERO, 0.1, 100.0)],
 		[0.05, func() -> void:
-			_check(p.vitals.stamina < mark_f - 8.0 and not p.knocked(), "a hit takes a bite out of it (%d)" % roundi(p.vitals.stamina))
-			p.vitals.stamina = 5.0
-			p.knock(Vector3.ZERO, 0.1, 100.0)],
-		[0.05, func() -> void:
-			_check(p.knocked(), "and a hit you don't have the stamina for puts you out")
+			_check(p.knocked(), "and a hit you don't have the health for puts you out")
 			m.incident_log.revive(1)],
 		[0.1, func() -> void:
-			p.vitals.stamina = 100.0
+			p.vitals.health = 100.0
 			_place(p, Vector3(-8.0, 0.05, -26.0), 0.0, 0.0)
 			_drop_rubble(Vector3(-8.0, 0.4, -27.6), 0.0)],
 		[0.8, func() -> void:
@@ -859,7 +872,6 @@ func _initialize() -> void:
 		[1.0, func() -> void:
 			var r := _n("Rubble/Rubble1") as Prop
 			_check(r.global_position.y < 0.8, "one crew member only drags it (y=%.2f)" % r.global_position.y)
-			_check(p.exertion() > 5.0, "which is hard work (%.0f/s)" % p.exertion())
 			# Close enough to share it: a step from it, not at arm's length.
 			_place(p, r.global_position + Vector3(0.0, 0.0, 0.9) - Vector3.UP * (r.global_position.y - 0.05), 0.0, 0.0)
 			_place(p2, r.global_position + Vector3(0.9, 0.0, 0.0) - Vector3.UP * (r.global_position.y - 0.05), PI / 2.0, 0.0)
@@ -868,7 +880,6 @@ func _initialize() -> void:
 		[1.5, func() -> void:
 			var r := _n("Rubble/Rubble1") as Prop
 			_check(r.carriers == 2 and r.global_position.y > 1.0, "two crew lift it between them (y=%.2f)" % r.global_position.y)
-			_check(p.exertion() < 5.0, "and it's easier shared (%.1f/s)" % p.exertion())
 			_check(p.hands.grip_distance() < p.hands.grip_reach and p2.hands.grip_distance() < p2.hands.grip_reach, "both within reach of it (%.2f and %.2f m)" % [p.hands.grip_distance(), p2.hands.grip_distance()])
 			# A teammate walks off with their end.
 			_place(p2, p2.global_position + Vector3(2.0, 0.0, 0.0), PI / 2.0, 0.0)],
@@ -886,10 +897,10 @@ func _initialize() -> void:
 			motor.carriers = 3
 			_check(not p.hands.can_lift(motor), "four crew still can't lift the 450 kg motor")
 			motor.carriers = 0
-			p.vitals.stamina = 1.0],
+			p.vitals.damage(200.0)],
 		[0.3, func() -> void:
 			var r := _n("Rubble/Rubble1") as Prop
-			_check(p.knocked() and p.hands.holding == null and r.carriers == 0, "strain until it's gone and you pass out, and drop what you held")
+			_check(p.knocked() and p.hands.holding == null and r.carriers == 0, "hurt badly enough, you pass out and drop what you held")
 			mark = p.global_position
 			p.revive_self()
 			_check(p.knocked(), "with a teammate in the mission, [R] doesn't get you up")],
@@ -899,7 +910,7 @@ func _initialize() -> void:
 			m.incident_log.revive(1)],
 		[0.1, func() -> void:
 			_check(not p.knocked() and p.global_position.distance_to(mark) < 0.2, "a teammate revives you where you fell")
-			_check(is_equal_approx(p.vitals.stamina, p.vitals.wake_stamina), "with some stamina back (%d)" % roundi(p.vitals.stamina))
+			_check(is_equal_approx(p.vitals.health, p.vitals.wake_health), "with some health back (%d)" % roundi(p.vitals.health))
 			p2.vitals.knocked = true
 			_place(p, p2.global_position * Vector3(1, 0, 1) + Vector3(0.0, 0.05, 2.0), 0.0, 0.0)
 			_aim_at(p, p2.global_position + Vector3.UP * 0.4)],
@@ -924,10 +935,10 @@ func _initialize() -> void:
 			_place(p, Vector3(4.0, -2.95, 3.0), 0.0, 0.0)
 			mark_g = (_n("Water/StationFlood") as FloodZone).level
 			(_n("Water/StationFlood") as FloodZone).level = 3.0
-			p.vitals.stamina = 100.0],
+			p.vitals.health = 100.0],
 		[1.0, func() -> void:
-			_check(p.vitals.stamina < 92.0, "underwater it drains and doesn't come back (%d)" % roundi(p.vitals.stamina))
-			p.vitals.stamina = 3.0],
+			_check(p.vitals.health < 92.0, "underwater you run out of air, and it hurts (%d)" % roundi(p.vitals.health))
+			p.vitals.health = 3.0],
 		[0.5, func() -> void:
 			_check(p.knocked(), "with nothing left you black out")
 			mark_f = p.vitals.drown_time
@@ -940,7 +951,7 @@ func _initialize() -> void:
 		[0.3, func() -> void:
 			_check(not p.knocked() and p.global_position.distance_to(m.crew.spawn_position(1)) < 2.0, "nobody gets you out: you respawn at the start")
 			(_n("Water/StationFlood") as FloodZone).level = mark_g
-			p.vitals.stamina = 100.0
+			p.vitals.health = 100.0
 			fresh = true
 			_stow_rubble()
 			_trolley_ahead_of(p, true)
@@ -1269,7 +1280,7 @@ func _initialize() -> void:
 			p2.tool_out = false
 			p._held_button = ""],
 		[0.6, func() -> void:
-			_check(not p.working and p.tool_model.position.distance_to(mark_v) < 0.01, "let go of the button, it settles back in your hand (%.3f m off)" % p.tool_model.position.distance_to(mark_v))
+			_check(not p.working and p.tool_model.position.distance_to(mark_v) < 0.03, "let go of the button, it settles back in your hand (%.3f m off, with your breathing's sway)" % p.tool_model.position.distance_to(mark_v))
 			p.select_tool(1)],
 		[0.6, func() -> void:
 			var lever := p.tools[1].work_part
@@ -1473,35 +1484,37 @@ func _initialize() -> void:
 			_check(r._let_through.is_empty() and not r.get_collision_exceptions().has(p), "once they're clear, it's solid to them again")
 			_stow_rubble()],
 
-		# --- Out of breath ---------------------------------------------------------------------
+		# --- Badly hurt -------------------------------------------------------------------------
 		[0.1, func() -> void:
 			fresh = false
-			p.vitals.stamina = 100.0
+			p.vitals.health = 100.0
 			_place(p, Vector3(-8.0, 0.05, -26.0), 0.0, 0.0)],
 		[0.3, func() -> void:
 			_check(not p.heavy_sound.playing and not _n("HUD").faint_blur.visible, "fresh, you breathe quietly and see clearly")
 			_check(p.heavy_sound.attenuation_model == AudioStreamPlayer3D.ATTENUATION_DISABLED and p2.heavy_sound.attenuation_model != AudioStreamPlayer3D.ATTENUATION_DISABLED, "your own breathing is a plain sound, so its volume works; others hear you in 3D")
 			p.bot_input = Vector2(0, 0.3)
 			p.bot_sprint = true
-			p.vitals.stamina = 45.0],
+			p.vitals.health = 45.0],
 		[0.5, func() -> void:
-			_check(not p.heavy_sound.playing and not _n("HUD").faint_blur.visible, "exerting yourself, halfway down: still quiet, still clear (stamina %d, heavy %.1f, knocked %s, stun %.2f)" % [roundi(p.vitals.stamina), p.vitals.heavy, p.knocked(), p._stun])
-			p.vitals.stamina = 22.0],
+			_check(not p.heavy_sound.playing and not _n("HUD").faint_blur.visible, "hurt, halfway down: still quiet, still clear (health %d, heavy %.1f, knocked %s, stun %.2f)" % [roundi(p.vitals.health), p.vitals.heavy, p.knocked(), p._stun])
+			p.vitals.health = 22.0],
 		[0.5, func() -> void:
 			_check(p.heavy_sound.playing, "lower, heavy breathing starts (%.1f)" % p.vitals.heavy)
 			_check(_n("HUD").faint_blur.visible, "and the view starts to blur")
 			mark_f = (_n("HUD").faint_blur.material as ShaderMaterial).get_shader_parameter("amount")
-			p.vitals.stamina = 8.0],
+			p.vitals.health = 8.0],
 		[0.1, func() -> void:
 			var now: float = (_n("HUD").faint_blur.material as ShaderMaterial).get_shader_parameter("amount")
 			_check(now > mark_f, "the blur grows as you get closer to fainting (%.2f -> %.2f)" % [mark_f, now])
 			p.bot_input = Vector2.ZERO
 			p.bot_sprint = false
-			p.vitals.stamina = 10.0],
+			p.vitals.health = 40.0
+			p.vitals._since_hurt = p.vitals.regen_delay],
 		[1.6, func() -> void:
-			_check(p.vitals.catching_breath > 0.0 and p.catch_breath_sound.playing and p.vitals.heavy == 0.0, "stop and rest: you get your breath back (%.1f)" % p.vitals.catching_breath)],
-		[4.0, func() -> void:
-			_check(p.vitals.catching_breath == 0.0, "and it fades out as your stamina returns (%d)" % roundi(p.vitals.stamina))
+			_check(p.vitals.catching_breath > 0.0 and p.catch_breath_sound.playing and p.vitals.heavy == 0.0, "healing, you get your breath back (%.1f)" % p.vitals.catching_breath)
+			p.vitals.health = 70.0],
+		[1.0, func() -> void:
+			_check(p.vitals.catching_breath == 0.0, "and it fades out as your health returns (%d)" % roundi(p.vitals.health))
 			fresh = true
 			# Centred on the deck again: the jolt needs room to slide it before the handle stops it.
 			_trolley_ahead_of(p, true)],
@@ -1829,7 +1842,7 @@ func _unscrew_next(c: CrewMember, path: String) -> void:
 func _physics_process(delta: float) -> bool:
 	frame += 1
 	if fresh and p:
-		p.vitals.stamina = p.vitals.stamina_max
+		p.vitals.health = p.vitals.health_max
 	for c in walkers:
 		if is_instance_valid(c):
 			c.global_position += walkers[c] * delta

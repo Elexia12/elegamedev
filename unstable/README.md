@@ -86,11 +86,12 @@ The loaded trolley fits neither 1 m door, so the motor goes out one of two ways:
   turns, backs out and is gone (1 s each on the VFD, 1.5 s on the motor, 0.4 s on a sensor). The item comes free when
   the last bolt is out. One wrench per bolt, so two people on two bolts work in parallel. Keep LMB held and slide onto
   the next bolt to carry on. A tremor knocks the wrench off and undoes part of that bolt.
-- **Stamina.** Pushing on when it's low you breathe heavily (players near you hear it too), and close to zero the view
-  closes in and blurs. Resting, you get your breath back. It's your health: one bar that shows when it isn't full. Sprinting, jumping, swimming, tools, heavy loads, a
-  hard trolley push and hits all drain it. Underwater it drains fast and doesn't come back. At zero, whatever took it
-  there, you pass out where you stand and drop everything. A teammate
-  revives you with [E] (alone: [R]), or you come round after 30 s. Underwater you respawn at the start after 30 s instead.
+- **Health.** A bar at the bottom of the screen. Hits hurt (rubble, a swinging motor, a thrown crate), falls hurt (from about
+  2.5 m up; landing in deep water doesn't), and so does water over your head (about 10 s of air). Everyone hears a hit sound
+  when someone gets hurt, from where they are. Six seconds after you were last hurt it slowly comes back. Badly hurt, you
+  breathe hard (players near you hear it) and the view closes in and blurs. At zero, whatever took it there, you pass out
+  where you stand and drop everything. A teammate revives you with [E] (alone: [R]), or you come round after 30 s.
+  Underwater you respawn at the start after 30 s instead. Effort costs nothing: sprinting, carrying and pushing are free.
 - **In your hands.** What you carry alone sits in your hands: small things (the sensors) in one, bigger or heavier things in
   both, turning with you. Carrying anything, you can't use or change tools. Look down before letting go to set something down gently.
 - **Lifting together.** Everyone holding the same thing adds their strength (58 kg each). Let go, and it may be too much
@@ -228,12 +229,12 @@ Player (CrewMember)
 │  └─ HeavyBreathSound, CatchBreathSound
 ├─ Tools                  Winch, Pressure, Wrench, Straps (the level's loadout picks them)
 ├─ Hands                  grab, carry, throw, turn; poses the arms
-├─ Vitals                 stamina (the Costs group), passing out, breathing
+├─ Vitals                 health (the Damage group), passing out, breathing; HurtSound: everyone hears you get hurt
 ├─ Head/Voice             proximity chat (CrewVoice): Speaker (their voice, at the head), Mic (your microphone)
 ├─ Footsteps (FloorRay), NameLabel, Sync
 ```
 Tune it in the Inspector:
-- Stamina: the `Costs` and `Passed Out` groups on `Vitals`.
+- Health: `regen_rate`/`regen_delay`, and the `Damage` and `Passed Out` groups on `Vitals` (falls: `fall_safe_speed`, `fall_damage`).
 - Steering the trolley: `steer_speed` on the player.
 - Carrying: `one_hand_size` and the "In your hands" group on `Hands`. Sharing a load: `grip_reach`, `overreach_time`, `take_hold_time`.
   How far your own arms stretch: `arm_reach`.
@@ -314,7 +315,7 @@ follows the spec's acceptance tests:
 - the second chance: the corridor hoist lifts the motor out of the collapsed corridor onto the trolley
 - the service tunnel: one pusher can't get the loaded trolley up its ramp, two can
 - station failure with a rescue fee
-- stamina, passing out and reviving; lifting together; carrying in your hands and what that blocks; tools taken out and put away
+- health (hits, falls, water, healing, the hit sound), passing out and reviving; lifting together; carrying in your hands and what that blocks; tools taken out and put away
 - the crew's body: seeing it, walking, the elbow, hands the right way round, fingers closing, palms on surfaces; the ragdoll and getting up
 - breathing, the blur, the mirror component, a launched load put back
 

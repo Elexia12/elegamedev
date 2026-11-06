@@ -114,6 +114,10 @@ contract_name = "VFD power modules"
 jackpot_name = "pump motors"
 bonus_name = "sensors and spare parts"
 bonus_short = "salvage"
+bonus_kinds = {
+"Pressure transmitter": "sensors",
+"Spare-part crate": "crates"
+}
 more_deposits = [NodePath("../Bay/DepositZone2")]
 more_corridors = [NodePath("../FloodedBridge")]''')
 replace('''editor_description = "15 min to station failure.''', '''editor_description = "20 min to station failure (a bigger station).''')
@@ -240,6 +244,7 @@ editor_description = "G: the second jackpot. Motor 2 sits on its pump base up on
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 8.4, -1)
 editor_description = "Hoist 2. Rail runs east-west (local +X = east): x = +5.5 is over motor 2 on the mezzanine, x = -5 over trolley 2 on the floor. The controls are on the mezzanine."
 display_name = "Hoist 2"
+flip_controls = true
 rail_length = 14.0
 max_length = 7.6
 start_x = 0

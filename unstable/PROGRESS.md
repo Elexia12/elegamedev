@@ -30,14 +30,14 @@ The owner said there were "several issues" from that test, and has so far report
 menu (both fixed). **Ask what else came up.** They also said nothing differed between what each player saw.
 
 **State:** nothing is half-built. Everything is committed on `main`, and the working tree is clean apart from `../.claude/` and
-`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 338 checks, Blackwater 2.0 33, and the network test agrees. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
+`../.mcp.json`, which are the owner's and stay untracked. Tests on the default seed: Blackwater 340 checks, Blackwater 2.0 34, and the network test agrees. The owner tests by playing `main` in `C:\Users\XPC\Documents\Godot\elegamedev`, often with the editor open on it.
 
 **What this session built, all played and approved by the owner unless noted:** stamina as the health bar, passing out and reviving,
 lifting together, carried items in visible hands, tools you take out, the crew model and its procedural animation (from the
 owner's girlfriend's design), a mirror, a limp ragdoll, real hands with curling fingers, breathing sounds, a fainting blur, a fix for
 heavy loads being launched off crew members, and a repeatable Blackwater test. Details are in the log below.
 
-**What the owner has said is good:** hands ("they're good!"), stamina numbers, carrying, breathing sounds and volumes, the blur, the
+**What the owner has said is good:** hands ("they're good!"), carrying, breathing sounds and volumes, the blur, the
 trolley's handling, debris rules, the hoist unhook. All judged solo. The first real two-player test happened on 2026-11-04.
 
 ### Waiting on the owner (ask, don't assume)
@@ -84,6 +84,20 @@ trolley's handling, debris rules, the hoist unhook. All judged solo. The first r
 - **Other seeds:** the default seed is clean, but seeds 2, 5 and 8 each fail a check that depends on chance (see "Blockers / risks").
 
 ## Log, newest first
+
+Done 2026-11-05, three from the owner after playing 2.0:
+- **"Only 6 of 8 pressure transmitters":** there are 6; the other 2 bonus items are the spare-part crates. The HUD lumped them as
+  "salvage 0/8", so it now counts by kind ("sensors 0/6 · crates 0/2"; `SalvageContract.bonus_kinds`).
+- **Hoist 2's A and D were the wrong way round** for whoever stands at its controls (they face the rail from the other side from
+  hall 1's). `OverheadHoist.flip_controls` swaps them, set on hoist 2 only, so hall 1 is unchanged.
+- **Stamina was too punishing: health instead.** Effort is free now (sprinting, jumping, carrying, pushing, tools). Health (100):
+  hits hurt as before (`hit_damage`), falls hurt (over 7 m/s, about a 2.5 m drop: 6 m costs about 46; landing in water at least
+  0.8 m deep doesn't), and water over your head (10 s of air). It heals 3 a second, 6 s after you were last hurt. Zero: you pass
+  out as before. Heavy breathing and the blur now come from being badly hurt (below 30%), getting your breath back from healing.
+  A health bar is always on screen. **Everyone hears a hit sound** when someone gets hurt by 3 or more, from where they are
+  (`HurtSound`, from the replicated `Vitals.hurts`; checked over the network too). The sound is Kenney "punch medium", a placeholder:
+  **the owner picks it on the listening page** (slot `hurt_hit`; the other options are punch heavy and two soft hits). Claude's
+  numbers, not played yet; drowning stayed although the owner only named hits and falls.
 
 Done 2026-11-05, from playtest feedback ("the level felt shallow"): **Blackwater Station 2.0**, a second mission. An east wing:
 pump hall 2 with motor 2 on a mezzanine and a second hoist that lowers it to trolley 2; a flooded bridge to the bay (a second
@@ -377,7 +391,7 @@ Two playable greybox missions (the main menu's Mission picker; details in `READM
     including everyone's footsteps (concrete / shallow water / wading).
 
 Tests, all passing on `main`:
-- `tests/blackwater_test.gd`: 338 checks.
+- `tests/blackwater_test.gd`: 340 checks.
 - `tests/blackwater_net_test.gd`: host and client agree, over localhost ENet (including how
   many footsteps each hears from the client).
 
@@ -401,7 +415,8 @@ Tests, all passing on `main`:
 - Blackwater is meant for a group: hard solo (hooking needs someone at the hook, the tunnel ramp needs two pushers) is
   accepted.
 - The corridor's warnings and `overload_rate` 18 (~3.5 s to back off with a loaded trolley): the owner said "better".
-- Stamina is the health bar: no HP, and at zero you pass out, whatever took it there (as in LOCKDOWN Protocol).
+- Health, not stamina (changed 2026-11-05: the owner found stamina too punishing). Hits, falls and drowning hurt; effort is free;
+  it heals slowly. At zero you pass out, whatever took it there. The stamina entries in the log below are history.
 - Carrying anything blocks tools, even a one-handed item. Size only decides one hand or two. Throw is RMB; LMB is the tool.
 - You start empty-handed: a tool's number takes it out and puts it away.
 - Upright with [R] in your hands turns with you. Hooking strapped cargo lifts the whole trolley ("as it'd be in real life").

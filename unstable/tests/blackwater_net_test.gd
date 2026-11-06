@@ -108,6 +108,14 @@ func _process(delta: float) -> bool:
 			var v := 0.3 * sin(TAU * 220.0 * (t + float(i) / 48000.0))
 			tone[i] = Vector2(v, v)
 		me.voice.send_samples(tone, 48000.0)
+	# The client gets hurt: the host hears the hit sound, from them.
+	if role == "client" and me and _once("hurt", 39.6):
+		me.vitals.damage(10.0)
+		print("[client] hurt: health ", roundi(me.vitals.health))
+	if role == "host" and _once("heard_hurt", 41.9):
+		for c in m.crew.members():
+			if c != me:
+				print("[host] heard the client get hurt: ", c.vitals.hurts > 0 and c._heard_hurts == c.vitals.hurts)
 	if role == "client" and me and _once("voice_sent", 39.5):
 		print("[client] voice packets sent: ", me.voice.sent > 30)
 	if role == "host" and _once("voice_heard", 41.8):
@@ -198,7 +206,7 @@ func _carrying_and_reviving(m: Mission, me: CrewMember, delta: float) -> void:
 		if _once("pass_out", 33.0):
 			me.vitals.knock_out("test")
 		if _once("revived", 37.5):
-			print("[client] revived by the host: %s (stamina %d)" % [not me.knocked(), roundi(me.vitals.stamina)])
+			print("[client] revived by the host: %s (health %d)" % [not me.knocked(), roundi(me.vitals.health)])
 
 
 func _client(m: Mission) -> CrewMember:

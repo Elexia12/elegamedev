@@ -201,11 +201,13 @@ Why Godot drops them wasn't investigated. It was measured by exporting and print
 - The pause menu's controls line comes from `Contract.controls_hint()`.
 - The HUD's `FaintBlur` (`shaders/faint_blur.gdshader`, reads the screen's mipmaps) sits below the rest of the HUD, so text stays sharp.
 
-## Stamina and passing out
-`Vitals` runs on the owning peer, like movement. It reads effort from replicated state, so a client sees the same costs:
-`Prop.carriers` (the host counts it in `Hands._hold_prop`) and `Trolley.pulls`. Hits reach it through `_receive_knock`. A
-revive is a host-to-owner private event (`IncidentLog.revive`, kind "revive"), checked for reach in `Mission.request`. At zero
-stamina you pass out, whatever took it there. `knocked` is replicated by the player's `Sync`.
+## Health and passing out
+`Vitals` runs on the owning peer, like movement. Hits reach it through `_receive_knock` (an RPC to the owner); falls from
+`CrewMember._move` (`Vitals.land`, from the speed you landed at); water from its own check of your head. A revive is a
+host-to-owner private event (`IncidentLog.revive`, kind "revive"), checked for reach in `Mission.request`. At zero health you
+pass out, whatever took it there. `knocked` and `hurts` (a count) are replicated by the player's `Sync`; every peer plays
+`HurtSound` when `hurts` goes up, so everyone hears a hurt without a separate message. It was stamina until 2026-11-05 (every
+effort drained it); that was removed as too punishing.
 
 ## Hands and holds
 A player has one hold on the host at a time (`set_hold`): carrying, or a tool. A tool won't start while you carry anything.

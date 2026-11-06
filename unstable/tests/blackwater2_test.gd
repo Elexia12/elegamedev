@@ -123,7 +123,8 @@ func _initialize() -> void:
 			_check(r.outcome == "CONTRACT COMPLETE + JACKPOT", "the run would be %s" % r.outcome)
 			_check(r.objectives[2][0].contains("/8"), "eight bonus items: six sensors and two crates (\"%s\")" % r.objectives[2][0])
 			var lines := c.objective_lines(false)
-			_check("\n".join(lines).contains("BONUS  salvage"), "the HUD calls the bonus \"salvage\"")
+			_check("\n".join(lines).contains("sensors 0/6") and "\n".join(lines).contains("crates 0/2"), "the HUD counts the bonus by kind (%s)" % lines.filter(func(l: String) -> bool: return l.begins_with("BONUS")))
+			_check((m.get_node("PumpHall2/Hoist2") as OverheadHoist).flip_controls, "hoist 2's A and D are swapped for its controls' side")
 			c.on_collapse()],
 		[0.5, func() -> void:
 			_check((m.get_node("DamagedCorridor") as DamagedCorridor).is_collapsed, "when the station fails, the corridor comes down")],
@@ -145,7 +146,7 @@ func _initialize() -> void:
 func _physics_process(delta: float) -> bool:
 	t += delta
 	if p:
-		p.vitals.stamina = p.vitals.stamina_max
+		p.vitals.health = p.vitals.health_max
 	while at < steps.size() and t >= steps[at][0]:
 		steps[at][1].call()
 		at += 1
