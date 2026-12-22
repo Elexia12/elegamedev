@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Material" path="res://art/ink.tres" id="1_drltv"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="2_qj1gf"]
+
+[resource]
+render_priority = 0
+next_pass = ExtResource("1_drltv")
+shader = ExtResource("2_qj1gf")
+shader_parameter/albedo = Color(1, 0.8117647, 0.2, 1)
+shader_parameter/glow = null
+shader_parameter/glow_power = null
+shader_parameter/patches = null
+shader_parameter/patch_size = null
+shader_parameter/stripe = null
+shader_parameter/stripe_width = null
+shader_parameter/shine = 0.6
+shader_parameter/in_world = null

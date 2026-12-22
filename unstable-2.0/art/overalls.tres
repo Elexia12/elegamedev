@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Material" path="res://art/ink.tres" id="1_viirq"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="2_b54sl"]
+
+[resource]
+render_priority = 0
+next_pass = ExtResource("1_viirq")
+shader = ExtResource("2_b54sl")
+shader_parameter/albedo = Color(0.23921569, 0.3529412, 0.5019608, 1)
+shader_parameter/glow = null
+shader_parameter/glow_power = null
+shader_parameter/patches = null
+shader_parameter/patch_size = null
+shader_parameter/stripe = null
+shader_parameter/stripe_width = null
+shader_parameter/shine = null
+shader_parameter/in_world = null

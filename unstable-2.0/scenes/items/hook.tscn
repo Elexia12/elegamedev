@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/items/hook.gd" id="1_hmqyi"]
+[ext_resource type="Material" path="res://art/yellow.tres" id="2_1vjlx"]
+[ext_resource type="Material" path="res://art/steel.tres" id="3_povwo"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_y3j5t"]
+friction = 0.75
+
+[sub_resource type="SphereMesh" id="SphereMesh_okcmp"]
+radius = 0.08
+height = 0.16
+radial_segments = 18
+rings = 9
+
+[sub_resource type="TorusMesh" id="TorusMesh_hqhsj"]
+inner_radius = 0.06
+outer_radius = 0.115
+rings = 16
+ring_segments = 8
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_6xw4s"]
+radius = 0.12
+
+[node name="Hook" type="RigidBody3D" unique_id=1370637655 groups=["net"]]
+collision_layer = 4
+collision_mask = 7
+mass = 3.0
+physics_material_override = SubResource("PhysicsMaterial_y3j5t")
+continuous_cd = true
+script = ExtResource("1_hmqyi")
+title = "Hook"
+
+[node name="Ball" type="MeshInstance3D" parent="." unique_id=385051020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+material_override = ExtResource("2_1vjlx")
+mesh = SubResource("SphereMesh_okcmp")
+
+[node name="Bend" type="MeshInstance3D" parent="." unique_id=1791668453]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, -0.06, 0)
+material_override = ExtResource("3_povwo")
+mesh = SubResource("TorusMesh_hqhsj")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1071707004]
+shape = SubResource("SphereShape3D_6xw4s")

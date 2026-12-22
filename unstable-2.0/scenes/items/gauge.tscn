@@ -1,0 +1,81 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/items/prop.gd" id="1_a67y2"]
+[ext_resource type="Material" path="res://art/yellow.tres" id="2_tyrjo"]
+[ext_resource type="Material" path="res://art/white.tres" id="3_52ja0"]
+[ext_resource type="Material" path="res://art/red.tres" id="4_sggi6"]
+[ext_resource type="Material" path="res://art/steel.tres" id="5_mvsw3"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_7f0wc"]
+friction = 0.75
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_0mul0"]
+top_radius = 0.15
+bottom_radius = 0.15
+height = 0.1
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_hmaxl"]
+top_radius = 0.125
+bottom_radius = 0.125
+height = 0.02
+radial_segments = 14
+rings = 1
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_s63yj"]
+_surfaces = [{
+"aabb": AABB(-0.0075, -0.05, -0.006, 0.015, 0.1, 0.012),
+"format": 34359738375,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 132,
+"vertex_data": PackedByteArray("j8L1u6abRL1vEoO7j8L1u6abRD1vEoO7j8L1u6abRD1vEoM7j8L1u6abRL1vEoO7j8L1u6abRD1vEoM7j8L1u6abRL1vEoM7j8L1u6abRL1vEoO7WDm0u83MTL1vEoM7WDm0u83MTL1vEoO7j8L1u6abRL1vEoO7j8L1u6abRL1vEoM7WDm0u83MTL1vEoM7j8L1u6abRD1vEoO7WDm0u83MTD1vEoO7WDm0u83MTD1vEoM7j8L1u6abRD1vEoO7WDm0u83MTD1vEoM7j8L1u6abRD1vEoM7j8L1O6abRL1vEoO7j8L1O6abRD1vEoM7j8L1O6abRD1vEoO7j8L1O6abRL1vEoO7j8L1O6abRL1vEoM7j8L1O6abRD1vEoM7j8L1O6abRL1vEoO7WDm0O83MTL1vEoO7WDm0O83MTL1vEoM7j8L1O6abRL1vEoO7WDm0O83MTL1vEoM7j8L1O6abRL1vEoM7j8L1O6abRD1vEoO7WDm0O83MTD1vEoM7WDm0O83MTD1vEoO7j8L1O6abRD1vEoO7j8L1O6abRD1vEoM7WDm0O83MTD1vEoM7WDm0u83MTL1vEoO7WDm0u83MTL1vEoM7WDm0O83MTL1vEoM7WDm0u83MTL1vEoO7WDm0O83MTL1vEoM7WDm0O83MTL1vEoO7WDm0u83MTL1vEoO7WDm0O6abRL2mm8S7WDm0u6abRL2mm8S7WDm0u83MTL1vEoO7WDm0O83MTL1vEoO7WDm0O6abRL2mm8S7WDm0u83MTL1vEoM7WDm0u6abRL2mm8Q7WDm0O6abRL2mm8Q7WDm0u83MTL1vEoM7WDm0O6abRL2mm8Q7WDm0O83MTL1vEoM7WDm0u83MTD1vEoO7WDm0O83MTD1vEoM7WDm0u83MTD1vEoM7WDm0u83MTD1vEoO7WDm0O83MTD1vEoO7WDm0O83MTD1vEoM7WDm0u83MTD1vEoO7WDm0u6abRD2mm8S7WDm0O6abRD2mm8S7WDm0u83MTD1vEoO7WDm0O6abRD2mm8S7WDm0O83MTD1vEoO7WDm0u83MTD1vEoM7WDm0O6abRD2mm8Q7WDm0u6abRD2mm8Q7WDm0u83MTD1vEoM7WDm0O83MTD1vEoM7WDm0O6abRD2mm8Q7WDm0u6abRL2mm8S7WDm0O6abRL2mm8S7WDm0O6abRD2mm8S7WDm0u6abRL2mm8S7WDm0O6abRD2mm8S7WDm0u6abRD2mm8S7WDm0u6abRL2mm8S7j8L1u6abRD1vEoO7j8L1u6abRL1vEoO7WDm0u6abRL2mm8S7WDm0u6abRD2mm8S7j8L1u6abRD1vEoO7WDm0O6abRL2mm8S7j8L1O6abRL1vEoO7j8L1O6abRD1vEoO7WDm0O6abRL2mm8S7j8L1O6abRD1vEoO7WDm0O6abRD2mm8S7WDm0u6abRL2mm8Q7WDm0O6abRD2mm8Q7WDm0O6abRL2mm8Q7WDm0u6abRL2mm8Q7WDm0u6abRD2mm8Q7WDm0O6abRD2mm8Q7WDm0u6abRL2mm8Q7j8L1u6abRL1vEoM7j8L1u6abRD1vEoM7WDm0u6abRL2mm8Q7j8L1u6abRD1vEoM7WDm0u6abRD2mm8Q7WDm0O6abRL2mm8Q7j8L1O6abRD1vEoM7j8L1O6abRL1vEoM7WDm0O6abRL2mm8Q7WDm0O6abRD2mm8Q7j8L1O6abRD1vEoM7j8L1u6abRL1vEoO7WDm0u83MTL1vEoO7WDm0u6abRL2mm8S7j8L1u6abRL1vEoM7WDm0u6abRL2mm8Q7WDm0u83MTL1vEoM7j8L1u6abRD1vEoO7WDm0u6abRD2mm8S7WDm0u83MTD1vEoO7j8L1u6abRD1vEoM7WDm0u83MTD1vEoM7WDm0u6abRD2mm8Q7j8L1O6abRL1vEoO7WDm0O6abRL2mm8S7WDm0O83MTL1vEoO7j8L1O6abRL1vEoM7WDm0O83MTL1vEoM7WDm0O6abRL2mm8Q7j8L1O6abRD1vEoO7WDm0O83MTD1vEoO7WDm0O6abRD2mm8S7j8L1O6abRD1vEoM7WDm0O6abRD2mm8Q7WDm0O83MTD1vEoM7AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//z//P1VVVNX/P/8/VVVU1f8//z9VVVTV/z//P1VVVNX/P/8/VVVU1f8//z9VVVTV/z//v1VVqqr/P/+/VVWqqv8//79VVaqq/z//v1VVqqr/P/+/VVWqqv8//79VVaqq////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//7//P1VVqqr/v/8/VVWqqv+//z9VVaqq/7//P1VVqqr/v/8/VVWqqv+//z9VVaqq/7//v1VVVNX/v/+/VVVU1f+//79VVVTV/7//v1VVVNX/v/+/VVVU1f+//79VVVTV/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//78AAFVVqar/vwAAVVWpqv+/AABVVamq/78AAFVVqar/vwAAVVWpqv+/AABVVamq/3//P6oqVJX/f/8/qipUlf9//z+qKlSV/3//P6oqVJX/f/8/qipUlf9//z+qKlSV/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//7///6oqVJX/v///qipUlf+///+qKlSV/7///6oqVJX/v///qipUlf+///+qKlSV/3//v1VVqar/f/+/VVWpqv9//79VVamq/3//v1VVqar/f/+/VVWpqv9//79VVamq//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCAAAD/v1RVqaoAAP+/VFWpqgAA/79UVamqAAD/v1RVqaoAAP+/VFWpqgAA/79UVamq////v6qqqar///+/qqqpqv///7+qqqmq////v6qqqar///+/qqqpqv///7+qqqmq/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/z//f6qqqar/P/9/qqqpqv8//3+qqqmq/z//f6qqqar/P/9/qqqpqv8//3+qqqmq/7//f1RVqar/v/9/VFWpqv+//39UVamq/7//f1RVqar/v/9/VFWpqv+//39UVamqqiqqKv8//7+qKqoq/z//v6oqqir/P/+/VFVVVbu77q5UVVVVu7vurlRVVVW7u+6uqipU1f8//5+qKlTV/z//n6oqVNX/P/+fVFWpqv9//59UVamq/3//n1RVqar/f/+fVNWqKv9//59U1aoq/3//n1TVqir/f/+fqqpVVf8//5+qqlVV/z//n6qqVVX/P/+fVNVU1bu77q5U1VTVu7vurlTVVNW7u+6uqqqpqv8//7+qqqmq/z//v6qqqar/P/+/")
+}]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_q6e7e"]
+top_radius = 0.04
+bottom_radius = 0.04
+height = 0.16
+radial_segments = 14
+rings = 1
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_j4uwc"]
+size = Vector3(0.28, 0.38, 0.12)
+
+[node name="Gauge" type="RigidBody3D" unique_id=168564658 groups=["net"]]
+collision_layer = 4
+collision_mask = 7
+mass = 4.0
+physics_material_override = SubResource("PhysicsMaterial_7f0wc")
+continuous_cd = true
+script = ExtResource("1_a67y2")
+title = "Pressure gauge"
+value = 150
+toughness = 4.5
+fragility = 8.0
+buoyancy = 0.6
+
+[node name="Case" type="MeshInstance3D" parent="." unique_id=1471539210]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+material_override = ExtResource("2_tyrjo")
+mesh = SubResource("CylinderMesh_0mul0")
+
+[node name="Dial" type="MeshInstance3D" parent="." unique_id=1878789867]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, -0.05)
+material_override = ExtResource("3_52ja0")
+mesh = SubResource("CylinderMesh_hmaxl")
+
+[node name="Needle" type="MeshInstance3D" parent="." unique_id=975445096]
+transform = Transform3D(0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 0, 0, 1, 0.02, 0.03, -0.065)
+material_override = ExtResource("4_sggi6")
+mesh = SubResource("ArrayMesh_s63yj")
+
+[node name="Stem" type="MeshInstance3D" parent="." unique_id=65826670]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+material_override = ExtResource("5_mvsw3")
+mesh = SubResource("CylinderMesh_q6e7e")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=152226657]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+shape = SubResource("BoxShape3D_j4uwc")

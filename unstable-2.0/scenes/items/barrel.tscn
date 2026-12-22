@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/items/prop.gd" id="1_bjcvg"]
+[ext_resource type="Material" path="res://art/blue.tres" id="2_nfifo"]
+[ext_resource type="Material" path="res://art/steel.tres" id="3_xm7uk"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_5ni4g"]
+friction = 0.75
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_i57w3"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.88
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_f8oil"]
+top_radius = 0.32
+bottom_radius = 0.32
+height = 0.05
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_nvd7b"]
+top_radius = 0.32
+bottom_radius = 0.32
+height = 0.05
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_6lfi4"]
+height = 0.88
+radius = 0.31
+
+[node name="Barrel" type="RigidBody3D" unique_id=878185706 groups=["net"]]
+collision_layer = 4
+collision_mask = 7
+mass = 18.0
+physics_material_override = SubResource("PhysicsMaterial_5ni4g")
+script = ExtResource("1_bjcvg")
+buoyancy = 2.6
+sound = "heavy_metal"
+
+[node name="Drum" type="MeshInstance3D" parent="." unique_id=1950578379]
+material_override = ExtResource("2_nfifo")
+mesh = SubResource("CylinderMesh_i57w3")
+
+[node name="RimA" type="MeshInstance3D" parent="." unique_id=454356326]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+material_override = ExtResource("3_xm7uk")
+mesh = SubResource("CylinderMesh_f8oil")
+
+[node name="RimB" type="MeshInstance3D" parent="." unique_id=121582873]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+material_override = ExtResource("3_xm7uk")
+mesh = SubResource("CylinderMesh_nvd7b")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=2010347940]
+shape = SubResource("CylinderShape3D_6lfi4")

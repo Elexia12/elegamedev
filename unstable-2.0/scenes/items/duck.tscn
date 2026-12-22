@@ -1,0 +1,130 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/items/prop.gd" id="1_hpwjr"]
+[ext_resource type="Material" path="res://art/gold.tres" id="2_7mpmy"]
+[ext_resource type="Material" path="res://art/red.tres" id="3_2keqa"]
+[ext_resource type="Material" path="res://art/black.tres" id="4_lkadt"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_0xtoi"]
+friction = 0.75
+
+[sub_resource type="SphereMesh" id="SphereMesh_k2bwx"]
+radius = 0.42
+height = 0.62
+radial_segments = 18
+rings = 9
+
+[sub_resource type="SphereMesh" id="SphereMesh_6mfl0"]
+radius = 0.24
+height = 0.48
+radial_segments = 18
+rings = 9
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_kjwne"]
+_surfaces = [{
+"aabb": AABB(-0.1, -0.035, -0.1, 0.2, 0.07, 0.2),
+"format": 34359738375,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 132,
+"vertex_data": PackedByteArray("zczMvQvXo7spXI+9zczMvQvXozspXI+9zczMvQvXozspXI89zczMvQvXo7spXI+9zczMvQvXozspXI89zczMvQvXo7spXI89zczMvQvXo7spXI+9KVyPvSlcD70pXI89KVyPvSlcD70pXI+9zczMvQvXo7spXI+9zczMvQvXo7spXI89KVyPvSlcD70pXI89zczMvQvXozspXI+9KVyPvSlcDz0pXI+9KVyPvSlcDz0pXI89zczMvQvXozspXI+9KVyPvSlcDz0pXI89zczMvQvXozspXI89zczMPQvXo7spXI+9zczMPQvXozspXI89zczMPQvXozspXI+9zczMPQvXo7spXI+9zczMPQvXo7spXI89zczMPQvXozspXI89zczMPQvXo7spXI+9KVyPPSlcD70pXI+9KVyPPSlcD70pXI89zczMPQvXo7spXI+9KVyPPSlcD70pXI89zczMPQvXo7spXI89zczMPQvXozspXI+9KVyPPSlcDz0pXI89KVyPPSlcDz0pXI+9zczMPQvXozspXI+9zczMPQvXozspXI89KVyPPSlcDz0pXI89KVyPvSlcD70pXI+9KVyPvSlcD70pXI89KVyPPSlcD70pXI89KVyPvSlcD70pXI+9KVyPPSlcD70pXI89KVyPPSlcD70pXI+9KVyPvSlcD70pXI+9KVyPPQvXo7vNzMy9KVyPvQvXo7vNzMy9KVyPvSlcD70pXI+9KVyPPSlcD70pXI+9KVyPPQvXo7vNzMy9KVyPvSlcD70pXI89KVyPvQvXo7vNzMw9KVyPPQvXo7vNzMw9KVyPvSlcD70pXI89KVyPPQvXo7vNzMw9KVyPPSlcD70pXI89KVyPvSlcDz0pXI+9KVyPPSlcDz0pXI89KVyPvSlcDz0pXI89KVyPvSlcDz0pXI+9KVyPPSlcDz0pXI+9KVyPPSlcDz0pXI89KVyPvSlcDz0pXI+9KVyPvQvXozvNzMy9KVyPPQvXozvNzMy9KVyPvSlcDz0pXI+9KVyPPQvXozvNzMy9KVyPPSlcDz0pXI+9KVyPvSlcDz0pXI89KVyPPQvXozvNzMw9KVyPvQvXozvNzMw9KVyPvSlcDz0pXI89KVyPPSlcDz0pXI89KVyPPQvXozvNzMw9KVyPvQvXo7vNzMy9KVyPPQvXo7vNzMy9KVyPPQvXozvNzMy9KVyPvQvXo7vNzMy9KVyPPQvXozvNzMy9KVyPvQvXozvNzMy9KVyPvQvXo7vNzMy9zczMvQvXozspXI+9zczMvQvXo7spXI+9KVyPvQvXo7vNzMy9KVyPvQvXozvNzMy9zczMvQvXozspXI+9KVyPPQvXo7vNzMy9zczMPQvXo7spXI+9zczMPQvXozspXI+9KVyPPQvXo7vNzMy9zczMPQvXozspXI+9KVyPPQvXozvNzMy9KVyPvQvXo7vNzMw9KVyPPQvXozvNzMw9KVyPPQvXo7vNzMw9KVyPvQvXo7vNzMw9KVyPvQvXozvNzMw9KVyPPQvXozvNzMw9KVyPvQvXo7vNzMw9zczMvQvXo7spXI89zczMvQvXozspXI89KVyPvQvXo7vNzMw9zczMvQvXozspXI89KVyPvQvXozvNzMw9KVyPPQvXo7vNzMw9zczMPQvXozspXI89zczMPQvXo7spXI89KVyPPQvXo7vNzMw9KVyPPQvXozvNzMw9zczMPQvXozspXI89zczMvQvXo7spXI+9KVyPvSlcD70pXI+9KVyPvQvXo7vNzMy9zczMvQvXo7spXI89KVyPvQvXo7vNzMw9KVyPvSlcD70pXI89zczMvQvXozspXI+9KVyPvQvXozvNzMy9KVyPvSlcDz0pXI+9zczMvQvXozspXI89KVyPvSlcDz0pXI89KVyPvQvXozvNzMw9zczMPQvXo7spXI+9KVyPPQvXo7vNzMy9KVyPPSlcD70pXI+9zczMPQvXo7spXI89KVyPPSlcD70pXI89KVyPPQvXo7vNzMw9zczMPQvXozspXI+9KVyPPSlcDz0pXI+9KVyPPQvXozvNzMy9zczMPQvXozspXI89KVyPPQvXozvNzMw9KVyPPSlcDz0pXI89AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//z//P1RVVNX/P/8/VFVU1f8//z9UVVTV/z//P1RVVNX/P/8/VFVU1f8//z9UVVTV/z//v1RVqqr/P/+/VFWqqv8//79UVaqq/z//v1RVqqr/P/+/VFWqqv8//79UVaqq////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//7//P1RVqqr/v/8/VFWqqv+//z9UVaqq/7//P1RVqqr/v/8/VFWqqv+//z9UVaqq/7//v1RVVNX/v/+/VFVU1f+//79UVVTV/7//v1RVVNX/v/+/VFVU1f+//79UVVTV/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//78AAFRVqqr/vwAAVFWqqv+/AABUVaqq/78AAFRVqqr/vwAAVFWqqv+/AABUVaqq/3//P6oqVJX/f/8/qipUlf9//z+qKlSV/3//P6oqVJX/f/8/qipUlf9//z+qKlSV/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//7///6oqVJX/v///qipUlf+///+qKlSV/7///6oqVJX/v///qipUlf+///+qKlSV/3//v1RVqqr/f/+/VFWqqv9//79UVaqq/3//v1RVqqr/f/+/VFWqqv9//79UVaqq//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCAAAD/v1RVqaoAAP+/VFWpqgAA/79UVamqAAD/v1RVqaoAAP+/VFWpqgAA/79UVamq////v6qqqar///+/qqqpqv///7+qqqmq////v6qqqar///+/qqqpqv///7+qqqmq/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/z//f6qqqar/P/9/qqqpqv8//3+qqqmq/z//f6qqqar/P/9/qqqpqv8//3+qqqmq/7//f1RVqar/v/9/VFWpqv+//39UVamq/7//f1RVqar/v/9/VFWpqv+//39UVamqqiqqKv8//7+qKqoq/z//v6oqqir/P/+/VFVUVQAAAIBUVVRVAAAAgFRVVFUAAACAqipU1f8//5+qKlTV/z//n6oqVNX/P/+fVFWqqv9//59UVaqq/3//n1RVqqr/f/+fVNWqKv9//59U1aoq/3//n1TVqir/f/+fqqpUVf8//5+qqlRV/z//n6qqVFX/P/+fVNVU1QAAAIBU1VTVAAAAgFTVVNUAAACAqqqqqv8//7+qqqqq/z//v6qqqqr/P/+/")
+}]
+
+[sub_resource type="SphereMesh" id="SphereMesh_y5f1y"]
+radius = 0.045
+height = 0.09
+radial_segments = 18
+rings = 9
+
+[sub_resource type="SphereMesh" id="SphereMesh_gqyfv"]
+radius = 0.045
+height = 0.09
+radial_segments = 18
+rings = 9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4qel4"]
+top_radius = 0.0
+bottom_radius = 0.14
+height = 0.24
+radial_segments = 14
+rings = 1
+
+[sub_resource type="SphereMesh" id="SphereMesh_8cvem"]
+radius = 0.2
+height = 0.3
+radial_segments = 18
+rings = 9
+
+[sub_resource type="SphereMesh" id="SphereMesh_t6720"]
+radius = 0.2
+height = 0.3
+radial_segments = 18
+rings = 9
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lwd0c"]
+size = Vector3(0.66, 0.52, 0.9)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_a5pd2"]
+radius = 0.24
+
+[node name="Duck" type="RigidBody3D" unique_id=588173789 groups=["net"]]
+editor_description = "Solid-ish gold. It floats. Nobody knows why, and it's what the founder would have wanted."
+collision_layer = 4
+collision_mask = 7
+mass = 75.0
+physics_material_override = SubResource("PhysicsMaterial_0xtoi")
+script = ExtResource("1_hpwjr")
+title = "Founder's Golden Duck"
+value = 1500
+toughness = 4.0
+fragility = 3.0
+buoyancy = 1.7
+sound = "heavy_metal"
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=422952073]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 1.2, 0, -0.1, 0.05)
+material_override = ExtResource("2_7mpmy")
+mesh = SubResource("SphereMesh_k2bwx")
+
+[node name="Head" type="MeshInstance3D" parent="." unique_id=16057335]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, -0.24)
+material_override = ExtResource("2_7mpmy")
+mesh = SubResource("SphereMesh_6mfl0")
+
+[node name="Bill" type="MeshInstance3D" parent="." unique_id=1881783408]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31, -0.5)
+material_override = ExtResource("3_2keqa")
+mesh = SubResource("ArrayMesh_kjwne")
+
+[node name="EyeL" type="MeshInstance3D" parent="." unique_id=161210762]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 0.43, -0.4)
+material_override = ExtResource("4_lkadt")
+mesh = SubResource("SphereMesh_y5f1y")
+
+[node name="EyeR" type="MeshInstance3D" parent="." unique_id=2141494021]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 0.43, -0.4)
+material_override = ExtResource("4_lkadt")
+mesh = SubResource("SphereMesh_gqyfv")
+
+[node name="Tail" type="MeshInstance3D" parent="." unique_id=653855292]
+transform = Transform3D(1, 0, 0, 0, 0.64278764, -0.76604444, 0, 0.76604444, 0.64278764, 0, 0.12, 0.52)
+material_override = ExtResource("2_7mpmy")
+mesh = SubResource("CylinderMesh_4qel4")
+
+[node name="WingL" type="MeshInstance3D" parent="." unique_id=212987082]
+transform = Transform3D(0.4, 0, 0, 0, 1, 0, 0, 0, 1.3, -0.36, -0.05, 0.1)
+material_override = ExtResource("2_7mpmy")
+mesh = SubResource("SphereMesh_8cvem")
+
+[node name="WingR" type="MeshInstance3D" parent="." unique_id=1017975502]
+transform = Transform3D(0.4, 0, 0, 0, 1, 0, 0, 0, 1.3, 0.36, -0.05, 0.1)
+material_override = ExtResource("2_7mpmy")
+mesh = SubResource("SphereMesh_t6720")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=2033682581]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, 0.05)
+shape = SubResource("BoxShape3D_lwd0c")
+
+[node name="HeadShape" type="CollisionShape3D" parent="." unique_id=2093340023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, -0.24)
+shape = SubResource("SphereShape3D_a5pd2")

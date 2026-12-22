@@ -1,0 +1,77 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/items/prop.gd" id="1_h3dv8"]
+[ext_resource type="Material" path="res://art/planks.tres" id="2_hwhhy"]
+[ext_resource type="Material" path="res://art/blue.tres" id="3_kifh7"]
+[ext_resource type="Material" path="res://art/steel.tres" id="4_wtc4q"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_eq48x"]
+friction = 0.75
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_7wejm"]
+_surfaces = [{
+"aabb": AABB(-1.4, -0.07, -1.8, 2.8, 0.14, 3.6),
+"format": 34359738375,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 132,
+"vertex_data": PackedByteArray("MzOzv5DC9byuR+G/MzOzv5DC9TyuR+G/MzOzv5DC9TyuR+E/MzOzv5DC9byuR+G/MzOzv5DC9TyuR+E/MzOzv5DC9byuR+E/MzOzv5DC9byuR+G/exSuvylcj72uR+E/exSuvylcj72uR+G/MzOzv5DC9byuR+G/MzOzv5DC9byuR+E/exSuvylcj72uR+E/MzOzv5DC9TyuR+G/exSuvylcjz2uR+G/exSuvylcjz2uR+E/MzOzv5DC9TyuR+G/exSuvylcjz2uR+E/MzOzv5DC9TyuR+E/MzOzP5DC9byuR+G/MzOzP5DC9TyuR+E/MzOzP5DC9TyuR+G/MzOzP5DC9byuR+G/MzOzP5DC9byuR+E/MzOzP5DC9TyuR+E/MzOzP5DC9byuR+G/exSuPylcj72uR+G/exSuPylcj72uR+E/MzOzP5DC9byuR+G/exSuPylcj72uR+E/MzOzP5DC9byuR+E/MzOzP5DC9TyuR+G/exSuPylcjz2uR+E/exSuPylcjz2uR+G/MzOzP5DC9TyuR+G/MzOzP5DC9TyuR+E/exSuPylcjz2uR+E/exSuvylcj72uR+G/exSuvylcj72uR+E/exSuPylcj72uR+E/exSuvylcj72uR+G/exSuPylcj72uR+E/exSuPylcj72uR+G/exSuvylcj72uR+G/exSuP5DC9bxmZua/exSuv5DC9bxmZua/exSuvylcj72uR+G/exSuPylcj72uR+G/exSuP5DC9bxmZua/exSuvylcj72uR+E/exSuv5DC9bxmZuY/exSuP5DC9bxmZuY/exSuvylcj72uR+E/exSuP5DC9bxmZuY/exSuPylcj72uR+E/exSuvylcjz2uR+G/exSuPylcjz2uR+E/exSuvylcjz2uR+E/exSuvylcjz2uR+G/exSuPylcjz2uR+G/exSuPylcjz2uR+E/exSuvylcjz2uR+G/exSuv5DC9TxmZua/exSuP5DC9TxmZua/exSuvylcjz2uR+G/exSuP5DC9TxmZua/exSuPylcjz2uR+G/exSuvylcjz2uR+E/exSuP5DC9TxmZuY/exSuv5DC9TxmZuY/exSuvylcjz2uR+E/exSuPylcjz2uR+E/exSuP5DC9TxmZuY/exSuv5DC9bxmZua/exSuP5DC9bxmZua/exSuP5DC9TxmZua/exSuv5DC9bxmZua/exSuP5DC9TxmZua/exSuv5DC9TxmZua/exSuv5DC9bxmZua/MzOzv5DC9TyuR+G/MzOzv5DC9byuR+G/exSuv5DC9bxmZua/exSuv5DC9TxmZua/MzOzv5DC9TyuR+G/exSuP5DC9bxmZua/MzOzP5DC9byuR+G/MzOzP5DC9TyuR+G/exSuP5DC9bxmZua/MzOzP5DC9TyuR+G/exSuP5DC9TxmZua/exSuv5DC9bxmZuY/exSuP5DC9TxmZuY/exSuP5DC9bxmZuY/exSuv5DC9bxmZuY/exSuv5DC9TxmZuY/exSuP5DC9TxmZuY/exSuv5DC9bxmZuY/MzOzv5DC9byuR+E/MzOzv5DC9TyuR+E/exSuv5DC9bxmZuY/MzOzv5DC9TyuR+E/exSuv5DC9TxmZuY/exSuP5DC9bxmZuY/MzOzP5DC9TyuR+E/MzOzP5DC9byuR+E/exSuP5DC9bxmZuY/exSuP5DC9TxmZuY/MzOzP5DC9TyuR+E/MzOzv5DC9byuR+G/exSuvylcj72uR+G/exSuv5DC9bxmZua/MzOzv5DC9byuR+E/exSuv5DC9bxmZuY/exSuvylcj72uR+E/MzOzv5DC9TyuR+G/exSuv5DC9TxmZua/exSuvylcjz2uR+G/MzOzv5DC9TyuR+E/exSuvylcjz2uR+E/exSuv5DC9TxmZuY/MzOzP5DC9byuR+G/exSuP5DC9bxmZua/exSuPylcj72uR+G/MzOzP5DC9byuR+E/exSuPylcj72uR+E/exSuP5DC9bxmZuY/MzOzP5DC9TyuR+G/exSuPylcjz2uR+G/exSuP5DC9TxmZua/MzOzP5DC9TyuR+E/exSuP5DC9TxmZuY/exSuPylcjz2uR+E/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//z//P1VVVNX/P/8/VVVU1f8//z9VVVTV/z//P1VVVNX/P/8/VVVU1f8//z9VVVTV/z//v1VVqar/P/+/VVWpqv8//79VVamq/z//v1VVqar/P/+/VVWpqv8//79VVamq////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//7//P1VVqar/v/8/VVWpqv+//z9VVamq/7//P1VVqar/v/8/VVWpqv+//z9VVamq/7//v1VVVNX/v/+/VVVU1f+//79VVVTV/7//v1VVVNX/v/+/VVVU1f+//79VVVTV/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//78AAFVVqar/vwAAVVWpqv+/AABVVamq/78AAFVVqar/vwAAVVWpqv+/AABVVamq/3//P6oqVJX/f/8/qipUlf9//z+qKlSV/3//P6oqVJX/f/8/qipUlf9//z+qKlSV/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//7///6oqVJX/v///qipUlf+///+qKlSV/7///6oqVJX/v///qipUlf+///+qKlSV/3//v1VVqar/f/+/VVWpqv9//79VVamq/3//v1VVqar/f/+/VVWpqv9//79VVamq//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCAAAD/v1RVqaoAAP+/VFWpqgAA/79UVamqAAD/v1RVqaoAAP+/VFWpqgAA/79UVamq////v6qqqar///+/qqqpqv///7+qqqmq////v6qqqar///+/qqqpqv///7+qqqmq/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/z//f6qqqar/P/9/qqqpqv8//3+qqqmq/z//f6qqqar/P/9/qqqpqv8//3+qqqmq/7//f1RVqar/v/9/VFWpqv+//39UVamq/7//f1RVqar/v/9/VFWpqv+//39UVamqqiqqKv8//7+qKqoq/z//v6oqqir/P/+/VFVVVf+//69UVVVV/7//r1RVVVX/v/+vqipU1f8//5+qKlTV/z//n6oqVNX/P/+fVFWpqv9//59UVamq/3//n1RVqar/f/+fVNWqKv9//59U1aoq/3//n1TVqir/f/+fqqpVVf8//5+qqlVV/z//n6qqVVX/P/+fVNVU1f+//69U1VTV/7//r1TVVNX/v/+vqqqpqv8//7+qqqmq/z//v6qqqar/P/+/")
+}]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_b0rsm"]
+top_radius = 0.32
+bottom_radius = 0.32
+height = 3.5
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bhjvx"]
+top_radius = 0.32
+bottom_radius = 0.32
+height = 3.5
+radial_segments = 14
+rings = 1
+
+[sub_resource type="TorusMesh" id="TorusMesh_lhxl8"]
+inner_radius = 0.08
+outer_radius = 0.15
+rings = 16
+ring_segments = 8
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nbp5d"]
+size = Vector3(2.8, 0.6, 3.6)
+
+[node name="Pontoon" type="RigidBody3D" unique_id=1540796063 groups=["net"]]
+editor_description = "A raft. It carries the cart and a motor, just about. Push it, pull it, winch it."
+collision_layer = 4
+collision_mask = 7
+mass = 260.0
+physics_material_override = SubResource("PhysicsMaterial_eq48x")
+script = ExtResource("1_h3dv8")
+toughness = 99.0
+buoyancy = 4.2
+sound = "heavy_metal"
+
+[node name="Deck" type="MeshInstance3D" parent="." unique_id=577133036]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+material_override = ExtResource("2_hwhhy")
+mesh = SubResource("ArrayMesh_7wejm")
+
+[node name="Float0" type="MeshInstance3D" parent="." unique_id=1423551228]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -0.95, -0.06, 0)
+material_override = ExtResource("3_kifh7")
+mesh = SubResource("CylinderMesh_b0rsm")
+
+[node name="Float2" type="MeshInstance3D" parent="." unique_id=1694046314]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0.95, -0.06, 0)
+material_override = ExtResource("3_kifh7")
+mesh = SubResource("CylinderMesh_bhjvx")
+
+[node name="Ring" type="MeshInstance3D" parent="." unique_id=719638878]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 1.6)
+material_override = ExtResource("4_wtc4q")
+mesh = SubResource("TorusMesh_lhxl8")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=810240615]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0)
+shape = SubResource("BoxShape3D_nbp5d")

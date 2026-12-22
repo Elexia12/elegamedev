@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="1_c2ckh"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_c2ckh")
+shader_parameter/albedo = Color(0.08235294, 0.07450981, 0.10980392, 1)
+shader_parameter/glow = null
+shader_parameter/glow_power = null
+shader_parameter/patches = 0.0
+shader_parameter/patch_size = null
+shader_parameter/stripe = null
+shader_parameter/stripe_width = null
+shader_parameter/shine = 0.8
+shader_parameter/in_world = null

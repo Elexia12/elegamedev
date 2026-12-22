@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Material" path="res://art/ink.tres" id="1_ya2ox"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="2_mwaml"]
+
+[resource]
+render_priority = 0
+next_pass = ExtResource("1_ya2ox")
+shader = ExtResource("2_mwaml")
+shader_parameter/albedo = Color(0.95686275, 0.94509804, 0.7882353, 1)
+shader_parameter/glow = Color(0.95686275, 0.94509804, 0.7882353, 1)
+shader_parameter/glow_power = 0.15
+shader_parameter/patches = null
+shader_parameter/patch_size = null
+shader_parameter/stripe = null
+shader_parameter/stripe_width = null
+shader_parameter/shine = null
+shader_parameter/in_world = null

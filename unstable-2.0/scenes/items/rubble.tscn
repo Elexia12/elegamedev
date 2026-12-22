@@ -1,0 +1,51 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/items/prop.gd" id="1_nw1hy"]
+[ext_resource type="Material" path="res://art/concrete.tres" id="2_41ykb"]
+[ext_resource type="Material" path="res://art/rust.tres" id="3_q8707"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_bi6d0"]
+friction = 0.75
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_irf3v"]
+_surfaces = [{
+"aabb": AABB(-0.3, -0.18, -0.25, 0.6, 0.36, 0.5),
+"format": 34359738375,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 132,
+"vertex_data": PackedByteArray("mpmZvgvXo72amRm+mpmZvgvXoz2amRm+mpmZvgvXoz2amRk+mpmZvgvXo72amRm+mpmZvgvXoz2amRk+mpmZvgvXo72amRk+mpmZvgvXo72amRm+zsxMvuxROL6amRk+zsxMvuxROL6amRm+mpmZvgvXo72amRm+mpmZvgvXo72amRk+zsxMvuxROL6amRk+mpmZvgvXoz2amRm+zsxMvuxROD6amRm+zsxMvuxROD6amRk+mpmZvgvXoz2amRm+zsxMvuxROD6amRk+mpmZvgvXoz2amRk+mpmZPgvXo72amRm+mpmZPgvXoz2amRk+mpmZPgvXoz2amRm+mpmZPgvXo72amRm+mpmZPgvXo72amRk+mpmZPgvXoz2amRk+mpmZPgvXo72amRm+zsxMPuxROL6amRm+zsxMPuxROL6amRk+mpmZPgvXo72amRm+zsxMPuxROL6amRk+mpmZPgvXo72amRk+mpmZPgvXoz2amRm+zsxMPuxROD6amRk+zsxMPuxROD6amRm+mpmZPgvXoz2amRm+mpmZPgvXoz2amRk+zsxMPuxROD6amRk+zsxMvuxROL6amRm+zsxMvuxROL6amRk+zsxMPuxROL6amRk+zsxMvuxROL6amRm+zsxMPuxROL6amRk+zsxMPuxROL6amRm+zsxMvuxROL6amRm+zsxMPgvXo70AAIC+zsxMvgvXo70AAIC+zsxMvuxROL6amRm+zsxMPuxROL6amRm+zsxMPgvXo70AAIC+zsxMvuxROL6amRk+zsxMvgvXo70AAIA+zsxMPgvXo70AAIA+zsxMvuxROL6amRk+zsxMPgvXo70AAIA+zsxMPuxROL6amRk+zsxMvuxROD6amRm+zsxMPuxROD6amRk+zsxMvuxROD6amRk+zsxMvuxROD6amRm+zsxMPuxROD6amRm+zsxMPuxROD6amRk+zsxMvuxROD6amRm+zsxMvgvXoz0AAIC+zsxMPgvXoz0AAIC+zsxMvuxROD6amRm+zsxMPgvXoz0AAIC+zsxMPuxROD6amRm+zsxMvuxROD6amRk+zsxMPgvXoz0AAIA+zsxMvgvXoz0AAIA+zsxMvuxROD6amRk+zsxMPuxROD6amRk+zsxMPgvXoz0AAIA+zsxMvgvXo70AAIC+zsxMPgvXo70AAIC+zsxMPgvXoz0AAIC+zsxMvgvXo70AAIC+zsxMPgvXoz0AAIC+zsxMvgvXoz0AAIC+zsxMvgvXo70AAIC+mpmZvgvXoz2amRm+mpmZvgvXo72amRm+zsxMvgvXo70AAIC+zsxMvgvXoz0AAIC+mpmZvgvXoz2amRm+zsxMPgvXo70AAIC+mpmZPgvXo72amRm+mpmZPgvXoz2amRm+zsxMPgvXo70AAIC+mpmZPgvXoz2amRm+zsxMPgvXoz0AAIC+zsxMvgvXo70AAIA+zsxMPgvXoz0AAIA+zsxMPgvXo70AAIA+zsxMvgvXo70AAIA+zsxMvgvXoz0AAIA+zsxMPgvXoz0AAIA+zsxMvgvXo70AAIA+mpmZvgvXo72amRk+mpmZvgvXoz2amRk+zsxMvgvXo70AAIA+mpmZvgvXoz2amRk+zsxMvgvXoz0AAIA+zsxMPgvXo70AAIA+mpmZPgvXoz2amRk+mpmZPgvXo72amRk+zsxMPgvXo70AAIA+zsxMPgvXoz0AAIA+mpmZPgvXoz2amRk+mpmZvgvXo72amRm+zsxMvuxROL6amRm+zsxMvgvXo70AAIC+mpmZvgvXo72amRk+zsxMvgvXo70AAIA+zsxMvuxROL6amRk+mpmZvgvXoz2amRm+zsxMvgvXoz0AAIC+zsxMvuxROD6amRm+mpmZvgvXoz2amRk+zsxMvuxROD6amRk+zsxMvgvXoz0AAIA+mpmZPgvXo72amRm+zsxMPgvXo70AAIC+zsxMPuxROL6amRm+mpmZPgvXo72amRk+zsxMPuxROL6amRk+zsxMPgvXo70AAIA+mpmZPgvXoz2amRm+zsxMPuxROD6amRm+zsxMPgvXoz0AAIC+mpmZPgvXoz2amRk+zsxMPgvXoz0AAIA+zsxMPuxROD6amRk+AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//z//P1VVVNX/P/8/VVVU1f8//z9VVVTV/z//P1VVVNX/P/8/VVVU1f8//z9VVVTV/z//v1VVqqr/P/+/VVWqqv8//79VVaqq/z//v1VVqqr/P/+/VVWqqv8//79VVaqq////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//7//P1VVqqr/v/8/VVWqqv+//z9VVaqq/7//P1VVqqr/v/8/VVWqqv+//z9VVaqq/7//v1VVVNX/v/+/VVVU1f+//79VVVTV/7//v1VVVNX/v/+/VVVU1f+//79VVVTV/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//78AAFRVqar/vwAAVFWpqv+/AABUVamq/78AAFRVqar/vwAAVFWpqv+/AABUVamq/3//P6oqVJX/f/8/qipUlf9//z+qKlSV/3//P6oqVJX/f/8/qipUlf9//z+qKlSV/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//7///6oqVJX/v///qipUlf+///+qKlSV/7///6oqVJX/v///qipUlf+///+qKlSV/3//v1RVqar/f/+/VFWpqv9//79UVamq/3//v1RVqar/f/+/VFWpqv9//79UVamq//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCAAAD/v1RVqaoAAP+/VFWpqgAA/79UVamqAAD/v1RVqaoAAP+/VFWpqgAA/79UVamq////v6qqqar///+/qqqpqv///7+qqqmq////v6qqqar///+/qqqpqv///7+qqqmq/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/z//f6qqqar/P/9/qqqpqv8//3+qqqmq/z//f6qqqar/P/9/qqqpqv8//3+qqqmq/7//f1RVqar/v/9/VFWpqv+//39UVamq/7//f1RVqar/v/9/VFWpqv+//39UVamqqiqqKv8//7+qKqoq/z//v6oqqir/P/+/VFVVVf+//69UVVVV/7//r1RVVVX/v/+vqipU1f8//5+qKlTV/z//n6oqVNX/P/+fVFWpqv9//59UVamq/3//n1RVqar/f/+fVNWqKv9//59U1aoq/3//n1TVqir/f/+fqqpVVf8//5+qqlVV/z//n6qqVVX/P/+fVNVU1f+//69U1VTV/7//r1TVVNX/v/+vqqqpqv8//7+qqqmq/z//v6qqqar/P/+/")
+}]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_04pxr"]
+top_radius = 0.015
+bottom_radius = 0.015
+height = 0.8
+radial_segments = 6
+rings = 1
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_r2fqb"]
+size = Vector3(0.58, 0.34, 0.48)
+
+[node name="Rubble" type="RigidBody3D" unique_id=1798524468 groups=["net", "rubble"]]
+editor_description = "A bit of ceiling. Hangs there until a tremor shakes it loose."
+collision_layer = 4
+collision_mask = 7
+mass = 32.0
+physics_material_override = SubResource("PhysicsMaterial_bi6d0")
+freeze = true
+script = ExtResource("1_nw1hy")
+buoyancy = 0.4
+sound = "concrete"
+
+[node name="Lump" type="MeshInstance3D" parent="." unique_id=242547506]
+material_override = ExtResource("2_41ykb")
+mesh = SubResource("ArrayMesh_irf3v")
+
+[node name="Rebar" type="MeshInstance3D" parent="." unique_id=37892745]
+transform = Transform3D(0.20791166, -0.9781476, 0, 0.9781476, 0.20791166, 0, 0, 0, 1, 0.05, 0, 0)
+material_override = ExtResource("3_q8707")
+mesh = SubResource("CylinderMesh_04pxr")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=14837602]
+shape = SubResource("BoxShape3D_r2fqb")

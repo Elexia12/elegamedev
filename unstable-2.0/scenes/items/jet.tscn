@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/items/jet.gd" id="1_umutn"]
+[ext_resource type="Material" path="res://art/white.tres" id="2_oeg7u"]
+[ext_resource type="AudioStream" path="res://audio/sfx/spray_loop.wav" id="3_0ync5"]
+[ext_resource type="Script" path="res://scripts/audio/loop_sound.gd" id="4_l3rmj"]
+
+[sub_resource type="Curve" id="Curve_wpy6j"]
+_data = [Vector2(0, 0.25), 0.0, 0.0, 0, 0, Vector2(0.6, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_c0acu"]
+curve = SubResource("Curve_wpy6j")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_y2y4j"]
+direction = Vector3(0, 0, -1)
+spread = 9.0
+initial_velocity_min = 7.0
+initial_velocity_max = 10.0
+gravity = Vector3(0, 1, 0)
+scale_min = 0.6
+scale_max = 1.6
+scale_curve = SubResource("CurveTexture_c0acu")
+
+[sub_resource type="SphereMesh" id="SphereMesh_la58i"]
+material = ExtResource("2_oeg7u")
+radius = 0.14
+height = 0.28
+radial_segments = 8
+rings = 4
+
+[node name="Jet" type="Node3D" unique_id=1130542038]
+editor_description = "A blast of air or steam along -Z. Its owner sets `power`."
+script = ExtResource("1_umutn")
+
+[node name="Puffs" type="GPUParticles3D" parent="." unique_id=270774216]
+emitting = false
+amount = 40
+lifetime = 0.55
+visibility_aabb = AABB(-6, -6, -6, 12, 12, 12)
+process_material = SubResource("ParticleProcessMaterial_y2y4j")
+draw_pass_1 = SubResource("SphereMesh_la58i")
+
+[node name="Hiss" type="AudioStreamPlayer3D" parent="." unique_id=1246499290]
+stream = ExtResource("3_0ync5")
+unit_size = 6.0
+script = ExtResource("4_l3rmj")
+full_db = -4.0

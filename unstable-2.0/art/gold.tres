@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Material" path="res://art/ink.tres" id="1_smqt8"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="2_q0o0e"]
+
+[resource]
+render_priority = 0
+next_pass = ExtResource("1_smqt8")
+shader = ExtResource("2_q0o0e")
+shader_parameter/albedo = Color(1, 0.7882353, 0.2, 1)
+shader_parameter/glow = Color(1, 0.6901961, 0, 1)
+shader_parameter/glow_power = 0.12
+shader_parameter/patches = null
+shader_parameter/patch_size = null
+shader_parameter/stripe = null
+shader_parameter/stripe_width = null
+shader_parameter/shine = 1.0
+shader_parameter/in_world = null
